@@ -180,13 +180,13 @@ jobs:
         working-directory: frontend
         run: pnpm install --frozen-lockfile
 
-      - name: Dựng stack (Postgres, Django, Astro, Caddy), tạo OWNER và seed
+      - name: Dựng stack (Postgres, Django, Astro, Caddy), tạo OWNER, WORKSHOP và seed
         run: bash deploy/ci/stack.sh up
 
       - name: Chờ site lên qua Caddy
         run: |
           set -euo pipefail
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             if curl -fsS -o /dev/null http://localhost/api/health && curl -fsS -o /dev/null http://localhost/healthz; then
               exit 0
             fi
@@ -217,14 +217,23 @@ jobs:
           fi
           pnpm exec playwright test --reporter=list,html,json
           # Ép CI đỏ khi có test bị skip, hỏng hoặc không có test nào chạy.
-          node -e '
-            const s = require(process.argv[1]).stats;
-            console.log(JSON.stringify(s));
-            if (s.skipped > 0 || s.expected < 1 || s.unexpected > 0) {
-              console.error("::error::Playwright có test bị skip, hỏng, hoặc không chạy test nào");
-              process.exit(1);
-            }
-          ' "$RUNNER_TEMP/playwright-report.json"
+          node ../deploy/ci/check-playwright.mjs "$RUNNER_TEMP/playwright-report.json"
+
+      # Mọi spec trong frontend/e2e (cấu hình riêng); thêm spec mới không cần sửa bước này.
+      - name: Playwright (màn quản lý, frontend/e2e)
+        working-directory: frontend
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/playwright-e2e-report.json
+          # --reporter trên dòng lệnh bỏ tuỳ chọn trong config, nên đặt lại thư mục report ở đây.
+          PLAYWRIGHT_HTML_OUTPUT_DIR: e2e/playwright-report
+        run: |
+          set -euo pipefail
+          if [ -z "${E2E_OWNER_PASSWORD:-}" ] || [ -z "${E2E_WORKSHOP_PASSWORD:-}" ]; then
+            echo "::error::thiếu E2E_OWNER_PASSWORD hoặc E2E_WORKSHOP_PASSWORD (stack.sh up không ghi được vào GITHUB_ENV)"
+            exit 1
+          fi
+          pnpm exec playwright test -c e2e/playwright.config.ts --reporter=list,html,json
+          node ../deploy/ci/check-playwright.mjs "$RUNNER_TEMP/playwright-e2e-report.json"
 
       - name: Log container (khi job đỏ)
         if: failure()
@@ -238,6 +247,8 @@ jobs:
             frontend/.lighthouseci
             frontend/playwright-report
             frontend/test-results
+            frontend/e2e/playwright-report
+            frontend/e2e/test-results
           retention-days: 7
           if-no-files-found: ignore
 
