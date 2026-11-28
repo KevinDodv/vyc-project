@@ -9,6 +9,7 @@ import {
   duplicateMessage,
   findTwins,
   flattenAreas,
+  formAreaChoices,
   kindLabel,
   NEEDS_PLOT_HINT,
   normalizeStream,
@@ -137,6 +138,31 @@ describe("địa bàn", () => {
     expect(areaOptionsFor("FAMILY", areas).map((o) => o.value)).toEqual([7, 9]);
     expect(areaOptionsFor("TRADER", areas).map((o) => o.value)).toEqual([2, 7, 3, 9]);
     expect(villageOptions(areas).map((o) => o.value)).toEqual([7, 9]);
+  });
+});
+
+describe("thôn ngừng dùng", () => {
+  const areas = flattenAreas([
+    node(1, "PROVINCE", "Yên Bái", [
+      node(2, "COMMUNE", "Châu Quế", [
+        node(7, "VILLAGE", "Thôn 3"),
+        node(8, "VILLAGE", "Khe Hùm", [], "INACTIVE"),
+      ]),
+    ]),
+  ]);
+
+  it("người bán mới không được chọn", () => {
+    expect(formAreaChoices(areas).map((a) => a.id)).toEqual([2, 7]);
+  });
+  it("người bán cũ đang trỏ tới thì vẫn có tên, kèm «ngừng dùng»", () => {
+    const old = supplier({ area_id: 8, area_name: "Khe Hùm, Châu Quế" });
+    expect(formAreaChoices(areas, old)).toEqual([
+      ...areas,
+      { id: 8, label: "Khe Hùm, Châu Quế (ngừng dùng)" },
+    ]);
+  });
+  it("người bán ở thôn đang dùng: danh sách không đổi", () => {
+    expect(formAreaChoices(areas, supplier())).toEqual(areas);
   });
 });
 
