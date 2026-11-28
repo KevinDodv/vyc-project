@@ -1,5 +1,18 @@
-# Script shell và Dockerfile phải dùng LF: CRLF làm shebang và COPY vào image hỏng trên Linux.
+# Mọi file chữ dùng LF cả trong repo lẫn cây làm việc, kể cả trên Windows (core.autocrlf=true):
+# biome báo lỗi định dạng với CRLF; shell script và Dockerfile hỏng shebang/COPY trên Linux.
+* text=auto eol=lf
+
+# Script shell và Dockerfile luôn là file chữ, không để git tự đoán.
 *.sh text eol=lf
 *.Dockerfile text eol=lf
 Dockerfile text eol=lf
 Caddyfile text eol=lf
+
+# File nhị phân: không đổi ký tự xuống dòng, không diff dạng chữ.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
