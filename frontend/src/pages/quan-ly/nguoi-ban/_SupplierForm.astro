@@ -6,6 +6,7 @@ import {
   type AreaChoice,
   canApprove,
   canManageSuppliers,
+  formAreaChoices,
   KIND_OPTIONS,
   SUPPLIERS_PATH,
   type SupplierOut,
@@ -81,7 +82,7 @@ const ctl = (name: string, required = false, label = "") => ({
       >
         <select class="select w-full" {...ctl("area_id", true, "Địa bàn")}>
           <option value="">— Chọn —</option>
-          {areas.map((a) => (
+          {formAreaChoices(areas, supplier).map((a) => (
             <option value={String(a.id)} data-level={a.level} selected={a.id === supplier?.area_id}>{a.label}</option>
           ))}
         </select>
