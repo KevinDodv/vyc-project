@@ -159,7 +159,9 @@ test("Sản phẩm: tải ảnh, thấy ảnh thu nhỏ, đổi thứ tự, gỡ
   await expect(alts.nth(1)).toHaveValue("Ảnh A");
   await expectLoaded(rows.nth(0).locator("img"));
   await shot(field, "doi-thu-tu");
-  await save.click();
+  // Trang đã ở `?saved=1` từ lần lưu trước, nên toHaveURL đỗ ngay trước khi lần lưu này xong:
+  // chờ chính điều hướng của lần lưu này (kể cả khi URL không đổi).
+  await Promise.all([page.waitForNavigation({ waitUntil: "load" }), save.click()]);
   await expect(page).toHaveURL(/saved=1$/);
   await expect
     .poll(async () => {
