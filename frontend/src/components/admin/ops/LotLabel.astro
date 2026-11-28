@@ -1,0 +1,74 @@
+---
+/** Một tem lô (TK 6.2): QR chứa mã lô, mã, nguyên liệu, loại, kg, ngày, người bán; lô GENERAL có dải
+ *  «CHUNG». Không nhận và không in giá. `size` là khổ tem trong cài đặt (mặc định 40 × 30 mm).
+ *  In nhiều tem: đặt các <LotLabel> liền nhau trong <PrintShell paper="LABEL">, mỗi tem một trang. */
+import { formatDate, formatKg } from "../../../lib/admin/ops/shared/format";
+import {
+  DEFAULT_LABEL_SIZE,
+  type LabelSize,
+  type LotLabelData,
+  MIN_QR_MM,
+  printedQrMm,
+  QR_BOX,
+  wrapText,
+} from "../../../lib/admin/ops/shared/lot-label";
+import { qrPath } from "../../../lib/admin/ops/shared/qr";
+import QrSvg from "./QrSvg.astro";
+
+interface Props {
+  label: LotLabelData;
+  size?: LabelSize;
+}
+
+const { label, size = DEFAULT_LABEL_SIZE } = Astro.props;
+const general = label.stream === "GENERAL";
+const tooSmall = printedQrMm(size, qrPath(label.code).size) < MIN_QR_MM;
+
+// Cột chữ bên phải QR: x = 22,8, rộng 16,8. `gap` là khoảng cách tới dòng trên.
+const rows = [
+  { text: wrapText(label.material_name, 12, 1)[0] ?? "", fontSize: 2.6, bold: true, gap: 2.8 },
+  { text: wrapText(label.grade_name, 13, 1)[0] ?? "", fontSize: 2.5, bold: false, gap: 3.1 },
+  { text: `${formatKg(label.weight_kg)} kg`, fontSize: 3.2, bold: true, gap: 4 },
+  { text: formatDate(label.receipt_date), fontSize: 2.5, bold: false, gap: 3.4 },
+  ...wrapText(label.supplier_name, 13, 2).map((text) => ({
+    text,
+    fontSize: 2.4,
+    bold: false,
+    gap: 2.8,
+  })),
+];
+let baseline = 5.2;
+const placed = rows.map((row) => {
+  baseline += row.gap;
+  return { ...row, y: baseline.toFixed(1) };
+});
+---
+<div class="lot-label" data-lot-label={label.code}>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 40 30"
+    width={`${size.width_mm}mm`}
+    height={`${size.height_mm}mm`}
+    font-family="Arial, Helvetica, sans-serif"
+    fill="#000"
+  >
+    {general && (
+      <g data-general>
+        <rect x="1" y="0.6" width="38" height="4.6" fill="#000" />
+        <text x="20" y="4.2" font-size="3.8" font-weight="900" letter-spacing="1" text-anchor="middle" fill="#fff">CHUNG</text>
+      </g>
+    )}
+    <QrSvg value={label.code} size={QR_BOX} x={0.4} y={5.4} />
+    <svg x="22.8" y="0" width="16.8" height="27" viewBox="22.8 0 16.8 27">
+      {placed.map((row) => (
+        <text x="22.8" y={row.y} font-size={row.fontSize} font-weight={row.bold ? "700" : "400"}>{row.text}</text>
+      ))}
+    </svg>
+    <text x="20" y="29.3" font-size="3" font-weight="700" font-family="Consolas, 'Courier New', monospace" text-anchor="middle">{label.code}</text>
+  </svg>
+  {tooSmall && (
+    <p class="no-print text-error" role="alert">
+      Khổ tem {size.width_mm} × {size.height_mm} mm quá nhỏ: mã QR dưới {MIN_QR_MM} mm. Đổi khổ tem trong Cài đặt (tối thiểu 40 × 30 mm).
+    </p>
+  )}
+</div>

@@ -31,6 +31,31 @@ export const CATALOG_MENU: readonly MenuItem[] = [
   { href: "/quan-ly/cai-dat", label: "Cài đặt", ownerOnly: true },
 ];
 
+/** Màn nhập, xuất, tồn kho của GĐ1 (TK mục 6): cả hai vai vào được, giá do API lọc theo vai. */
+export const OPS_MENU: readonly MenuItem[] = [
+  { href: "/quan-ly/nhap-hang", label: "Nhập hàng", ownerOnly: false },
+  { href: "/quan-ly/phieu-nhap", label: "Phiếu nhập", ownerOnly: false },
+  { href: "/quan-ly/xuat-hang", label: "Xuất hàng", ownerOnly: false },
+  { href: "/quan-ly/phieu-xuat", label: "Phiếu xuất", ownerOnly: false },
+  { href: "/quan-ly/ton-kho", label: "Xem tồn kho", ownerOnly: false },
+  { href: "/quan-ly/kiem-ke", label: "Kiểm kê", ownerOnly: false },
+];
+
+export type HomeTile = { href: string; label: string; icon: string };
+
+/** Nút lớn trên trang chủ xưởng. GĐ1 chỉ ba nút (lộ trình, mockup A-04): nút GĐ2 chưa hiện. */
+export const WORKSHOP_TILES: readonly HomeTile[] = [
+  { href: "/quan-ly/nhap-hang", label: "Nhập hàng", icon: "⚖️" },
+  { href: "/quan-ly/xuat-hang", label: "Xuất hàng", icon: "🚚" },
+  { href: "/quan-ly/ton-kho", label: "Xem tồn kho", icon: "📦" },
+];
+
+/** Nút nhỏ dưới ba nút lớn, theo mockup trang chủ xưởng đã duyệt. */
+export const WORKSHOP_LINKS: readonly HomeTile[] = [
+  { href: "/quan-ly/phieu-nhap", label: "Phiếu nhập hôm nay", icon: "🧾" },
+  { href: "/quan-ly/phieu-xuat", label: "Phiếu xuất", icon: "📋" },
+];
+
 export function visibleMenu(role: AdminRole | undefined): MenuItem[] {
   if (!role) return [];
   return CATALOG_MENU.filter((item) => role === "OWNER" || !item.ownerOnly);

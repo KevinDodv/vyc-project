@@ -1,0 +1,62 @@
+---
+/** Khung trang in: cả một tài liệu HTML, KHÔNG lồng trong layout Admin.
+ *  - paper="A5" | "THERMAL_80": phiếu, lấy theo `print_format` trong cài đặt.
+ *  - paper="LABEL": tem, kèm `labelSize` = `label_size` trong cài đặt.
+ *  Phiếu và tem dùng khổ giấy (thường cả máy in) khác nhau nên mỗi trang chỉ in một loại.
+ *  Slot `toolbar` cho nút thêm (ví dụ chuyển sang in tem). Phần có class `no-print` không in ra.
+ *  Không dùng style nội tuyến (CSP). */
+import "../admin.css";
+import "./print.css";
+import { DEFAULT_LABEL_SIZE, type LabelSize } from "../../../lib/admin/ops/shared/lot-label";
+
+interface Props {
+  title: string;
+  paper: "A5" | "THERMAL_80" | "LABEL";
+  labelSize?: LabelSize;
+  backHref?: string;
+  backLabel?: string;
+}
+
+const {
+  title,
+  paper,
+  labelSize = DEFAULT_LABEL_SIZE,
+  backHref = "/quan-ly",
+  backLabel = "Về trang chủ",
+} = Astro.props;
+const isLabel = paper === "LABEL";
+---
+<!doctype html>
+<html lang="vi" data-theme="vyc">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} | Quản lý Quế Văn Yên</title>
+  </head>
+  <body
+    class="print-body"
+    data-paper={paper}
+    data-label-width={isLabel ? labelSize.width_mm : undefined}
+    data-label-height={isLabel ? labelSize.height_mm : undefined}
+  >
+    <header class="print-toolbar no-print">
+      <a href={backHref} class="btn btn-outline min-h-16 text-lg">← {backLabel}</a>
+      <slot name="toolbar" />
+      <button type="button" class="btn btn-primary min-h-16 min-w-48 text-xl" data-print>🖨 In</button>
+    </header>
+    <main
+      class:list={[
+        "print-sheet",
+        paper === "A5" && "print-a5",
+        paper === "THERMAL_80" && "print-thermal",
+        isLabel && "print-labels",
+      ]}
+    >
+      <slot />
+    </main>
+    <script>
+      import "./print-shell";
+    </script>
+  </body>
+</html>

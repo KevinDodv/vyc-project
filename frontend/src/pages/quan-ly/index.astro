@@ -1,6 +1,7 @@
 ---
 import Admin from "../../layouts/Admin.astro";
 import { loadPendingBadge } from "../../lib/admin/home/pending-suppliers";
+import { OPS_MENU, WORKSHOP_LINKS, WORKSHOP_TILES } from "../../lib/admin/menu";
 
 export const prerender = false;
 const user = Astro.locals.user;
@@ -17,7 +18,43 @@ const pending = await loadPendingBadge(Astro.request, user?.role);
     <ul class="mt-4 list-disc pl-5">
       <li><a class="link" href="/quan-ly/san-pham">Tạo và đăng sản phẩm</a></li>
     </ul>
+    <h2 class="mt-6 text-xl font-bold">Nhập, xuất và tồn kho</h2>
+    <ul class="mt-3 flex flex-wrap gap-3" data-ops-links>
+      {OPS_MENU.map((item) => (
+        <li><a class="btn btn-outline" href={item.href}>{item.label}</a></li>
+      ))}
+    </ul>
   ) : (
-    <p class="mt-4">Các màn của xưởng sẽ có ở những bản sau.</p>
+    <ul class="mt-6 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5" data-workshop-tiles>
+      {WORKSHOP_TILES.map((tile, index) => (
+        <li class="flex">
+          <a
+            href={tile.href}
+            class:list={[
+              "flex min-h-48 w-full min-w-60 flex-col items-center justify-center gap-3 rounded-box border-2 p-4 text-center text-2xl font-bold shadow-sm",
+              index === 0
+                ? "border-secondary bg-secondary text-secondary-content"
+                : "border-base-300 bg-base-100",
+            ]}
+          >
+            <span class="text-5xl" aria-hidden="true">{tile.icon}</span>
+            {tile.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <ul class="mt-5 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5" data-workshop-links>
+      {WORKSHOP_LINKS.map((link) => (
+        <li class="flex">
+          <a
+            href={link.href}
+            class="flex min-h-24 w-full items-center justify-center gap-3 rounded-box border border-base-300 bg-base-100 p-3 text-center text-lg font-bold"
+          >
+            <span class="text-3xl" aria-hidden="true">{link.icon}</span>
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
   )}
 </Admin>

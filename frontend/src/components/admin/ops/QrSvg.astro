@@ -1,0 +1,30 @@
+---
+/** Mã QR mức M dạng SVG. `size` gồm cả viền trắng: «22mm» khi đứng riêng, số thường (kèm `x`, `y`)
+ *  khi lồng trong một SVG khác. Mã cạnh tối thiểu 18 mm thì đặt `size` từ 22mm. */
+import { qrPath } from "../../../lib/admin/ops/shared/qr";
+
+interface Props {
+  value: string;
+  size?: string | number;
+  x?: number;
+  y?: number;
+}
+
+const { value, size = "22mm", x, y } = Astro.props;
+const qr = qrPath(value);
+---
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={`0 0 ${qr.size} ${qr.size}`}
+  width={size}
+  height={size}
+  x={x}
+  y={y}
+  shape-rendering="crispEdges"
+  role="img"
+  aria-label={`Mã QR ${value}`}
+  data-qr={value}
+>
+  <rect width={qr.size} height={qr.size} fill="#fff" />
+  <path d={qr.path} fill="#000" />
+</svg>
