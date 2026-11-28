@@ -1,11 +1,18 @@
 ---
 import Admin from "../../layouts/Admin.astro";
+import { loadPendingBadge } from "../../lib/admin/home/pending-suppliers";
 
 export const prerender = false;
 const user = Astro.locals.user;
+const pending = await loadPendingBadge(Astro.request, user?.role);
 ---
 <Admin title="Trang chủ">
   <h1 class="text-2xl font-bold">Xin chào, {user?.full_name}</h1>
+  {pending && (
+    <p class="mt-4">
+      <a href={pending.href} class="badge badge-warning badge-lg" data-pending-suppliers>{pending.label}</a>
+    </p>
+  )}
   {user?.role === "OWNER" ? (
     <ul class="mt-4 list-disc pl-5">
       <li><a class="link" href="/quan-ly/san-pham">Tạo và đăng sản phẩm</a></li>
