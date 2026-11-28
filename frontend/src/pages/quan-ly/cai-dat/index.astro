@@ -20,7 +20,7 @@ const L = SETTINGS_LIMITS;
   <h1 class="mb-4 text-2xl font-bold">Cài đặt</h1>
   {v ? (
     <section class="card border border-base-300 bg-base-100">
-      <form class="card-body gap-4" novalidate aria-labelledby="settings-title" data-settings-form>
+      <form class="card-body gap-4" method="post" novalidate aria-labelledby="settings-title" data-settings-form>
         <h2 id="settings-title" class="card-title">Cấu hình hệ thống</h2>
         <p data-form-error role="alert" class="alert alert-error" hidden></p>
         <p data-saved-note role="status" class="alert alert-success" hidden>Đã lưu cài đặt.</p>
