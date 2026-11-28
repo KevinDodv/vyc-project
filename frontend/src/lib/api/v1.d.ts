@@ -664,6 +664,213 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách phiếu nhập (mới nhất trước) */
+        get: operations["operations_api_receipts_list_receipts"];
+        put?: never;
+        /** Lập phiếu nhập: mỗi dòng thành một lô nguyên liệu */
+        post: operations["operations_api_receipts_create_receipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/receipts/{receipt_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Một phiếu nhập */
+        get: operations["operations_api_receipts_get_receipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Sửa phiếu nhập (BR-05) */
+        patch: operations["operations_api_receipts_update_receipt"];
+        trace?: never;
+    };
+    "/api/v1/receipts/{receipt_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Huỷ phiếu nhập và các lô của phiếu (BR-05) */
+        post: operations["operations_api_receipts_cancel_receipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/receipts/{receipt_id}/print": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dữ liệu in phiếu nhập và tem lô */
+        get: operations["operations_api_receipts_print_receipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/material-lots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lô nguyên liệu (cũ nhất trước) */
+        get: operations["operations_api_material_lots_list_material_lots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/material-lots/by-code/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tra một lô theo mã quét */
+        get: operations["operations_api_material_lots_get_material_lot_by_code"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách phiếu xuất (mới nhất trước) */
+        get: operations["operations_api_issues_list_issues"];
+        put?: never;
+        /** Lập phiếu xuất quế khô: các lô đã quét chuyển sang đã bán */
+        post: operations["operations_api_issues_create_issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Một phiếu xuất */
+        get: operations["operations_api_issues_get_issue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Huỷ phiếu xuất, lô về kho (BR-06) */
+        post: operations["operations_api_issues_cancel_issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/print": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dữ liệu in phiếu xuất */
+        get: operations["operations_api_issues_print_issue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tồn kho nguyên liệu theo hạng và luồng */
+        get: operations["operations_api_inventory_get_material_stock"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stocktakes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kiểm kê lô quế: so mã đã quét với lô trong kho (không sửa dữ liệu) */
+        post: operations["operations_api_inventory_run_stocktake"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2065,6 +2272,825 @@ export interface components {
             h: number;
             /** Widths */
             widths: number[];
+        };
+        /** Page[ReceiptOut] */
+        Page_ReceiptOut_: {
+            /** Items */
+            items: components["schemas"]["ReceiptOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** Page[ReceiptOwnerOut] */
+        Page_ReceiptOwnerOut_: {
+            /** Items */
+            items: components["schemas"]["ReceiptOwnerOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * ReceiptLineOut
+         * @description Một dòng phiếu = một lô.
+         */
+        ReceiptLineOut: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Line No */
+            line_no: number;
+            /** Material Id */
+            material_id: number;
+            /** Material Name */
+            material_name: string;
+            /** Grade Id */
+            grade_id: number;
+            /** Grade Name */
+            grade_name: string;
+            /** Weight Kg */
+            weight_kg: string;
+            /** Plot Id */
+            plot_id: number | null;
+            /** Stream */
+            stream: string;
+            /** Status */
+            status: string;
+        };
+        /** ReceiptLineOwnerOut */
+        ReceiptLineOwnerOut: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Line No */
+            line_no: number;
+            /** Material Id */
+            material_id: number;
+            /** Material Name */
+            material_name: string;
+            /** Grade Id */
+            grade_id: number;
+            /** Grade Name */
+            grade_name: string;
+            /** Weight Kg */
+            weight_kg: string;
+            /** Plot Id */
+            plot_id: number | null;
+            /** Stream */
+            stream: string;
+            /** Status */
+            status: string;
+            /** Unit Price */
+            unit_price: number;
+            /** Amount */
+            amount: number;
+        };
+        /** ReceiptOut */
+        ReceiptOut: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /**
+             * Receipt Date
+             * Format: date
+             */
+            receipt_date: string;
+            /** Supplier Id */
+            supplier_id: number;
+            /** Supplier Code */
+            supplier_code: string;
+            /** Supplier Name */
+            supplier_name: string;
+            /** Supplier Area Name */
+            supplier_area_name: string;
+            /** Plot Id */
+            plot_id: number | null;
+            /** Plot Code */
+            plot_code: string | null;
+            /** Total Kg */
+            total_kg: string;
+            /** Note */
+            note: string | null;
+            /** Status */
+            status: string;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Created By Id */
+            created_by_id: number;
+            /** Created By Name */
+            created_by_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Lines */
+            lines: components["schemas"]["ReceiptLineOut"][];
+        };
+        /** ReceiptOwnerOut */
+        ReceiptOwnerOut: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /**
+             * Receipt Date
+             * Format: date
+             */
+            receipt_date: string;
+            /** Supplier Id */
+            supplier_id: number;
+            /** Supplier Code */
+            supplier_code: string;
+            /** Supplier Name */
+            supplier_name: string;
+            /** Supplier Area Name */
+            supplier_area_name: string;
+            /** Plot Id */
+            plot_id: number | null;
+            /** Plot Code */
+            plot_code: string | null;
+            /** Total Kg */
+            total_kg: string;
+            /** Note */
+            note: string | null;
+            /** Status */
+            status: string;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Created By Id */
+            created_by_id: number;
+            /** Created By Name */
+            created_by_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Lines */
+            lines: components["schemas"]["ReceiptLineOwnerOut"][];
+            /** Total Amount */
+            total_amount: number;
+        };
+        /** ReceiptSavedOut */
+        ReceiptSavedOut: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /**
+             * Receipt Date
+             * Format: date
+             */
+            receipt_date: string;
+            /** Supplier Id */
+            supplier_id: number;
+            /** Supplier Code */
+            supplier_code: string;
+            /** Supplier Name */
+            supplier_name: string;
+            /** Supplier Area Name */
+            supplier_area_name: string;
+            /** Plot Id */
+            plot_id: number | null;
+            /** Plot Code */
+            plot_code: string | null;
+            /** Total Kg */
+            total_kg: string;
+            /** Note */
+            note: string | null;
+            /** Status */
+            status: string;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Created By Id */
+            created_by_id: number;
+            /** Created By Name */
+            created_by_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Lines */
+            lines: components["schemas"]["ReceiptLineOut"][];
+            /** Warnings */
+            warnings: components["schemas"]["WarningOut"][];
+        };
+        /** ReceiptSavedOwnerOut */
+        ReceiptSavedOwnerOut: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /**
+             * Receipt Date
+             * Format: date
+             */
+            receipt_date: string;
+            /** Supplier Id */
+            supplier_id: number;
+            /** Supplier Code */
+            supplier_code: string;
+            /** Supplier Name */
+            supplier_name: string;
+            /** Supplier Area Name */
+            supplier_area_name: string;
+            /** Plot Id */
+            plot_id: number | null;
+            /** Plot Code */
+            plot_code: string | null;
+            /** Total Kg */
+            total_kg: string;
+            /** Note */
+            note: string | null;
+            /** Status */
+            status: string;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Created By Id */
+            created_by_id: number;
+            /** Created By Name */
+            created_by_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Lines */
+            lines: components["schemas"]["ReceiptLineOwnerOut"][];
+            /** Total Amount */
+            total_amount: number;
+            /** Warnings */
+            warnings: components["schemas"]["WarningOut"][];
+        };
+        /**
+         * WarningOut
+         * @description Cảnh báo không chặn, ví dụ `PRICE_DEVIATION` (BR-04).
+         */
+        WarningOut: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Line No */
+            line_no: number;
+        };
+        /** ReceiptIn */
+        ReceiptIn: {
+            /** Supplier Id */
+            supplier_id: number;
+            /** Plot Id */
+            plot_id?: number | null;
+            /** Note */
+            note?: string | null;
+            /** Lines */
+            lines: components["schemas"]["ReceiptLineIn"][];
+        };
+        /** ReceiptLineIn */
+        ReceiptLineIn: {
+            /** Material Id */
+            material_id: number;
+            /** Grade Id */
+            grade_id: number;
+            /** Weight Kg */
+            weight_kg: number | string;
+            /** Unit Price */
+            unit_price?: number | null;
+        };
+        /** ReceiptLinePatch */
+        ReceiptLinePatch: {
+            /** Material Id */
+            material_id: number;
+            /** Grade Id */
+            grade_id: number;
+            /** Weight Kg */
+            weight_kg: number | string;
+            /** Unit Price */
+            unit_price?: number | null;
+            /** Id */
+            id?: number | null;
+        };
+        /**
+         * ReceiptPatch
+         * @description Chỉ đổi trường có trong body. `lines` là toàn bộ dòng còn lại: lô không được gửi bị huỷ.
+         *
+         *     Dòng cũ không gửi `unit_price` thì giữ giá cũ (đổi hạng thì lấy giá bảng của ngày phiếu).
+         */
+        ReceiptPatch: {
+            /** Note */
+            note?: string | null;
+            /** Plot Id */
+            plot_id?: number | null;
+            /** Lines */
+            lines?: components["schemas"]["ReceiptLinePatch"][] | null;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** ReceiptCancelIn */
+        ReceiptCancelIn: {
+            /** Reason */
+            reason?: string | null;
+        };
+        /**
+         * LotLabelOut
+         * @description Tem lô (TK 6.2): QR chứa `code`; `stream = GENERAL` thì in đậm «CHUNG». Không có giá.
+         */
+        LotLabelOut: {
+            /** Code */
+            code: string;
+            /** Material Name */
+            material_name: string;
+            /** Grade Name */
+            grade_name: string;
+            /** Weight Kg */
+            weight_kg: string;
+            /**
+             * Receipt Date
+             * Format: date
+             */
+            receipt_date: string;
+            /** Supplier Name */
+            supplier_name: string;
+            /** Stream */
+            stream: string;
+        };
+        /**
+         * ReceiptPrintOut
+         * @description Một phiếu nhập và một tem cho mỗi dòng. `receipt.lines` chỉ gồm lô còn hiệu lực.
+         */
+        ReceiptPrintOut: {
+            receipt: components["schemas"]["ReceiptOut"];
+            /** Labels */
+            labels: components["schemas"]["LotLabelOut"][];
+        };
+        /** ReceiptPrintOwnerOut */
+        ReceiptPrintOwnerOut: {
+            receipt: components["schemas"]["ReceiptOwnerOut"];
+            /** Labels */
+            labels: components["schemas"]["LotLabelOut"][];
+        };
+        /** MaterialLotOut */
+        MaterialLotOut: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Receipt Id */
+            receipt_id: number;
+            /** Receipt Code */
+            receipt_code: string;
+            /**
+             * Receipt Date
+             * Format: date
+             */
+            receipt_date: string;
+            /** Supplier Id */
+            supplier_id: number;
+            /** Supplier Name */
+            supplier_name: string;
+            /** Material Id */
+            material_id: number;
+            /** Material Name */
+            material_name: string;
+            /** Grade Id */
+            grade_id: number;
+            /** Grade Name */
+            grade_name: string;
+            /** Weight Kg */
+            weight_kg: string;
+            /** Plot Id */
+            plot_id: number | null;
+            /** Stream */
+            stream: string;
+            /** Status */
+            status: string;
+        };
+        /** MaterialLotOwnerOut */
+        MaterialLotOwnerOut: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Receipt Id */
+            receipt_id: number;
+            /** Receipt Code */
+            receipt_code: string;
+            /**
+             * Receipt Date
+             * Format: date
+             */
+            receipt_date: string;
+            /** Supplier Id */
+            supplier_id: number;
+            /** Supplier Name */
+            supplier_name: string;
+            /** Material Id */
+            material_id: number;
+            /** Material Name */
+            material_name: string;
+            /** Grade Id */
+            grade_id: number;
+            /** Grade Name */
+            grade_name: string;
+            /** Weight Kg */
+            weight_kg: string;
+            /** Plot Id */
+            plot_id: number | null;
+            /** Stream */
+            stream: string;
+            /** Status */
+            status: string;
+            /** Unit Price */
+            unit_price: number;
+            /** Amount */
+            amount: number;
+        };
+        /** IssueLineOut */
+        IssueLineOut: {
+            /** Id */
+            id: number;
+            /** Line No */
+            line_no: number;
+            /** Material Id */
+            material_id: number;
+            /** Material Name */
+            material_name: string;
+            /** Grade Id */
+            grade_id: number;
+            /** Grade Rank */
+            grade_rank: number;
+            /** Grade Name */
+            grade_name: string;
+            /** Weight Kg */
+            weight_kg: string;
+            /** Lots */
+            lots: components["schemas"]["IssueLotOut"][];
+        };
+        /** IssueLineOwnerOut */
+        IssueLineOwnerOut: {
+            /** Id */
+            id: number;
+            /** Line No */
+            line_no: number;
+            /** Material Id */
+            material_id: number;
+            /** Material Name */
+            material_name: string;
+            /** Grade Id */
+            grade_id: number;
+            /** Grade Rank */
+            grade_rank: number;
+            /** Grade Name */
+            grade_name: string;
+            /** Weight Kg */
+            weight_kg: string;
+            /** Lots */
+            lots: components["schemas"]["IssueLotOut"][];
+            /** Unit Price */
+            unit_price: number;
+            /** Amount */
+            amount: number;
+            /** Bought Weight Kg */
+            bought_weight_kg: string | null;
+            /** Sell Ratio Pct */
+            sell_ratio_pct: string | null;
+        };
+        /**
+         * IssueLotOut
+         * @description Lô đã xuất của một dòng; `weight_kg` là cân lúc mua.
+         */
+        IssueLotOut: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Grade Id */
+            grade_id: number;
+            /** Grade Rank */
+            grade_rank: number;
+            /** Grade Name */
+            grade_name: string;
+            /** Graded From */
+            graded_from: number | null;
+            /** Weight Kg */
+            weight_kg: string;
+            /** Stream */
+            stream: string;
+        };
+        /** IssueOut */
+        IssueOut: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /**
+             * Issue Date
+             * Format: date
+             */
+            issue_date: string;
+            /** Kind */
+            kind: string;
+            /** Customer Id */
+            customer_id: number;
+            /** Customer Code */
+            customer_code: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Customer Phone */
+            customer_phone: string | null;
+            /** Customer Address */
+            customer_address: string | null;
+            /** Channel */
+            channel: string;
+            /** Total Kg */
+            total_kg: string;
+            /** Status */
+            status: string;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Created By Id */
+            created_by_id: number;
+            /** Created By Name */
+            created_by_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Lines */
+            lines: components["schemas"]["IssueLineOut"][];
+        };
+        /** IssueOwnerOut */
+        IssueOwnerOut: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /**
+             * Issue Date
+             * Format: date
+             */
+            issue_date: string;
+            /** Kind */
+            kind: string;
+            /** Customer Id */
+            customer_id: number;
+            /** Customer Code */
+            customer_code: string;
+            /** Customer Name */
+            customer_name: string;
+            /** Customer Phone */
+            customer_phone: string | null;
+            /** Customer Address */
+            customer_address: string | null;
+            /** Channel */
+            channel: string;
+            /** Total Kg */
+            total_kg: string;
+            /** Status */
+            status: string;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Created By Id */
+            created_by_id: number;
+            /** Created By Name */
+            created_by_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Lines */
+            lines: components["schemas"]["IssueLineOwnerOut"][];
+            /** Total Amount */
+            total_amount: number;
+        };
+        /** Page[IssueOut] */
+        Page_IssueOut_: {
+            /** Items */
+            items: components["schemas"]["IssueOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** Page[IssueOwnerOut] */
+        Page_IssueOwnerOut_: {
+            /** Items */
+            items: components["schemas"]["IssueOwnerOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** IssueIn */
+        IssueIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "DRY_CINNAMON" | "PRODUCT";
+            /** Customer Id */
+            customer_id: number;
+            /** Channel */
+            channel?: ("DIRECT" | "WEBSITE" | "SHOPEE" | "TIKTOK" | "LAZADA" | "FACEBOOK_ZALO" | "AGENT" | "CORPORATE" | "EXPORTER" | "OTHER") | null;
+            /** Lines */
+            lines?: components["schemas"]["IssueLineIn"][];
+        };
+        /** IssueLineIn */
+        IssueLineIn: {
+            /** Material Id */
+            material_id: number;
+            /** Grade Id */
+            grade_id: number;
+            /** Weight Kg */
+            weight_kg: number | string;
+            /** Unit Price */
+            unit_price?: number | null;
+            /** Lot Codes */
+            lot_codes: string[];
+        };
+        /** IssueCancelIn */
+        IssueCancelIn: {
+            /** Reason */
+            reason?: string | null;
+        };
+        /** IssuePrintOut */
+        IssuePrintOut: {
+            issue: components["schemas"]["IssueOut"];
+        };
+        /** IssuePrintOwnerOut */
+        IssuePrintOwnerOut: {
+            issue: components["schemas"]["IssueOwnerOut"];
+        };
+        /** MaterialStockOut */
+        MaterialStockOut: {
+            /** Rows */
+            rows: components["schemas"]["StockRowOut"][];
+            reserved: components["schemas"]["ReservedOut"];
+        };
+        /** MaterialStockOwnerOut */
+        MaterialStockOwnerOut: {
+            /** Rows */
+            rows: components["schemas"]["StockRowOwnerOut"][];
+            reserved: components["schemas"]["ReservedOut"];
+        };
+        /**
+         * ReservedOut
+         * @description Lô đang nằm trong lệnh sản xuất (GĐ2), không tính vào `rows`.
+         */
+        ReservedOut: {
+            /** Lot Count */
+            lot_count: number;
+            /** Weight Kg */
+            weight_kg: string;
+        };
+        /**
+         * StockCellOut
+         * @description Tồn của một luồng: lô IN_STOCK, kg theo cân lúc mua. Ô trống: 0 lô, ngày null.
+         */
+        StockCellOut: {
+            /** Lot Count */
+            lot_count: number;
+            /** Weight Kg */
+            weight_kg: string;
+            /** Oldest Receipt Date */
+            oldest_receipt_date: string | null;
+        };
+        /** StockCellOwnerOut */
+        StockCellOwnerOut: {
+            /** Lot Count */
+            lot_count: number;
+            /** Weight Kg */
+            weight_kg: string;
+            /** Oldest Receipt Date */
+            oldest_receipt_date: string | null;
+            /** Total Amount */
+            total_amount: number;
+        };
+        /**
+         * StockRowOut
+         * @description Một nguyên liệu và một hạng. Số ở cấp dòng là cả hai luồng.
+         */
+        StockRowOut: {
+            /** Material Id */
+            material_id: number;
+            /** Material Name */
+            material_name: string;
+            /** Grade Id */
+            grade_id: number;
+            /** Grade Name */
+            grade_name: string;
+            /** Lot Count */
+            lot_count: number;
+            /** Weight Kg */
+            weight_kg: string;
+            /** Oldest Receipt Date */
+            oldest_receipt_date: string | null;
+            controlled: components["schemas"]["StockCellOut"];
+            general: components["schemas"]["StockCellOut"];
+        };
+        /** StockRowOwnerOut */
+        StockRowOwnerOut: {
+            /** Material Id */
+            material_id: number;
+            /** Material Name */
+            material_name: string;
+            /** Grade Id */
+            grade_id: number;
+            /** Grade Name */
+            grade_name: string;
+            /** Lot Count */
+            lot_count: number;
+            /** Weight Kg */
+            weight_kg: string;
+            /** Oldest Receipt Date */
+            oldest_receipt_date: string | null;
+            controlled: components["schemas"]["StockCellOwnerOut"];
+            general: components["schemas"]["StockCellOwnerOut"];
+            /** Total Amount */
+            total_amount: number;
+        };
+        /** MissingLotOut */
+        MissingLotOut: {
+            /** Code */
+            code: string;
+            /** Material */
+            material: string;
+            /** Grade */
+            grade: string;
+            /** Weight Kg */
+            weight_kg: string;
+        };
+        /** StocktakeOut */
+        StocktakeOut: {
+            /** Matched */
+            matched: string[];
+            /** Missing */
+            missing: components["schemas"]["MissingLotOut"][];
+            /** Unexpected */
+            unexpected: components["schemas"]["UnexpectedOut"][];
+        };
+        /**
+         * UnexpectedOut
+         * @description `reason`: NOT_FOUND là mã không tồn tại; còn lại là trạng thái của lô không còn trong kho.
+         */
+        UnexpectedOut: {
+            /** Code */
+            code: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "NOT_FOUND" | "RESERVED" | "USED" | "SOLD" | "CANCELLED";
+        };
+        /** StocktakeIn */
+        StocktakeIn: {
+            /** Scanned Codes */
+            scanned_codes: string[];
         };
     };
     responses: never;
@@ -3479,6 +4505,364 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImageOut"];
+                };
+            };
+        };
+    };
+    operations_api_receipts_list_receipts: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                supplier_id?: number | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ReceiptOwnerOut_"] | components["schemas"]["Page_ReceiptOut_"];
+                };
+            };
+        };
+    };
+    operations_api_receipts_create_receipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptSavedOwnerOut"] | components["schemas"]["ReceiptSavedOut"];
+                };
+            };
+        };
+    };
+    operations_api_receipts_get_receipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptOwnerOut"] | components["schemas"]["ReceiptOut"];
+                };
+            };
+        };
+    };
+    operations_api_receipts_update_receipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptSavedOwnerOut"] | components["schemas"]["ReceiptSavedOut"];
+                };
+            };
+        };
+    };
+    operations_api_receipts_cancel_receipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReceiptCancelIn"] | null;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptOwnerOut"] | components["schemas"]["ReceiptOut"];
+                };
+            };
+        };
+    };
+    operations_api_receipts_print_receipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptPrintOwnerOut"] | components["schemas"]["ReceiptPrintOut"];
+                };
+            };
+        };
+    };
+    operations_api_material_lots_list_material_lots: {
+        parameters: {
+            query?: {
+                status?: ("IN_STOCK" | "RESERVED" | "USED" | "SOLD" | "CANCELLED") | null;
+                material_id?: number | null;
+                grade_id?: number | null;
+                stream?: ("CONTROLLED" | "GENERAL") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["MaterialLotOwnerOut"] | components["schemas"]["MaterialLotOut"])[];
+                };
+            };
+        };
+    };
+    operations_api_material_lots_get_material_lot_by_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialLotOwnerOut"] | components["schemas"]["MaterialLotOut"];
+                };
+            };
+        };
+    };
+    operations_api_issues_list_issues: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                kind?: ("DRY_CINNAMON" | "PRODUCT") | null;
+                customer_id?: number | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_IssueOwnerOut_"] | components["schemas"]["Page_IssueOut_"];
+                };
+            };
+        };
+    };
+    operations_api_issues_create_issue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueOwnerOut"] | components["schemas"]["IssueOut"];
+                };
+            };
+        };
+    };
+    operations_api_issues_get_issue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueOwnerOut"] | components["schemas"]["IssueOut"];
+                };
+            };
+        };
+    };
+    operations_api_issues_cancel_issue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["IssueCancelIn"] | null;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueOwnerOut"] | components["schemas"]["IssueOut"];
+                };
+            };
+        };
+    };
+    operations_api_issues_print_issue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuePrintOwnerOut"] | components["schemas"]["IssuePrintOut"];
+                };
+            };
+        };
+    };
+    operations_api_inventory_get_material_stock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialStockOwnerOut"] | components["schemas"]["MaterialStockOut"];
+                };
+            };
+        };
+    };
+    operations_api_inventory_run_stocktake: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StocktakeIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StocktakeOut"];
                 };
             };
         };
