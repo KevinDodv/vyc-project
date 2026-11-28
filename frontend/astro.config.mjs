@@ -30,6 +30,9 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    // CSP của Caddy (default-src/script-src 'self') chặn script và CSS nhúng inline; Astro nhúng file
+    // nhỏ theo ngưỡng này, đặt 0 để mọi thứ thành file ngoài. Chỉ lộ trên bản build, astro dev không thấy.
+    build: { assetsInlineLimit: 0 },
     // Chỉ dev: trình duyệt gọi /api và /media cùng origin; production do Caddy chuyển.
     server: {
       proxy: {
