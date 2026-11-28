@@ -90,6 +90,23 @@ ROUTE_ROLES: dict[str, str] = {
     "POST /api/v1/recipes/{recipe_id}/new-version": OWNER,
     "POST /api/v1/recipes/{recipe_id}/activate": OWNER,
     "POST /api/v1/recipes/{recipe_id}/retire": OWNER,
+    # operations GĐ1 (TK mục 9): phiếu nhập, lô nguyên liệu (#111); tồn kho, kiểm kê (#113)
+    "GET /api/v1/receipts": ANY_STAFF,
+    "POST /api/v1/receipts": ANY_STAFF,
+    "GET /api/v1/receipts/{receipt_id}": ANY_STAFF,
+    "PATCH /api/v1/receipts/{receipt_id}": ANY_STAFF,
+    "POST /api/v1/receipts/{receipt_id}/cancel": ANY_STAFF,
+    "GET /api/v1/receipts/{receipt_id}/print": ANY_STAFF,
+    "GET /api/v1/material-lots": ANY_STAFF,
+    "GET /api/v1/material-lots/by-code/{code}": ANY_STAFF,
+    "GET /api/v1/inventory/materials": ANY_STAFF,
+    "POST /api/v1/stocktakes": ANY_STAFF,
+    # phiếu xuất quế khô (#112)
+    "GET /api/v1/issues": ANY_STAFF,
+    "POST /api/v1/issues": ANY_STAFF,
+    "GET /api/v1/issues/{issue_id}": ANY_STAFF,
+    "POST /api/v1/issues/{issue_id}/cancel": ANY_STAFF,
+    "GET /api/v1/issues/{issue_id}/print": ANY_STAFF,
 }
 
 # Chưa đăng nhập thì 401, đăng nhập nhưng sai vai thì 403 (core/permissions.py).
