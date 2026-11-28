@@ -32,7 +32,7 @@ const total = listed.kind === "ok" ? listed.data.total : 0;
   <h2 class="mt-10 text-xl font-bold">Tạo nhanh sản phẩm</h2>
   <p class="mt-1 text-sm">Sản phẩm mới ở trạng thái nháp; bấm «Đăng» để hiện ở trang công khai. Cần nhập đủ trường thì dùng «+ Thêm sản phẩm».</p>
 
-  <form id="product-form" class="mt-6 grid gap-4 sm:grid-cols-2" novalidate>
+  <form id="product-form" class="mt-6 grid gap-4 sm:grid-cols-2" method="post" novalidate>
     <label class="flex flex-col gap-1">
       <span class="label">Mã SKU</span>
       <input class="input w-full" name="sku" required maxlength="40" placeholder="TD10" />
@@ -57,10 +57,14 @@ const total = listed.kind === "ok" ? listed.data.total : 0;
       <span class="label">Đơn vị</span>
       <input class="input w-full" name="unit" required maxlength="20" placeholder="chai" />
     </label>
-    <label class="flex flex-col gap-1">
-      <span class="label">Giá bán lẻ (đồng, có thể để trống)</span>
-      <input class="input w-full" name="retail_price" type="number" min="0" step="1" />
-    </label>
+    <div class="flex flex-col gap-1">
+      <label class="label" for="product-retail-price">Giá bán lẻ (đồng, có thể để trống)</label>
+      <input
+        id="product-retail-price" class="input w-full" name="retail_price" inputmode="numeric"
+        placeholder="250.000" aria-describedby="product-retail-price-error"
+      />
+      <p id="product-retail-price-error" role="alert" class="text-sm text-error" hidden></p>
+    </div>
     <label class="flex flex-col gap-1 sm:col-span-2">
       <span class="label">Mô tả ngắn</span>
       <input class="input w-full" name="short_desc" maxlength="300" />

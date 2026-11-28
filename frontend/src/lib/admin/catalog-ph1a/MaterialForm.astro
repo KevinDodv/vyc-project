@@ -34,12 +34,19 @@ const status: CatalogStatus | undefined =
 const canDeactivate = editable && method === "PATCH" && status !== undefined;
 const reactivate = status === "INACTIVE";
 const locked = !editable;
+// Câu nhắc chỉ đúng khi form thật sự có nút «Ngừng dùng» (không phải «Dùng lại», không phải form tạo mới).
+const note = !editable
+  ? "Chỉ chủ doanh nghiệp sửa được danh mục; bạn chỉ xem."
+  : canDeactivate && !reactivate
+    ? "Không có nút Xóa: dùng «Ngừng dùng»."
+    : null;
 const id = "material-form";
 ---
 <section class="card border border-base-300 bg-base-100">
   <form
     id={id}
     class="card-body gap-4"
+    method="post"
     novalidate
     aria-labelledby={`${id}-title`}
     data-material-form
@@ -154,9 +161,7 @@ const id = "material-form";
       )}
     </fieldset>
 
-    <p class="text-sm opacity-70">
-      {editable ? "Không có nút Xóa: dùng «Ngừng dùng»." : "Chỉ chủ doanh nghiệp sửa được danh mục; bạn chỉ xem."}
-    </p>
+    {note && <p class="text-sm opacity-70">{note}</p>}
 
     <div class="card-actions items-center justify-end gap-2">
       {canDeactivate && (
