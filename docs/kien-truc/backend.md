@@ -484,17 +484,17 @@ API công khai dùng cùng hàm truy ngược nhưng đi qua `website.services.p
 
 ### 6.5 Ảnh: sinh AVIF/WebP lúc upload
 
-- `core.images.store_image(file) -> ImageRef`: kiểm loại (JPEG, PNG, WebP, HEIC nếu Pillow đọc được), tối đa 10 MB, tối đa 40 triệu điểm ảnh (đọc `img.size` ngay sau `Image.open`, trước khi giải nén; đặt `Image.MAX_IMAGE_PIXELS = 40_000_000` và coi `DecompressionBombWarning` là lỗi), vượt thì 400 `IMAGE_TOO_LARGE`, xoay theo EXIF rồi bỏ EXIF (ảnh đồi có toạ độ GPS), sinh các bề rộng 480, 960, 1440 px ở cả AVIF và WebP. Ảnh nhỏ hơn bề rộng nào thì bỏ bề rộng đó.
-- Tên file theo băm nội dung: `MEDIA_ROOT/img/<2 ký tự đầu>/<sha256>-<w>.<avif|webp>`. Tên không đổi theo nội dung nên Caddy cache `immutable` được (van-hanh.md).
-- Phần tử của `product.images`, `plot.photo_urls` (jsonb) có dạng sau. `url` và `alt` giữ đúng mục 4; các khoá còn lại là phần thêm để frontend dựng `srcset` và đặt `width`/`height` chống CLS:
+- `core.images.store_image(file) -> ImageRef`: kiểm loại (JPEG, PNG, WebP, HEIC nếu Pillow đọc được), tối đa 10 MB, tối đa 40 triệu điểm ảnh (đọc `img.size` ngay sau `Image.open`, trước khi giải nén; đặt `Image.MAX_IMAGE_PIXELS = 40_000_000` và coi `DecompressionBombWarning` là lỗi), vượt thì 400 `IMAGE_TOO_LARGE`, xoay theo EXIF rồi bỏ EXIF (ảnh đồi có toạ độ GPS), sinh các bề rộng 480, 960, 1440 px ở cả AVIF và WebP. Ảnh nhỏ hơn bề rộng nào thì bỏ bề rộng đó; ảnh hẹp hơn 480 px chỉ có một bản, giữ bề rộng gốc. Bản lớn nhất cao hơn 10.000 px cũng trả 400 `IMAGE_TOO_LARGE` (khớp giới hạn `h` của schema ảnh sản phẩm).
+- Tên file theo băm nội dung: `MEDIA_ROOT/img/<2 ký tự đầu>/<sha256>-<w>.<avif|webp>`. Tên không đổi theo nội dung nên Caddy cache `immutable` được (van-hanh.md). Máy dev (`DEBUG`) thì Django phục vụ `/media/` (`config/urls.py`).
+- `plot.photo_urls` (jsonb) là mảng chuỗi `/media/...` hoặc `https://...`. Phần tử của `product.images` (jsonb) có dạng sau. `url` và `alt` giữ đúng mục 4; các khoá còn lại là phần thêm để frontend dựng `srcset` và đặt `width`/`height` chống CLS:
 
 ```json
 {"url": "/media/img/3f/3fa9…-1440.webp", "alt": "Tinh dầu quế 10 ml", "key": "3f/3fa9…", "w": 1440, "h": 1080, "widths": [480, 960, 1440]}
 ```
 
-- Ảnh OG 1200×630 (mục 8.2) sinh thêm một bản JPEG khi ảnh được chọn làm ảnh đầu của sản phẩm.
-- Upload: `POST /api/v1/images` (multipart, OWNER) trả `ImageRef`; sau đó PATCH entity với mảng ảnh mới. Ảnh nội bộ (chứng từ, COA, giấy chứng nhận không công khai) **không** lưu dưới `/media/` công khai (van-hanh.md); để `MEDIA_PRIVATE_ROOT`, tải qua endpoint có auth. Chi tiết endpoint này làm ở GĐ khi có màn tương ứng.
-- Xử lý đồng bộ trong request: 6 bản ảnh mất khoảng 1–3 giây với ảnh điện thoại, chấp nhận được cho thao tác OWNER thỉnh thoảng làm; không cần hàng đợi.
+- Ảnh OG (mục 8.2): ngay lúc upload, mọi ảnh sinh thêm một bản JPEG 1200×630 cắt giữa, `<sha256>-og.jpg` cùng thư mục, vì thứ tự ảnh đổi được sau đó. `og_image` công khai trỏ tới bản của ảnh đầu.
+- Upload: `POST /api/v1/images` (multipart, OWNER) trường `file`, trả 201 `{url, key, w, h, widths}` (chưa có `alt`); client thêm `alt` rồi PATCH entity với mảng ảnh mới. Ảnh nội bộ (chứng từ, COA, giấy chứng nhận không công khai) **không** lưu dưới `/media/` công khai (van-hanh.md); để `MEDIA_PRIVATE_ROOT`, tải qua endpoint có auth. Chi tiết endpoint này làm ở GĐ khi có màn tương ứng.
+- Xử lý đồng bộ trong request: 6 bản ảnh và bản OG mất khoảng 1–3 giây với ảnh điện thoại, chấp nhận được cho thao tác OWNER thỉnh thoảng làm; không cần hàng đợi.
 
 ## 7. Test, lint, kiểu, công cụ
 
@@ -660,7 +660,7 @@ class PublicProductOut(Schema):
       alt: str
       key: str                 # "3f/3fa9…" (2 ký tự đầu / sha256)
       w: int; h: int           # kích thước bản lớn nhất, để đặt width/height chống CLS
-      widths: list[int]        # các bề rộng có thật, trong [480, 960, 1440]
+      widths: list[int]        # các bề rộng có thật, trong [480, 960, 1440]; ảnh hẹp hơn 480 px: chỉ bề rộng gốc
   class BuyLink(Schema):
       channel: Literal["shopee", "tiktok", "zalo", "other"]; url: SafeHttpUrl
   ```
