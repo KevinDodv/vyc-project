@@ -29,6 +29,8 @@ const BADGE = "/src/components/admin/catalog/StatusBadge.astro";
 const LIST = "/src/components/admin/catalog/CatalogList.astro";
 const FORM = "/src/components/admin/catalog/CatalogForm.astro";
 const LAYOUT = "/src/layouts/Admin.astro";
+const CERT_FORM = "/src/pages/quan-ly/chung-nhan/_CertificateForm.astro";
+const DEACTIVATE_NOTE = "Không có nút Xóa: dùng «Ngừng dùng».";
 
 beforeAll(async () => {
   const config = await getViteConfig({})({ command: "serve", mode: "test" });
@@ -225,6 +227,32 @@ describe("CatalogForm", () => {
     expect(html).toContain('data-action="save"');
     expect(html).not.toContain('data-action="deactivate"');
     expect(html).toContain('data-method="POST"');
+    expect(html).not.toContain("Ngừng dùng");
+  });
+  it("form luôn method=post: JS chưa nạp thì mật khẩu không lên query string", async () => {
+    for (const method of ["POST", "PATCH"]) {
+      const html = await render(FORM, { props: { ...formProps, role: "OWNER", method } });
+      expect(html).toMatch(/<form[^>]*\smethod="post"/);
+    }
+  });
+  it("câu «dùng Ngừng dùng» chỉ hiện khi có nút Ngừng dùng", async () => {
+    const withButton = await render(FORM, { props: { ...formProps, role: "OWNER" } });
+    expect(withButton).toContain(DEACTIVATE_NOTE);
+    for (const props of [{ status: undefined }, { status: "INACTIVE" }, { method: "POST" }]) {
+      const html = await render(FORM, { props: { ...formProps, role: "OWNER", ...props } });
+      expect(html).not.toContain(DEACTIVATE_NOTE);
+    }
+  });
+  it("form chứng nhận (tạo và sửa) không nhắc Ngừng dùng", async () => {
+    const certificate = { id: 1, kind: "OCOP", number: "CN-1", product_id: 1, plot_id: null };
+    for (const props of [{}, { certificate }]) {
+      const html = await render(CERT_FORM, {
+        props: { products: [], suppliers: [], ...props },
+        locals: { user: { id: 1, role: "OWNER" } },
+      });
+      expect(html).toContain('data-action="save"');
+      expect(html).not.toContain("Ngừng dùng");
+    }
   });
   it("bản ghi đã ngừng dùng thì nút là Dùng lại, đặt lại ACTIVE", async () => {
     const html = await render(FORM, {
