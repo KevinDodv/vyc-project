@@ -1,5 +1,6 @@
 import type { components } from "./api/public";
 import { BRAND, BUSINESS } from "./business";
+import { LIST_PATH, listSearch, parseListParams } from "./catalog-list";
 import type { ImageRef } from "./image";
 import { absoluteUrl } from "./url";
 
@@ -14,6 +15,8 @@ export interface SeoProps {
   description: string;
   /** Đường dẫn canonical, không query */
   path: string;
+  /** Query của trang, chỉ /san-pham dùng; `canonicalUrl` lọc lại trước khi đưa vào canonical */
+  search?: string;
   /** og_image của sản phẩm; trống thì truyền url ảnh đầu */
   ogImage?: string | null;
   type?: "website" | "product" | "article";
@@ -34,6 +37,14 @@ const SCHEMA_AVAILABILITY = {
 export function buildTitle(seoTitle: string | null | undefined, name: string): string {
   const custom = seoTitle?.trim();
   return custom ? custom : `${name} | ${BRAND}`;
+}
+
+/** URL canonical tuyệt đối. Chỉ /san-pham giữ query, và chỉ `loai` đúng dạng rồi `trang` > 1;
+ *  tham số khác (utm_*, gclid…) và query của mọi trang khác bị bỏ. */
+export function canonicalUrl(path: string, search = ""): string {
+  const url = absoluteUrl(path);
+  if (path !== LIST_PATH) return url;
+  return `${url}${listSearch(parseListParams(new URLSearchParams(search)))}`;
 }
 
 /** Mô tả ≤ 160 ký tự: cắt ở ranh giới từ và thêm "…" khi dài hơn. */

@@ -1,9 +1,13 @@
+import { getViteConfig } from "astro/config";
+import { experimental_AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
+import { createViteServer } from "vitest/node";
 import { product } from "./fixtures";
 import { safeJson } from "./safe-json";
 import {
   breadcrumbJsonLd,
   buildTitle,
+  canonicalUrl,
   clampDescription,
   offerOf,
   organizationJsonLd,
@@ -20,6 +24,63 @@ describe("buildTitle (TK 8.2)", () => {
     expect(buildTitle(null, "Tinh dầu quế")).toBe("Tinh dầu quế | Quế Văn Yên");
     expect(buildTitle("   ", "Tinh dầu quế")).toBe("Tinh dầu quế | Quế Văn Yên");
   });
+});
+
+describe("canonicalUrl", () => {
+  it.each([
+    ["", "/san-pham"],
+    ["?trang=1", "/san-pham"],
+    ["?trang=3", "/san-pham?trang=3"],
+    ["?loai=TRA", "/san-pham?loai=TRA"],
+    ["?loai=TRA&trang=2", "/san-pham?loai=TRA&trang=2"],
+    ["?trang=2&loai=TRA", "/san-pham?loai=TRA&trang=2"],
+    ["?utm_source=fb&loai=TRA&gclid=x&trang=2&utm_medium=cpc", "/san-pham?loai=TRA&trang=2"],
+    ["?utm_source=fb&fbclid=y", "/san-pham"],
+    ["?loai=..%2Fx&trang=0", "/san-pham"],
+  ])("/san-pham%s ra %s", (search, expected) => {
+    expect(canonicalUrl("/san-pham", search)).toBe(`${ORIGIN}${expected}`);
+  });
+
+  it.each(["/", "/san-pham/tinh-dau-que-10ml", "/cau-chuyen"])("%s luôn bỏ query", (path) => {
+    expect(canonicalUrl(path, "?loai=TRA&trang=2")).toBe(`${ORIGIN}${path}`);
+  });
+});
+
+describe("SeoHead", () => {
+  it("canonical, hreflang và og:url cùng giữ loai và trang", async () => {
+    const config = await getViteConfig({})({ command: "serve", mode: "test" });
+    const server = await createViteServer({
+      ...config,
+      // Tắt websocket: test render khác chạy song song đã giữ cổng HMR mặc định.
+      server: { middlewareMode: true, ws: false },
+      appType: "custom",
+    });
+    try {
+      const container = await experimental_AstroContainer.create();
+      const mod = await server.ssrLoadModule("/src/components/site/SeoHead.astro");
+      const html = await container.renderToString(mod.default, {
+        props: {
+          title: "t",
+          description: "d",
+          path: "/san-pham",
+          search: "?utm_source=fb&trang=2&loai=TRA",
+        },
+      });
+      // Môi trường render lấy SITE_URL từ cấu hình Astro, không phải stub: chỉ so phần đường dẫn.
+      for (const tag of [
+        'rel="canonical" href',
+        'hreflang="vi" href',
+        'hreflang="x-default" href',
+        'property="og:url" content',
+      ]) {
+        expect(html).toMatch(
+          new RegExp(`${tag}="https?://[^"/]+/san-pham[?]loai=TRA&amp;trang=2"`),
+        );
+      }
+    } finally {
+      await server.close();
+    }
+  }, 60000);
 });
 
 describe("clampDescription", () => {
