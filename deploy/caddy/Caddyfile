@@ -23,8 +23,7 @@
 	# Cache theo frontend-seo.md mục 2. Dấu `>` hoãn tới lúc ghi phản hồi để đè Cache-Control của upstream.
 	@astro_assets path /_astro/*
 	header @astro_assets >Cache-Control "public, max-age=31536000, immutable"
-	@prerender path /chinh-sach-bao-mat /chinh-sach-doi-tra /chinh-sach-van-chuyen /lien-he
-	header @prerender >Cache-Control "public, max-age=3600"
+	# Trang chính sách và /lien-he là SitePage SSR (không prerender): Cache-Control do Astro đặt, Caddy không đụng.
 
 	handle /api/* {
 		import vyc_headers {args[3]}
