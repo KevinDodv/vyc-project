@@ -3,9 +3,11 @@ import Breadcrumb from "../../components/site/Breadcrumb.astro";
 import BuyButtons from "../../components/site/BuyButtons.astro";
 import ErrorState from "../../components/site/ErrorState.astro";
 import Picture from "../../components/site/Picture.astro";
+import ProductCard from "../../components/site/ProductCard.astro";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { callApi, publicApi } from "../../lib/api/server";
 import { CACHE_PRIVATE, CACHE_PUBLIC } from "../../lib/cache";
+import { OTHER_LIMIT, otherProducts } from "../../lib/catalog-list";
 import { formatVnd } from "../../lib/format";
 import {
   breadcrumbJsonLd,
@@ -67,6 +69,14 @@ const crumbs: Crumb[] = product
   : [];
 const offer = product ? offerOf(product) : null;
 const first = product?.images[0];
+
+// Khối «sản phẩm khác» là phần phụ: API lỗi hay không còn sản phẩm nào thì ẩn, trang vẫn 200.
+const listing = product
+  ? await callApi(() =>
+      api.GET("/api/public/products", { params: { query: { limit: OTHER_LIMIT + 1 } } }),
+    )
+  : null;
+const others = product && listing?.kind === "ok" ? otherProducts(listing.data, product.slug) : [];
 ---
 {
   product ? (
@@ -139,6 +149,18 @@ const first = product?.images[0];
           )}
         </div>
       </article>
+      {others.length > 0 && (
+        <section class="mt-12" aria-labelledby="san-pham-khac">
+          <h2 id="san-pham-khac" class="mb-4 text-2xl font-bold">Sản phẩm khác</h2>
+          <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {others.map((p) => (
+              <li>
+                <ProductCard product={p} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </SiteLayout>
   ) : outcome.kind === "unavailable" ? (
     <SiteLayout
