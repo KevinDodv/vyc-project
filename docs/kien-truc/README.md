@@ -86,7 +86,7 @@ vyc/                          # gốc repo, git nhánh main
 │  ├─ astro.config.mjs, package.json, pnpm-lock.yaml, tsconfig.json, biome.json, lighthouserc.cjs
 │  ├─ public/  scripts/gen-api.mjs
 │  └─ src/                    # middleware, layouts, components/{site,admin}, scripts/admin,
-│                             # lib/ (lib/api/*.d.ts sinh từ OpenAPI), pages/, content/, styles/
+│                             # lib/ (lib/api/*.d.ts sinh từ OpenAPI), pages/, styles/
 ├─ deploy/                    # van-hanh.md 2
 │  ├─ compose.yml, compose.dev.yml, compose.prod.yml, compose.ci.yml
 │  ├─ caddy/Caddyfile, backend.Dockerfile, frontend.Dockerfile, backend-entrypoint.sh, deploy.sh
@@ -211,7 +211,7 @@ Môi trường máy dev: khuyến nghị WSL2 với repo nằm trong hệ file W
 | --- | --- |
 | Cấu trúc repo (monorepo frontend/backend) | README mục 2; backend.md 1.1; frontend-seo.md 1; van-hanh.md 2 |
 | Chia app Django theo phân hệ | backend.md 1.1 (cây thư mục), 1.2 (app nào sở hữu bảng nào), 1.3 (phụ thuộc một chiều, import-linter), 2 (lớp api → services → models) |
-| Astro dùng SSR/SSG cho website và trang quản lý | frontend-seo.md 1 (project, `output: 'server'`), 1.1 (route `/quan-ly`), 2 (bảng render và Cache-Control theo nhóm trang, 4 trang prerender), 3 (JS) |
+| Astro dùng SSR/SSG cho website và trang quản lý | frontend-seo.md 1 (project, `output: 'server'`), 1.1 (route `/quan-ly`), 2 (bảng render và Cache-Control theo nhóm trang), 3 (JS) |
 | Cách gọi API | frontend-seo.md 5.1 (hai đường gọi), 5.2 (client SSR, cookie, CSRF, IP), 5.3 (trang → API), 5.4 (kiểu từ OpenAPI); backend.md 3 (hai NinjaAPI, lỗi, phân trang, OpenAPI); README mục 3.4 |
 | Xác thực và phân quyền theo vai trò TK mục 2 | backend.md 4.1 (tài khoản, phiên, khoá đăng nhập), 4.2 (CSRF), 4.3 (vai, mặc định từ chối, ẩn giá WORKSHOP, test ma trận); frontend-seo.md 5.5 (middleware `/quan-ly`, lớp báo sớm) |
 | PostgreSQL và migration | backend.md 6.1 (model, migration, seed), 6.2 (khoá hàng), 6.3 (bộ đếm mã), 6.4 (truy xuất đệ quy); van-hanh.md 5 (migrate tự động), 6 (sao lưu, khôi phục) |
@@ -219,7 +219,7 @@ Môi trường máy dev: khuyến nghị WSL2 với repo nằm trong hệ file W
 | Docker và deploy 1 VPS | van-hanh.md 1, 2 (compose, RAM), 3 (Caddy), 4 (biến), 9.2 (deploy, quay lui), 11 (quy ước vận hành) |
 | Quy ước code | README mục 3; backend.md 2, 7.1, 7.2; frontend-seo.md 9, 10; van-hanh.md 11 |
 | CI (test, lint chạy tự động) | van-hanh.md 9.1; frontend-seo.md 8.2 (Lighthouse CI); backend.md 3.4 (kiểm OpenAPI) |
-| Trang truy xuất `/q/<serial>` render phía máy chủ | frontend-seo.md 2, 6.6; backend.md 5.3 (BR-18), 6.4 (BR-31, bỏ nhánh phụ liệu) |
+| Trang truy xuất `/q/<serial>` render phía máy chủ | Tới GĐ2, `/q/` và `/truy-xuat` dùng dữ liệu mẫu (mục 7.1). frontend-seo.md 2, 6.6; backend.md 5.3 (BR-18), 6.4 (BR-31, bỏ nhánh phụ liệu) |
 | Bản đồ Leaflet + OpenStreetMap | frontend-seo.md 3.3 (gói, nạp riêng cho màn `/quan-ly/vung-nguyen-lieu`, tile OSM, ngoại lệ ngân sách JS 60 KB), 5.5 (chỉ OWNER); van-hanh.md 3 (CSP `img-src`) |
 | Luồng mẫu end-to-end cho bước dựng khung | backend.md 8 (luồng, danh sách file, nghiệm thu backend); frontend-seo.md 8.3 (test frontend); van-hanh.md 9.1 (Playwright trong job `lighthouse`) |
 | Thứ tự làm, chỗ không chạm cùng lúc | backend.md 11; README mục 5 |
@@ -241,10 +241,10 @@ Sếp chốt ở #647/#648: trang công khai không có JS mặc định, đạt
 | Ảnh | AVIF/WebP sinh lúc upload, `srcset`, preload ảnh LCP, cache immutable | frontend-seo.md 4.3; backend.md 6.5; van-hanh.md 3 |
 | SEO kỹ thuật | Canonical tuyệt đối, Open Graph, JSON-LD Product/Offer, BreadcrumbList, Organization, sitemap, robots, 301 slug cũ, một `h1`, `noindex` cho `/q/` và `/quan-ly` | frontend-seo.md 6; backend.md 8 (DTO công khai, slug cũ) |
 | Googlebot và AdsBot không bị 429 | 300 lượt/phút cho trang nội dung | backend.md 5.2; frontend-seo.md 5.2 |
-| Trang chính sách cho Ads và Merchant | Bảo mật, đổi trả, vận chuyển, liên hệ; footer có thông tin doanh nghiệp | frontend-seo.md 7.4 |
-| Consent Mode v2 | Mặc định từ chối, banner hai nút ngang nhau, advanced mode | frontend-seo.md 7.1, 7.2 |
-| Đo lường Ads/GA4 | GTM qua `GTM_ID`, sự kiện `view_item`, `click_buy`, `trace_scan`, Web Vitals | frontend-seo.md 7.1, 7.3 |
-| Feed Merchant khớp trang | Để dành: sếp chỉ chạy Search Ads, không dùng Shopping (mục 7, câu 5). Khi bật lại thì cùng `retail_price`, `availability` qua `offerOf` | frontend-seo.md 6.2, 7.5; backend.md 8 |
+| Trang chính sách cho Ads và Merchant | Bảo mật, đổi trả, vận chuyển, liên hệ (`/lien-he`) là `site_page` render SSR, chưa đăng thì 404; footer có thông tin doanh nghiệp | frontend-seo.md 7.4; van-hanh.md 5.1 |
+| Consent Mode v2 | Mặc định từ chối, banner hai nút ngang nhau, basic mode (chỉ nạp GTM sau khi khách đồng ý) | frontend-seo.md 7.1, 7.2 |
+| Đo lường Ads/GA4 | GTM qua biến môi trường `GTM_ID` (trống là tắt), sự kiện `view_item`, `click_buy`, `trace_scan`, Web Vitals | frontend-seo.md 7.1, 7.3 |
+| Feed Merchant khớp trang | `/feed/google-merchant.xml`, cùng `retail_price`, `availability` qua `offerOf` (mục 7.1) | frontend-seo.md 6.2, 7.5; backend.md 8 |
 | HTTPS, HSTS (Best Practices) | Caddy tự cấp chứng chỉ, HSTS 1 năm ở prod | van-hanh.md 3 |
 
 ---
@@ -285,18 +285,18 @@ Bảng dưới là các điểm lệch tìm được lúc rà, kèm trạng thá
 | T3 | Biến frontend: van-hanh.md 4 có `PUBLIC_SITE_URL`, thiếu `GTM_ID`. frontend-seo.md 5.1 dùng `SITE_URL`, `GTM_ID`, đọc lúc chạy qua `astro:env` | `SITE_URL`, `GTM_ID`, `API_INTERNAL_URL`. `SITE_URL` của frontend và `SITE_ORIGIN` của backend cùng giá trị trong một `.env` | van-hanh.md 4 | Lan3 | Đã xử lý: van-hanh.md 4 |
 | T4 | Lint frontend: van-hanh.md 8 ghi `make lint-fe` = `pnpm lint` (ESLint + astro check), job CI `frontend` chạy `pnpm lint`. frontend-seo.md 9 chọn Biome: `pnpm check` = `astro check && biome ci .`. Job CI `frontend` cũng thiếu `pnpm test` và bước kiểm kiểu sinh (`pnpm gen:api` rồi `git diff --exit-code frontend/src/lib/api/`) mà frontend-seo.md 5.4 giả định | `make lint-fe` = `pnpm check`; job `frontend` chạy `pnpm check`, `pnpm test`, kiểm kiểu sinh, `pnpm build` | van-hanh.md 8, 9.1 | Lan3 | Đã xử lý: van-hanh.md 8, 9.1 |
 | T5 | Node: van-hanh.md 2 ghim `node:22-alpine`; frontend-seo.md đề xuất 24 LTS (22 hết hỗ trợ 4/2027, trước GĐ3) | Node 24 LTS | van-hanh.md 2 | Lan3 chốt | Đã xử lý: van-hanh.md 2 (`node:24-alpine`) |
-| T6 | Caddyfile chưa gắn `Cache-Control: public, max-age=31536000, immutable` cho `/_astro/*` và `public, max-age=3600` cho 4 trang prerender, như frontend-seo.md 2 giả định | Thêm hai `header` matcher vào snippet `vyc_site` | van-hanh.md 3 | Lan3 | Đã xử lý: van-hanh.md 3 |
+| T6 | Caddyfile chưa gắn `Cache-Control: public, max-age=31536000, immutable` cho `/_astro/*` và `public, max-age=3600` cho 4 trang chính sách và liên hệ dựng tĩnh, như frontend-seo.md 2 lúc rà | Thêm hai `header` matcher vào snippet `vyc_site` | van-hanh.md 3 | Lan3 | Đã xử lý: van-hanh.md 3. Matcher cho 4 trang đã bỏ (mục 7.1) |
 | T7 | Slug cũ: backend.md 8 (comment trong `PublicProductOut`) ghi «gọi bằng slug cũ thì trả 301»; backend.md cùng mục và frontend-seo.md 6.5 chốt Django trả sản phẩm có slug mới, Astro tự 301 | Django trả 200 với `slug` hiện hành; Astro so slug rồi 301 | backend.md 8 | Minh2 | Đã xử lý: backend.md 8 (comment trường `slug`) |
 | T8 | Trang chủ: frontend-seo.md 5.3 gọi `?featured=1`; backend.md 8 không có `featured`, trang chủ dùng `?limit=6`. frontend-seo.md 11 vẫn ghi G5, G7 «cần thêm» dù backend.md 8 đã thêm `availability`, `updated_at`, `og_image`, `GET /api/public/pages` | Sếp chốt tự chọn sản phẩm nổi bật (#773, câu 6 mục 7): backend thêm cột `product.featured_rank` và `?featured=1`. Trang chủ gọi `?featured=1&limit=6`, dưới 6 (kể cả rỗng) thì gọi thêm `?limit=6` để bù; DTO công khai không có `featured_rank`. Cập nhật trạng thái G5, G7 | frontend-seo.md 5.3, 11; backend.md 8 | Huy4, Minh2 | Đã xử lý: backend.md 8 (`featured_rank`, `?featured=1`); frontend-seo.md 5.3, 11 (G5, G7 khớp) |
-| T9 | Ngôn ngữ tên code: README 3.1 quy định module đặt tên tiếng Anh, nhưng frontend-seo.md 1 dùng tên tiếng Việt `anh.ts`, `so.ts`, `quyen.ts`, `doanh-nghiep.ts`, `quet.ts`, `can.ts`, `bip.ts`, id `du-lieu` | Đổi thành `image.ts`, `format.ts`, `access.ts`, `business.ts`, `scan.ts`, `weight.ts`, `beep.ts`, id `page-data`. Route và `content/chinh-sach/` giữ tiếng Việt vì là URL | frontend-seo.md 1, 3.2, 4.3, 5.5, 10 | Huy4 | Đã xử lý: frontend-seo.md 1, 3.2, 4.3, 5.5, 10 |
-| T10 | Markdown: backend.md 0 và 8 render `story_md`, `usage_md`, `site_page.body_md` thành HTML (thư viện `markdown` + `nh3`) và trả `story_html`; frontend-seo.md 9, 10 vẫn có `lib/markdown.ts` dùng `marked` để render chính các trường đó | Backend là nơi duy nhất render nội dung từ DB; frontend bỏ `marked` và `lib/markdown.ts`, chỉ đưa `*_html` của DTO vào `set:html`. Trang chính sách trong repo dùng Markdown có sẵn của Astro content collection | frontend-seo.md 1, 9, 10; backend.md 8 (ghi rõ `url_schemes` của nh3) | Huy4, Minh2 | Đã xử lý: backend.md 8 (`core/markdown.py`, `URL_SCHEMES`); frontend-seo.md 9, 10 |
+| T9 | Ngôn ngữ tên code: README 3.1 quy định module đặt tên tiếng Anh, nhưng frontend-seo.md 1 dùng tên tiếng Việt `anh.ts`, `so.ts`, `quyen.ts`, `doanh-nghiep.ts`, `quet.ts`, `can.ts`, `bip.ts`, id `du-lieu` | Đổi thành `image.ts`, `format.ts`, `access.ts`, `business.ts`, `scan.ts`, `weight.ts`, `beep.ts`, id `page-data`. Route và `content/chinh-sach/` giữ tiếng Việt vì là URL | frontend-seo.md 1, 3.2, 4.3, 5.5, 10 | Huy4 | Đã xử lý: frontend-seo.md 1, 3.2, 4.3, 5.5, 10. `content/chinh-sach/` đã bỏ (mục 7.1) |
+| T10 | Markdown: backend.md 0 và 8 render `story_md`, `usage_md`, `site_page.body_md` thành HTML (thư viện `markdown` + `nh3`) và trả `story_html`; frontend-seo.md 9, 10 vẫn có `lib/markdown.ts` dùng `marked` để render chính các trường đó | Backend là nơi duy nhất render nội dung từ DB; frontend bỏ `marked` và `lib/markdown.ts`, chỉ đưa `*_html` của DTO vào `set:html`. Trang chính sách trong repo dùng Markdown có sẵn của Astro content collection | frontend-seo.md 1, 9, 10; backend.md 8 (ghi rõ `url_schemes` của nh3) | Huy4, Minh2 | Đã xử lý: backend.md 8 (`core/markdown.py`, `URL_SCHEMES`); frontend-seo.md 9, 10. Trang chính sách nay là `site_page`, không dùng content collection (mục 7.1) |
 | T11 | Thiếu Leaflet + OSM cho màn vùng nguyên liệu (TK 7.1): frontend-seo.md chưa nói cách nạp, tile, CSP `img-src` cho `tile.openstreetmap.org`, ngoại lệ ngân sách JS 30 KB của màn này. `OWNER_ONLY_PREFIXES` cũng thiếu `/quan-ly/vung-nguyen-lieu` | Thêm đoạn vào frontend-seo.md 3.2 và một điểm CSP cho van-hanh.md | frontend-seo.md 3.2, 5.5; van-hanh.md 3 | Huy4, Lan3 | Đã xử lý: frontend-seo.md 3.3, 5.5; van-hanh.md 3 (CSP) |
 | T12 | Test đầu cuối bằng trình duyệt: frontend-seo.md 8.3 nói công cụ chốt ở van-hanh.md; van-hanh.md không chốt (chỉ `.gitignore` có `playwright-report/`) | Playwright, một test luồng mẫu chạy trên `compose.ci.yml`, cùng job `lighthouse` | van-hanh.md 9.1 | Lan3 | Đã xử lý: van-hanh.md 9.1; frontend-seo.md 8.3 |
 | T13 | Dữ liệu seed: van-hanh.md 8 ghi `make seed` «nạp dữ liệu giả + 4 vai», nhưng TK 2 chỉ có 2 vai đăng nhập (OWNER, WORKSHOP). Lighthouse cần 1 serial `ISSUED` đủ vùng nguyên liệu (frontend-seo.md 8.2), nhưng khung backend để operations trống (backend.md 8), nên `/q/<seed>` chưa đo được ở khung | `make seed` tạo 1 OWNER, 2 WORKSHOP và dữ liệu luồng mẫu. Ở bước khung, Lighthouse bỏ URL `/q/`, thêm lại khi làm GĐ2 | van-hanh.md 8; frontend-seo.md 8.2 | Lan3, Huy4 | Đã xử lý: van-hanh.md 8, 9.1; frontend-seo.md 8.2 |
 | T14 | Sao lưu và cron của staging: `COMPOSE` trong `backup.sh`, `restore.sh` cố định `-p vyc` và `.env.prod`, trong khi `deploy.sh staging` gọi `backup.sh` và mục 6 bảo thử khôi phục trên staging. Cron `purge_throttle` chỉ chạy cho prod | `backup.sh`, `restore.sh` nhận môi trường làm tham số như `deploy.sh`; cron có thêm dòng cho staging | van-hanh.md 6, 9.2 | Lan3 | Đã xử lý: van-hanh.md 6 (tham số `prod` hoặc `staging`, cron staging) |
 | T15 | Kiểm OpenAPI: backend.md 3.4 ghi `git diff --exit-code backend/openapi/`; van-hanh.md 9.1 dùng `git add -N` trước để bắt cả file mới | Theo van-hanh.md 9.1 | backend.md 3.4 | Minh2 | Đã xử lý: backend.md 3.4 |
 | T16 | Lấy IP khi thiếu header: backend.md 5.1 nói không có IP hợp lệ thì dùng `REMOTE_ADDR`; 5.2 nói bỏ throttle và `ip_hash = null`. backend.md 3.1 còn ghi xác thực mặc định `django_auth`, lệch 4.3 (`OWNER_ONLY`) | `client_ip = None` khi request đến từ proxy tin cậy mà thiếu header; 3.1 ghi `OWNER_ONLY` | backend.md 3.1, 5.1 | Minh2 | Đã xử lý: backend.md 3.1, 5.1 (`client_ip = None`) |
-| T17 | Các finding medium review #57 chưa áp vào frontend-seo.md: dựng `Location` của 301 chuẩn hoá URL bằng `new URL(path, SITE_URL)` chống open redirect `//evil.com/`; JSON nhúng trong `<script>` (dữ liệu trang và JSON-LD) phải thay `<` thành `\u003c` (cùng U+2028, U+2029 thành `\u2028`, `\u2029`) qua một hàm chung; link «Cài đặt cookie» ở footer không chạy trên 4 trang prerender không có banner; `auth/me` lỗi thì chặn (fail-closed); sitemap và feed escape XML | Sửa theo từng finding | frontend-seo.md 5.5, 3.2, 6.2, 7.1, 7.4, 6.4, 7.5 | Huy4 | Đã xử lý: frontend-seo.md 3.2 (`safeJson`), 5.5 (`lib/url.ts`, fail-closed), 6.1, 6.4 (`escapeXml`), 7.2 |
+| T17 | Các finding medium review #57 chưa áp vào frontend-seo.md: dựng `Location` của 301 chuẩn hoá URL bằng `new URL(path, SITE_URL)` chống open redirect `//evil.com/`; JSON nhúng trong `<script>` (dữ liệu trang và JSON-LD) phải thay `<` thành `\u003c` (cùng U+2028, U+2029 thành `\u2028`, `\u2029`) qua một hàm chung; link «Cài đặt cookie» ở footer không chạy trên trang không có banner; `auth/me` lỗi thì chặn (fail-closed); sitemap và feed escape XML | Sửa theo từng finding | frontend-seo.md 5.5, 3.2, 6.2, 7.1, 7.4, 6.4, 7.5 | Huy4 | Đã xử lý: frontend-seo.md 3.2 (`safeJson`), 5.5 (`lib/url.ts`, fail-closed), 6.1, 6.4 (`escapeXml`), 7.2 |
 
 Không điểm nào ở trên đổi nghiệp vụ hay đổi lựa chọn công nghệ đã chốt; tất cả là chỗ hai tài liệu chưa ghi giống nhau. T1–T17 đã xử lý xong trong các file. Còn một chỗ lệch nhỏ, không chặn việc duyệt: van-hanh.md 9.1 ghi URL kiểm Lighthouse là «trang chủ, một trang sản phẩm, một bài viết» và để chỉ số phụ ở mức `warn`, còn frontend-seo.md 8.2 đo 4 URL (thêm `/san-pham` và `/chinh-sach-bao-mat`, không có bài viết) và mọi assertion ở mức `error`. Khi viết `frontend/lighthouserc.cjs` lúc dựng khung thì theo frontend-seo.md 8.2.
 
@@ -314,7 +314,7 @@ Chỉ gồm lựa chọn sản phẩm và chi phí; lựa chọn kỹ thuật đ
 | 2 | Nhà cung cấp VPS (2 vCPU, 4 GB, SSD) | Trong nước, nhanh với khách Việt Nam | van-hanh.md 12 |
 | 3 | Staging | Chung VPS prod, chỉ bật khi cần thử, không tốn thêm | van-hanh.md 2.1 |
 | 4 | Nơi để bản sao lưu ngoài VPS | Google Drive, có mã hoá | van-hanh.md 6 |
-| 5 | Website có bán hàng trực tiếp không | Không, chỉ dẫn sang Shopee, TikTok Shop, Zalo. Chỉ chạy quảng cáo tìm kiếm (Search Ads), không dùng Shopping và Merchant Center; feed Merchant để dành, chưa dựng | frontend-seo.md 7.5, 12 |
+| 5 | Website có bán hàng trực tiếp không | Không, chỉ dẫn sang Shopee, TikTok Shop, Zalo. Chỉ chạy quảng cáo tìm kiếm (Search Ads), không dùng Shopping và Merchant Center; feed Merchant để dành, chưa dựng. **Phần feed và Merchant đã thay bởi #2035** (mục 7.1) | frontend-seo.md 7.5, 12 |
 | 6 | Sản phẩm nổi bật ở trang chủ | Sếp tự chọn thứ tự: thêm cột `featured_rank` và một ô trên màn sản phẩm | backend.md 8, 9 (điểm 12); frontend-seo.md 5.3 |
 | 7 | Thông tin doanh nghiệp để duyệt Google Ads | Sếp gửi khi chuẩn bị chạy quảng cáo. Không cần cho bước dựng khung; đội báo sếp trước khi gửi duyệt Ads | frontend-seo.md 7.4, 12 |
 | 8 | Log truy cập có giữ `/q/<mã tem>` 30 ngày | Giữ, để dò lỗi (IP và cookie đã xoá khỏi log) | van-hanh.md 3 |
@@ -322,3 +322,14 @@ Chỉ gồm lựa chọn sản phẩm và chi phí; lựa chọn kỹ thuật đ
 Sếp để đội tự quyết (câu 9 ở #773) các chỗ lệch so với TK đã liệt kê ở [backend.md](backend.md) mục 9 (12 điểm) và [frontend-seo.md](frontend-seo.md) mục 12 (ID GTM để trong biến môi trường, route nội bộ dời vào `/quan-ly`, ngân sách byte tính khi chưa có thẻ bên thứ ba, nạp GTM muộn). Đội giữ nguyên các phương án đã ghi trong hai mục đó.
 
 Việc sếp tự làm ngoài repo (đăng ký tên miền và DNS, thuê VPS, tạo remote rclone mã hoá và cất khoá) liệt kê ở van-hanh.md 12.
+
+### 7.1 Chốt sau #773 cho website công khai
+
+Các chốt dưới đây thay phần trái ngược ở #773 và ở thiết kế khung ban đầu.
+
+| Chủ đề | Chốt | Ở tin | Chi tiết ở |
+| --- | --- | --- | --- |
+| Phạm vi website | Làm trang chủ, `/san-pham`, trang tĩnh `/<slug>`, màn quản lý trang tĩnh, feed Merchant, GTM, banner cookie, `/q` và `/truy-xuat` | #2035 | frontend-seo.md 2, 7 |
+| Trang chính sách và liên hệ | `/chinh-sach-bao-mat`, `/chinh-sach-doi-tra`, `/chinh-sach-van-chuyen`, `/lien-he` là `site_page`, render SSR như mọi trang tĩnh. Chưa đăng (DRAFT) thì 404. Sửa ở `/quan-ly/trang-tinh`; nạp bản nháp bằng `seed_site_pages` | #2070 | frontend-seo.md 7.4; van-hanh.md 5.1 |
+| ID Google Tag Manager | Biến môi trường `GTM_ID` của frontend, trống là tắt. Không lưu trong setting, không có API riêng để đọc. Bật GTM còn phải điền `CSP_GTM_*` cho Caddy | #2155 | van-hanh.md 4 |
+| `/q/<serial>`, `/truy-xuat` | Tới GĐ2 dùng dữ liệu mẫu, không gọi API (`frontend/src/lib/trace/source.ts`). Mẫu bật khi chạy dev hoặc đặt `TRACE_DEMO=1` lúc chạy; bản build mặc định tắt, `deploy/compose*.yml` không truyền biến này | #2035, #2155 | frontend-seo.md 6.6 |
