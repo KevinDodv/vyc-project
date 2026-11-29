@@ -1,0 +1,155 @@
+---
+import BackHome from "../../../components/admin/ops/BackHome.astro";
+import Admin from "../../../layouts/Admin.astro";
+import { loginUrl } from "../../../lib/admin/catalog-ph1a/server";
+import { loadInventory } from "../../../lib/admin/ops/inventory/load";
+import {
+  cellHref,
+  cellOf,
+  isStockEmpty,
+  LOT_LIST_ID,
+  lotListTitle,
+  parseSelection,
+  STREAM_INFO,
+  STREAMS,
+} from "../../../lib/admin/ops/inventory/model";
+import { formatDate, formatKg } from "../../../lib/admin/ops/shared/format";
+
+export const prerender = false;
+
+const result = await loadInventory(Astro.request, parseSelection(Astro.url.searchParams));
+if (result.kind === "unauthorized") return Astro.redirect(loginUrl(Astro.url));
+if (result.kind !== "ok") Astro.response.status = 503;
+const data = result.kind === "ok" ? result.data : null;
+const selected = data?.selected;
+// Màn hẹp: gộp cột phụ xuống dưới cột chính để hai cột số kg nằm trọn màn hình.
+const wide = "max-sm:hidden";
+const wrap = "overflow-x-auto rounded-box border border-base-300 bg-base-100";
+---
+<Admin title="Xem tồn kho">
+  <BackHome />
+  <h1 class="mb-4 text-2xl font-bold">Xem tồn kho</h1>
+  {!data ? (
+    <div role="alert" class="alert alert-error">
+      <span>Chưa tải được tồn kho, bạn tải lại trang sau ít phút.</span>
+      <a href={Astro.url.pathname + Astro.url.search} class="btn">Tải lại</a>
+    </div>
+  ) : (
+    <>
+      {data.stock.rows.length === 0 ? (
+        <p class="alert" data-stock-empty>Chưa có nguyên liệu nào trong danh mục nên chưa có số tồn.</p>
+      ) : (
+        <>
+          {isStockEmpty(data.stock) && (
+            <p class="alert mb-3" data-stock-empty>Kho chưa có lô quế nào.</p>
+          )}
+          <p class="mb-3 opacity-70">Số kg tính theo cân lúc mua. Bấm số kg để xem từng lô.</p>
+          <div class={wrap}>
+            <table class="table table-sm sm:table-md max-sm:[&_:is(th,td)]:px-2" aria-label="Tồn kho quế">
+              <thead>
+                <tr>
+                  <th>Nguyên liệu</th>
+                  <th class={wide}>Loại</th>
+                  {STREAMS.map((stream) => (
+                    <th class="text-right max-sm:whitespace-normal">
+                      {STREAM_INFO[stream].label}
+                      <span class="block font-medium opacity-70">{STREAM_INFO[stream].hint}</span>
+                    </th>
+                  ))}
+                  <th class={wide}>Nhập cũ nhất</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.stock.rows.map((row) => (
+                  <tr data-grade={row.grade_id}>
+                    <td>
+                      {row.material_name}
+                      <span class="block font-semibold sm:hidden">{row.grade_name}</span>
+                      {row.oldest_receipt_date && (
+                        <span class="block text-xs opacity-70 sm:hidden">cũ nhất {formatDate(row.oldest_receipt_date)}</span>
+                      )}
+                    </td>
+                    <td class={wide}>{row.grade_name}</td>
+                    {STREAMS.map((stream) => {
+                      const cell = cellOf(row, stream);
+                      const current = selected?.row.grade_id === row.grade_id && selected.stream === stream;
+                      return (
+                        <td class="text-right" data-stream={stream}>
+                          {cell.lot_count === 0 ? (
+                            <span class="opacity-60">—</span>
+                          ) : (
+                            <a
+                              href={cellHref({ gradeId: row.grade_id, stream })}
+                              class:list={["btn h-auto min-h-12 flex-col items-end gap-0 px-2 py-1", current ? "btn-soft btn-primary" : "btn-ghost"]}
+                              aria-current={current ? "true" : undefined}
+                            >
+                              <b class="whitespace-nowrap text-base">{formatKg(cell.weight_kg)} kg</b>
+                              <span class="font-normal opacity-70">{cell.lot_count} lô ›</span>
+                            </a>
+                          )}
+                        </td>
+                      );
+                    })}
+                    <td class={wide}>{row.oldest_receipt_date && formatDate(row.oldest_receipt_date)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {data.stock.reserved.lot_count > 0 && (
+        <p class="mt-3 opacity-70" data-reserved>
+          Đang nằm trong lệnh sản xuất: {data.stock.reserved.lot_count} lô, {formatKg(data.stock.reserved.weight_kg)} kg
+        </p>
+      )}
+
+      {selected && (
+        <section id={LOT_LIST_ID} class="mt-4" aria-labelledby="lot-list-title">
+          <h2 id="lot-list-title" class="mb-2 text-lg font-bold">{lotListTitle(selected.row, selected.stream)}</h2>
+          {selected.lots === null ? (
+            <p role="alert" class="alert alert-error">Chưa tải được danh sách lô, bạn bấm lại vào số kg sau ít phút.</p>
+          ) : selected.lots.length === 0 ? (
+            <p class="alert">Không còn lô nào trong kho ở ô này.</p>
+          ) : (
+            <div class={wrap}>
+              <table class="table table-sm sm:table-md max-sm:[&_:is(th,td)]:px-2" aria-labelledby="lot-list-title">
+                <thead>
+                  <tr>
+                    <th>Mã lô</th><th class={wide}>Ngày nhập</th><th>Người bán</th><th class={wide}>Đồi</th><th class="text-right">Kg</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {selected.lots.map((lot) => (
+                    <tr>
+                      <td class="whitespace-nowrap">
+                        <span class="font-mono">{lot.code}</span>
+                        <span class="block opacity-70 sm:hidden">{formatDate(lot.receiptDate)}</span>
+                      </td>
+                      <td class={wide}>{formatDate(lot.receiptDate)}</td>
+                      <td>
+                        {lot.supplierName}
+                        {lot.plotCode !== "" && (
+                          <span class="block text-xs opacity-70 sm:hidden">Đồi: {lot.plotCode ?? "chưa tải được"}</span>
+                        )}
+                      </td>
+                      <td class:list={["whitespace-nowrap", wide]}>
+                        {lot.plotCode === null ? <span class="opacity-70">chưa tải được</span> : lot.plotCode || "—"}
+                      </td>
+                      <td class="text-right">{formatKg(lot.weightKg)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+    </>
+  )}
+
+  <div class="mt-6">
+    <a href="/quan-ly/kiem-ke" class="btn btn-outline btn-primary btn-lg">📋 Kiểm kê kho</a>
+  </div>
+</Admin>
