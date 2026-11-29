@@ -145,6 +145,28 @@ def test_patch_null_for_required_field_is_400(owner_client: Client, field: str) 
     assert (status, error["code"]) == (400, "VALIDATION_ERROR")
 
 
+@pytest.mark.parametrize("param", ["q", "status"])
+def test_nul_in_list_query_is_400(owner_client: Client, param: str) -> None:
+    make_page()
+    r = owner_client.get(URL, {param: "a\x00"})
+    assert (r.status_code, r.json()["code"]) == (400, "VALIDATION_ERROR")
+    assert [e["field"] for e in r.json()["details"]["errors"]] == [param]
+
+
+@pytest.mark.parametrize("field", ["title", "body_md", "seo_title", "seo_description"])
+def test_nul_in_text_field_is_400_on_create_and_patch(owner_client: Client, field: str) -> None:
+    page = make_page()
+    for method, url, body in (
+        ("post", URL, BODY | {"slug": "moi", field: "a\x00b"}),
+        ("patch", f"{URL}/{page.pk}", {field: "a\x00b"}),
+    ):
+        status, error = send(owner_client, method, url, body)
+        assert (status, error["code"]) == (400, "VALIDATION_ERROR"), method
+        assert [e["field"] for e in error["details"]["errors"]] == [field], method
+    assert list(SitePage.objects.values_list("title", flat=True)) == ["Câu chuyện"]
+    assert audits() == []
+
+
 def test_body_keeps_leading_whitespace(owner_client: Client) -> None:
     status, page = send(owner_client, "post", URL, BODY | {"body_md": "    mã\n"})
     assert (status, page["body_md"]) == (201, "    mã\n")

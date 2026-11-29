@@ -12,7 +12,15 @@ from website.models import PageStatus, SitePage
 
 pytestmark = pytest.mark.django_db
 
-ALLOWED_KEYS = {"slug", "title", "seo_title", "seo_description", "body_html", "updated_at"}
+ALLOWED_KEYS = {
+    "slug",
+    "title",
+    "seo_title",
+    "seo_description",
+    "body_html",
+    "og_image_url",
+    "updated_at",
+}
 
 
 def make_page(**overrides: Any) -> SitePage:
@@ -37,6 +45,7 @@ def test_br17_published_page_has_only_allowed_keys(client: Client) -> None:
     assert set(dto) == ALLOWED_KEYS
     assert (dto["slug"], dto["title"]) == ("cau-chuyen", "Câu chuyện")
     assert (dto["seo_title"], dto["seo_description"]) == ("Tiêu đề SEO", "Mô tả")
+    assert dto["og_image_url"] == "/media/a.jpg"
     assert "<h2>Quế Văn Yên</h2>" in dto["body_html"]
     assert "<strong>đồi cao</strong>" in dto["body_html"]
     assert dto["updated_at"]
@@ -50,6 +59,19 @@ def test_br17_body_html_is_sanitized(client: Client) -> None:
     html = json.loads(get(client, "cau-chuyen").content)["body_html"]
     for bad in ("<script", "alert(1)", "<img", "onerror", "javascript:"):
         assert bad not in html, bad
+
+
+@pytest.mark.parametrize(
+    "stored", [None, "", "https://evil.example/a.jpg", "javascript:alert(1)", "/media/../x"]
+)
+def test_br17_missing_or_unsafe_og_image_is_null(client: Client, stored: str | None) -> None:
+    """Ghi thẳng DB: giá trị sửa tay không lọt ra ngoài, cũng không làm trang 500."""
+    make_page(og_image_url=stored)
+    r = get(client, "cau-chuyen")
+    assert r.status_code == 200
+    dto = json.loads(r.content)
+    assert set(dto) == ALLOWED_KEYS
+    assert dto["og_image_url"] is None
 
 
 def test_br17_blank_body_in_db_gives_empty_html(client: Client) -> None:

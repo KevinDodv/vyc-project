@@ -13,6 +13,7 @@ from django.http import HttpRequest
 from ninja import Query, Router, Status
 
 from accounts.models import User
+from core.errors import ApiError
 from core.pagination import DEFAULT_PAGE_SIZE, Page, paginate
 from core.permissions import ANY_STAFF
 from website import services as service
@@ -26,6 +27,17 @@ def _actor(request: HttpRequest) -> User:
     return cast(User, request.user)  # RoleAuth đã chắc chắn là người dùng đăng nhập
 
 
+def _reject_nul_query(**params: str | None) -> None:
+    """Postgres từ chối ký tự NUL bằng lỗi 500: chặn trước thành 400 như lỗi nhập khác."""
+    errors = [
+        {"field": name, "message": "Không được chứa ký tự NUL"}
+        for name, value in params.items()
+        if value and "\x00" in value
+    ]
+    if errors:
+        raise ApiError("VALIDATION_ERROR", "Dữ liệu gửi lên không hợp lệ", errors=errors)
+
+
 @router.get("", auth=ANY_STAFF, response=Page[SitePageOut], summary="Danh sách trang tĩnh")
 def list_site_pages(
     request: HttpRequest,
@@ -34,6 +46,7 @@ def list_site_pages(
     status: str | None = None,
     q: str | None = None,
 ) -> Page[SitePageOut]:
+    _reject_nul_query(status=status, q=q)
     qs = SitePage.objects.order_by("slug")
     if status:
         qs = qs.filter(status=status)

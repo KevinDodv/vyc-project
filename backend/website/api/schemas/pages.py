@@ -7,14 +7,26 @@ from datetime import datetime
 from typing import Annotated, Any, ClassVar, Literal
 
 from ninja import Schema
-from pydantic import Field, StringConstraints, model_validator
+from pydantic import AfterValidator, StringConstraints, model_validator
 
 from catalog.api.schemas.products import Slug
 from core.schemas import SafeMediaPath
 
-Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+def _reject_nul(value: str) -> str:
+    if "\x00" in value:
+        raise ValueError("Không được chứa ký tự NUL")  # Postgres từ chối NUL bằng lỗi 500
+    return value
+
+
+_NO_NUL = AfterValidator(_reject_nul)
+Title = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200), _NO_NUL
+]
 # Giữ nguyên khoảng trắng đầu dòng (Markdown), chỉ đòi có ít nhất một ký tự không trắng.
-Body = Annotated[str, StringConstraints(pattern=r"\S", max_length=50000)]
+Body = Annotated[str, StringConstraints(pattern=r"\S", max_length=50000), _NO_NUL]
+SeoTitle = Annotated[str, StringConstraints(max_length=70), _NO_NUL]
+SeoDescription = Annotated[str, StringConstraints(max_length=170), _NO_NUL]
 # INACTIVE là cách «ngừng dùng» chung của danh mục (TK mục 9); site_page lưu thành DRAFT.
 PageStatusIn = Literal["DRAFT", "PUBLISHED", "INACTIVE"]
 
@@ -23,8 +35,8 @@ class SitePageIn(Schema):
     slug: Slug
     title: Title
     body_md: Body
-    seo_title: str | None = Field(None, max_length=70)
-    seo_description: str | None = Field(None, max_length=170)
+    seo_title: SeoTitle | None = None
+    seo_description: SeoDescription | None = None
     og_image_url: SafeMediaPath | None = None
 
 
@@ -34,8 +46,8 @@ class SitePagePatch(Schema):
     slug: Slug | None = None
     title: Title | None = None
     body_md: Body | None = None
-    seo_title: str | None = Field(None, max_length=70)
-    seo_description: str | None = Field(None, max_length=170)
+    seo_title: SeoTitle | None = None
+    seo_description: SeoDescription | None = None
     og_image_url: SafeMediaPath | None = None
     status: PageStatusIn | None = None
     # Cột NOT NULL: gửi `null` là sai.

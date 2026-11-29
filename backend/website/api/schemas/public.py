@@ -63,4 +63,5 @@ class PublicPageDetailOut(Schema):
     seo_title: str | None
     seo_description: str | None
     body_html: str
+    og_image_url: SafeMediaPath | None
     updated_at: datetime

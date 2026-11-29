@@ -1,4 +1,4 @@
-"""`?featured=1`, `limit`, `goods_type` của GET /api/public/products; throttle 300/phút."""
+"""`?featured=1`, `limit`, `offset`, `goods_type` của /api/public/products; throttle 300/phút."""
 
 from __future__ import annotations
 
@@ -69,6 +69,38 @@ def test_without_featured_order_is_updated_at_desc(client: Client, goods_type: G
     make(goods_type, "NEW", featured_rank=5, age_days=1)
     assert skus(client) == ["NEW", "MID", "OLD"]
     assert skus(client, "?limit=2") == ["NEW", "MID"]
+
+
+def test_offset_pages_through_all_products(client: Client, goods_type: GoodsType) -> None:
+    """120 sản phẩm cùng `updated_at`: chỉ còn khoá phụ `id` giữ thứ tự giữa hai trang."""
+    expected = [f"P{i:03d}" for i in range(120)]
+    for sku in expected:
+        make(goods_type, sku)
+    Product.objects.update(updated_at=timezone.now())
+    first = skus(client, "?limit=100&offset=0")
+    second = skus(client, "?limit=100&offset=100")
+    assert (len(first), len(second)) == (100, 20)
+    assert first + second == expected  # tạo theo thứ tự này nên id tăng dần
+    assert skus(client, "?limit=100") == first  # mặc định offset = 0
+
+
+def test_offset_with_featured(client: Client, goods_type: GoodsType) -> None:
+    for rank, sku in enumerate(["A", "B", "C"], start=1):
+        make(goods_type, sku, featured_rank=rank)
+    assert skus(client, "?featured=1&limit=2&offset=1") == ["B", "C"]
+
+
+@pytest.mark.parametrize("offset", [3, 10_000])
+def test_offset_past_end_is_empty(client: Client, goods_type: GoodsType, offset: int) -> None:
+    for sku in ["A", "B", "C"]:
+        make(goods_type, sku)
+    assert skus(client, f"?offset={offset}") == []
+
+
+@pytest.mark.parametrize("offset", ["-1", "10001", "99999999999999999999", "abc", "%00"])
+def test_offset_out_of_range_is_400(client: Client, offset: str) -> None:
+    r = client.get(f"{URL}?offset={offset}")
+    assert (r.status_code, json.loads(r.content)["code"]) == (400, "VALIDATION_ERROR")
 
 
 @pytest.mark.parametrize("value", ["1", "true", "True"])

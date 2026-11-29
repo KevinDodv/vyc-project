@@ -28,6 +28,7 @@ logger = logging.getLogger("vyc.website")
 BUY_CHANNELS = frozenset({"shopee", "tiktok", "zalo", "other"})
 DEFAULT_LIMIT = 50
 MAX_LIMIT = 100
+MAX_OFFSET = 10_000  # trần của `offset`: chặn OFFSET khổng lồ từ URL công khai
 
 # Đường dẫn gốc website đã dùng (route Astro, Caddy): trang tĩnh nằm ở `/<slug>` nên không được
 # trùng. `lien-he` và ba trang chính sách không chặn: chúng là site_page, sửa trong màn quản lý.
@@ -140,10 +141,15 @@ def _published() -> QuerySet[Product]:
 
 
 def list_public_products(
-    *, goods_type: str | None = None, featured: bool = False, limit: int = DEFAULT_LIMIT
+    *,
+    goods_type: str | None = None,
+    featured: bool = False,
+    limit: int = DEFAULT_LIMIT,
+    offset: int = 0,
 ) -> list[dict[str, Any]]:
     """Sản phẩm PUBLISHED. Mặc định mới cập nhật trước; `featured` thì chỉ sản phẩm có hạng,
-    hạng tăng dần, cùng hạng thì mới cập nhật trước rồi `id`."""
+    hạng tăng dần, cùng hạng thì mới cập nhật trước. Khoá cuối luôn là `id` để phân trang bằng
+    `offset` không trùng hay sót."""
     qs = _published()
     if goods_type:
         qs = qs.filter(goods_type__code=goods_type)
@@ -152,7 +158,8 @@ def list_public_products(
     else:
         qs = qs.order_by("-updated_at", "id")
     limit = min(max(limit, 1), MAX_LIMIT)
-    return [build_public_product(p) for p in qs[:limit]]
+    offset = min(max(offset, 0), MAX_OFFSET)
+    return [build_public_product(p) for p in qs[offset : offset + limit]]
 
 
 def _is_public_slug(slug: str) -> bool:
@@ -181,6 +188,17 @@ def list_public_pages() -> list[dict[str, Any]]:
     return [{"slug": p.slug, "title": p.title, "updated_at": p.updated_at} for p in rows]
 
 
+def _page_og_image(page: SitePage) -> str | None:
+    """Ảnh chia sẻ của trang tĩnh. Không có, hoặc DB chứa đường dẫn lạ: `None`."""
+    if not page.og_image_url:
+        return None
+    try:
+        return require_media_path(page.og_image_url)
+    except ValueError:
+        logger.warning("unsafe_url_dropped", extra={"kind": "page_og_image", "page_id": page.pk})
+        return None
+
+
 def get_public_page(slug: str) -> dict[str, Any] | None:
     """Một trang đã xuất bản. Chưa đăng hoặc không có: `None`."""
     if not _is_public_slug(slug):
@@ -194,6 +212,7 @@ def get_public_page(slug: str) -> dict[str, Any] | None:
         "seo_title": page.seo_title,
         "seo_description": page.seo_description,
         "body_html": render_public_markdown(page.body_md) or "",
+        "og_image_url": _page_og_image(page),
         "updated_at": page.updated_at,
     }
 

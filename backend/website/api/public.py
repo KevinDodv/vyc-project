@@ -26,10 +26,13 @@ def list_products(
     goods_type: str | None = None,
     featured: bool = False,
     limit: int = Query(services.DEFAULT_LIMIT, ge=1, le=services.MAX_LIMIT),
+    offset: int = Query(0, ge=0, le=services.MAX_OFFSET),
 ) -> list[dict[str, Any]]:
     if goods_type and "\x00" in goods_type:
         raise Http404  # Postgres từ chối ký tự NUL bằng lỗi 500
-    return services.list_public_products(goods_type=goods_type, featured=featured, limit=limit)
+    return services.list_public_products(
+        goods_type=goods_type, featured=featured, limit=limit, offset=offset
+    )
 
 
 @router.get("/products/{slug}", response=PublicProductOut, summary="Một sản phẩm theo slug")
