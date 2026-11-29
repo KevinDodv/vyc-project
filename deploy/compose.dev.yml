@@ -1,43 +1,92 @@
 # Override dev: mount mã nguồn, runserver, astro dev, mở cổng localhost.
 # Chạy: docker compose -f deploy/compose.yml -f deploy/compose.dev.yml up (make dev).
-# Dùng image chính thức, không cần Dockerfile prod.
+# Người nghiệm thu chạy qua deploy/local/nghiem-thu.ps1 (docs/huong-dan/nghiem-thu-local.md).
+# Dùng image chính thức, không cần Dockerfile prod. Phiên bản khớp deploy/*.Dockerfile.
+# Cổng trên máy đổi được bằng VYC_WEB_PORT, VYC_API_PORT, VYC_DB_PORT.
 services:
   postgres:
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${VYC_DB_PORT:-5432}:5432"
     volumes:
       - pgdata-dev:/var/lib/postgresql/data
 
   backend:
-    image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+    image: ghcr.io/astral-sh/uv:0.13.9-python3.13-trixie-slim
     working_dir: /app
     environment:
       DJANGO_DEBUG: "1"
+      SITE_ORIGIN: http://localhost:${VYC_WEB_PORT:-4321}
       UV_PROJECT_ENVIRONMENT: /venv
       UV_LINK_MODE: copy
+      UV_PYTHON_DOWNLOADS: never
+      PYTHONUNBUFFERED: "1"
+      # Không ghi __pycache__ ngược ra thư mục mã nguồn trên máy.
+      PYTHONDONTWRITEBYTECODE: "1"
     command: >
       sh -c "uv sync --frozen &&
-             uv run python manage.py migrate &&
-             uv run python manage.py runserver 0.0.0.0:8000"
+             /venv/bin/python manage.py migrate --noinput &&
+             exec /venv/bin/python manage.py runserver 0.0.0.0:8000"
     volumes:
       - ../backend:/app
       - venv-dev:/venv
+      # Script nạp dữ liệu cho môi trường dev, chạy bằng `manage.py shell`.
+      - ./local:/local:ro
+      - ./ci:/ci:ro
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${VYC_API_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        - CMD
+        - /venv/bin/python
+        - -c
+        - "import urllib.request as u; u.urlopen('http://localhost:8000/api/health', timeout=4)"
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 300s
 
   frontend:
     image: node:24-alpine
     working_dir: /app
+    # Chờ backend sẵn sàng rồi mới bật, để proxy /api không báo lỗi lúc khởi động.
+    depends_on:
+      backend:
+        condition: service_healthy
+    # astro dev tốn nhiều bộ nhớ hơn bản build mà giới hạn ở compose.yml dành cho.
+    mem_limit: 2g
+    environment:
+      NODE_OPTIONS: --max-old-space-size=1536
+      SITE_URL: http://localhost:${VYC_WEB_PORT:-4321}
+      # Không hỏi xác nhận khi pnpm dựng lại node_modules (container không có tty).
+      CI: "true"
+    # chuyen-tiep-api.mjs: proxy /api, /media của astro.config.mjs trỏ localhost:8000.
     command: >
-      sh -c "corepack enable && pnpm install --frozen-lockfile &&
-             pnpm exec astro dev --host 0.0.0.0 --port 4321"
+      sh -c "(command -v pnpm >/dev/null || npm install --global pnpm@12.21.0) &&
+             pnpm install --frozen-lockfile --store-dir /app/node_modules/.pnpm-store &&
+             { node /local/chuyen-tiep-api.mjs & } &&
+             exec node_modules/.bin/astro dev --host 0.0.0.0 --port 4321"
     volumes:
       - ../frontend:/app
+      # node_modules và .astro của container tách khỏi bản trên máy (khác hệ điều hành).
       - node-modules-dev:/app/node_modules
+      - astro-dev:/app/.astro
+      - ./local:/local:ro
     ports:
-      - "127.0.0.1:4321:4321"
+      - "127.0.0.1:${VYC_WEB_PORT:-4321}:4321"
+    healthcheck:
+      # Đi qua cả proxy và bộ chuyển tiếp: xanh nghĩa là trình duyệt gọi API được.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:4321/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 5s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
 
 volumes:
   pgdata-dev:
   venv-dev:
   node-modules-dev:
+  astro-dev:
