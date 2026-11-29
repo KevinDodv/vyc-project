@@ -1,17 +1,23 @@
-"""Dựng DTO công khai (BR-17). Trả dict dựng tay theo whitelist, không dump nguyên model.
+"""Service PH3: DTO công khai (BR-17) và quản lý trang tĩnh (site_page).
 
-Chỉ thêm trường vào đây khi đã xác nhận được phép lộ ra ngoài: test_br17_public_product_dto
-khoá đúng tập khoá. Service không biết tới schema Ninja; api bọc dict thành `PublicProductOut`.
+DTO công khai là dict dựng tay theo whitelist, không dump nguyên model. Chỉ thêm trường khi đã
+xác nhận được phép lộ ra ngoài: các test_br17_public_*_dto khoá đúng tập khoá. Service không
+biết tới schema Ninja; api bọc dict thành schema `Public*Out`.
 """
 
 from __future__ import annotations
 
 import logging
+from dataclasses import asdict, dataclass
 from typing import Any
 
+from django.db import IntegrityError, transaction
 from django.db.models import QuerySet
 
+from accounts.models import User
 from catalog.models import Product, ProductStatus, SlugRedirect
+from core import audit
+from core.errors import ApiError
 from core.markdown import render_public_markdown
 from core.schemas import require_http_url, require_media_path
 from website.models import PageStatus, SitePage
@@ -21,6 +27,29 @@ logger = logging.getLogger("vyc.website")
 BUY_CHANNELS = frozenset({"shopee", "tiktok", "zalo", "other"})
 DEFAULT_LIMIT = 50
 MAX_LIMIT = 100
+
+# Đường dẫn gốc website đã dùng (route Astro, Caddy): trang tĩnh nằm ở `/<slug>` nên không được
+# trùng. `lien-he` không chặn: TK 8.1 coi đó là một site_page.
+RESERVED_PAGE_SLUGS = frozenset(
+    {
+        "san-pham",
+        "quan-ly",
+        "q",
+        "truy-xuat",
+        "api",
+        "feed",
+        "media",
+        "healthz",
+        "404",
+        "500",
+        "chinh-sach-bao-mat",
+        "chinh-sach-doi-tra",
+        "chinh-sach-van-chuyen",
+    }
+)
+PAGE_UPDATABLE_FIELDS = frozenset(
+    {"slug", "title", "body_md", "seo_title", "seo_description", "og_image_url", "status"}
+)
 
 
 def _drop(kind: str, product: Product) -> None:
@@ -142,3 +171,89 @@ def list_public_pages() -> list[dict[str, Any]]:
     """Trang tĩnh đã xuất bản, cho sitemap."""
     rows = SitePage.objects.filter(status=PageStatus.PUBLISHED).order_by("slug")
     return [{"slug": p.slug, "title": p.title, "updated_at": p.updated_at} for p in rows]
+
+
+def get_public_page(slug: str) -> dict[str, Any] | None:
+    """Một trang đã xuất bản. Chưa đăng hoặc không có: `None`."""
+    page = SitePage.objects.filter(slug=slug, status=PageStatus.PUBLISHED).first()
+    if page is None:
+        return None
+    return {
+        "slug": page.slug,
+        "title": page.title,
+        "seo_title": page.seo_title,
+        "seo_description": page.seo_description,
+        "body_html": render_public_markdown(page.body_md) or "",
+        "updated_at": page.updated_at,
+    }
+
+
+@dataclass(frozen=True)
+class SitePageCreate:
+    slug: str
+    title: str
+    body_md: str
+    seo_title: str | None = None
+    seo_description: str | None = None
+    og_image_url: str | None = None
+
+
+def _check_page_slug(slug: str, *, page_id: int | None = None) -> None:
+    if slug in RESERVED_PAGE_SLUGS:
+        raise ApiError(
+            "SLUG_RESERVED",
+            f"Đường dẫn «{slug}» website đang dùng cho trang khác, hãy chọn đường dẫn khác",
+            field="slug",
+        )
+    others = SitePage.objects.filter(slug=slug)
+    if page_id is not None:
+        others = others.exclude(pk=page_id)
+    if others.exists():
+        raise ApiError("SLUG_TAKEN", f"Đường dẫn «{slug}» đã có trang khác dùng", field="slug")
+
+
+@transaction.atomic
+def create_site_page(*, data: SitePageCreate, actor: User) -> SitePage:
+    """Tạo trang ở trạng thái DRAFT (đăng qua `update_site_page`)."""
+    _check_page_slug(data.slug)
+    page = SitePage(status=PageStatus.DRAFT, **asdict(data))
+    try:
+        # savepoint: IntegrityError do hai request tạo trùng cùng lúc không làm hỏng giao dịch ngoài
+        with transaction.atomic():
+            page.save()
+    except IntegrityError:
+        _check_page_slug(data.slug)
+        raise
+    audit.record(actor, page, "CREATE")
+    return page
+
+
+@transaction.atomic
+def update_site_page(*, page_id: int, changes: dict[str, Any], actor: User) -> SitePage:
+    """Sửa một phần: chỉ khoá trong `changes`. Không đổi gì thì không ghi audit_log.
+
+    Đổi slug không để lại chuyển hướng (chưa có bảng cho trang): đường dẫn cũ trả 404.
+    """
+    unknown = set(changes) - PAGE_UPDATABLE_FIELDS
+    if unknown:
+        raise ValueError(f"trường không sửa được: {sorted(unknown)}")
+    page = SitePage.objects.select_for_update().get(pk=page_id)
+    changes = {k: v for k, v in changes.items() if getattr(page, k) != v}
+    if not changes:
+        return page
+
+    before = audit.snapshot(page)
+    new_slug = changes.get("slug")
+    if new_slug is not None:
+        _check_page_slug(new_slug, page_id=page.pk)
+    for name, value in changes.items():
+        setattr(page, name, value)
+    try:
+        with transaction.atomic():
+            page.save()
+    except IntegrityError:
+        if new_slug is not None:
+            _check_page_slug(new_slug, page_id=page.pk)
+        raise
+    audit.record(actor, page, "UPDATE", before=before)
+    return page

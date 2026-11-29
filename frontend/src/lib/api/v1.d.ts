@@ -871,6 +871,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/site-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách trang tĩnh */
+        get: operations["website_api_pages_list_site_pages"];
+        put?: never;
+        /** Tạo trang tĩnh (DRAFT) */
+        post: operations["website_api_pages_create_site_page"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/site-pages/{page_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chi tiết trang tĩnh */
+        get: operations["website_api_pages_get_site_page"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Sửa trang tĩnh */
+        patch: operations["website_api_pages_update_site_page"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3092,6 +3128,84 @@ export interface components {
             /** Scanned Codes */
             scanned_codes: string[];
         };
+        /** Page[SitePageOut] */
+        Page_SitePageOut_: {
+            /** Items */
+            items: components["schemas"]["SitePageOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** SitePageOut */
+        SitePageOut: {
+            /** Id */
+            id: number;
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+            /** Body Md */
+            body_md: string;
+            /** Seo Title */
+            seo_title: string | null;
+            /** Seo Description */
+            seo_description: string | null;
+            /** Og Image Url */
+            og_image_url: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "DRAFT" | "PUBLISHED";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** SitePageIn */
+        SitePageIn: {
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+            /** Body Md */
+            body_md: string;
+            /** Seo Title */
+            seo_title?: string | null;
+            /** Seo Description */
+            seo_description?: string | null;
+            /** Og Image Url */
+            og_image_url?: string | null;
+        };
+        /**
+         * SitePagePatch
+         * @description Chỉ đổi trường có trong body. Trường SEO, ảnh gửi `null` là xoá giá trị.
+         */
+        SitePagePatch: {
+            /** Slug */
+            slug?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Body Md */
+            body_md?: string | null;
+            /** Seo Title */
+            seo_title?: string | null;
+            /** Seo Description */
+            seo_description?: string | null;
+            /** Og Image Url */
+            og_image_url?: string | null;
+            /** Status */
+            status?: ("DRAFT" | "PUBLISHED" | "INACTIVE") | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -4863,6 +4977,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StocktakeOut"];
+                };
+            };
+        };
+    };
+    website_api_pages_list_site_pages: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                status?: string | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_SitePageOut_"];
+                };
+            };
+        };
+    };
+    website_api_pages_create_site_page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SitePageIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitePageOut"];
+                };
+            };
+        };
+    };
+    website_api_pages_get_site_page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitePageOut"];
+                };
+            };
+        };
+    };
+    website_api_pages_update_site_page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SitePagePatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitePageOut"];
                 };
             };
         };

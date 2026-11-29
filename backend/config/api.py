@@ -27,6 +27,7 @@ from operations.api.inventory import stocktakes_router
 from operations.api.issues import router as issues_router
 from operations.api.material_lots import router as material_lots_router
 from operations.api.receipts import router as receipts_router
+from website.api.pages import router as site_pages_router
 from website.api.public import router as public_router
 
 # Swagger chỉ bật khi DEBUG; prod không phơi schema ra ngoài (OpenAPI xuất bằng lệnh quản lý).
@@ -72,4 +73,5 @@ api_v1.add_router("/material-lots", material_lots_router)
 api_v1.add_router("/issues", issues_router)
 api_v1.add_router("/inventory", inventory_router)
 api_v1.add_router("/stocktakes", stocktakes_router)
+api_v1.add_router("/site-pages", site_pages_router)
 api_public.add_router("", public_router)

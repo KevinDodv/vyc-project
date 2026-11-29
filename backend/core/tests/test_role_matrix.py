@@ -90,6 +90,11 @@ ROUTE_ROLES: dict[str, str] = {
     "POST /api/v1/recipes/{recipe_id}/new-version": OWNER,
     "POST /api/v1/recipes/{recipe_id}/activate": OWNER,
     "POST /api/v1/recipes/{recipe_id}/retire": OWNER,
+    # website: trang tĩnh (TK mục 9, dòng "Danh mục")
+    "GET /api/v1/site-pages": ANY_STAFF,
+    "POST /api/v1/site-pages": OWNER,
+    "GET /api/v1/site-pages/{page_id}": ANY_STAFF,
+    "PATCH /api/v1/site-pages/{page_id}": OWNER,
     # operations GĐ1 (TK mục 9): phiếu nhập, lô nguyên liệu (#111); tồn kho, kiểm kê (#113)
     "GET /api/v1/receipts": ANY_STAFF,
     "POST /api/v1/receipts": ANY_STAFF,
