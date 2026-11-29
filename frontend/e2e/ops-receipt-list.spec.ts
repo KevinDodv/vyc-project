@@ -199,7 +199,7 @@ test.describe("Danh sách và in phiếu nhập", () => {
 
     // Mở từ trang chủ: chỉ phiếu hôm nay.
     await page.goto("/quan-ly");
-    await page.locator('a[href="/quan-ly/phieu-nhap"]').first().click();
+    await page.getByRole("main").locator('a[href="/quan-ly/phieu-nhap"]').first().click();
     await expect(row(page, today.code)).toBeVisible();
     await expect(row(page, old.code)).toHaveCount(0);
 
