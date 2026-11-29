@@ -1,7 +1,9 @@
 """Router `/api/v1/issues` (TK mục 9, phiếu xuất): cả hai vai, huỷ theo quyền như BR-05.
 
-WORKSHOP không thấy giá và tỷ lệ cân bán / cân mua, trừ phiếu chính mình đang lập (xem, tạo, in).
-Danh sách luôn ẩn với WORKSHOP (backend.md 4.3). Phiếu xuất không sửa được (BR-06).
+WORKSHOP xem được danh sách và từng phiếu nhưng không thấy giá và tỷ lệ cân bán / cân mua,
+trừ phiếu chính mình đang lập (xem, tạo, in). Danh sách và phản hồi huỷ (phiếu đã CANCELLED)
+luôn ẩn hai trường đó với WORKSHOP, kể cả phiếu của mình (backend.md 4.3).
+Phiếu xuất không sửa được (BR-06).
 """
 
 from __future__ import annotations
