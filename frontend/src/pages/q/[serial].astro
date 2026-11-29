@@ -1,0 +1,113 @@
+---
+import ErrorState from "../../components/site/ErrorState.astro";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { CACHE_PRIVATE } from "../../lib/cache";
+import { normalizeCode } from "../../lib/trace/code";
+import { demoEnabled, getTrace } from "../../lib/trace/source";
+import { chooseView } from "../../lib/trace/view";
+import { redirectLocation } from "../../lib/url";
+import Closed from "./_Closed.astro";
+import Contact from "./_Contact.astro";
+import DemoBanner from "./_DemoBanner.astro";
+import Genuine from "./_Genuine.astro";
+import ProductInfo from "./_ProductInfo.astro";
+
+export const prerender = false;
+
+const ROBOTS = "noindex, nofollow";
+const raw = Astro.params.serial ?? "";
+const code = normalizeCode(raw);
+
+// Mã khác dạng chuẩn thì 301 sang bản chuẩn, giữ query (UTM).
+if (code && code !== raw) {
+  return new Response(null, {
+    status: 301,
+    headers: {
+      Location: redirectLocation(`/q/${code}`, Astro.url.search),
+      "Cache-Control": CACHE_PRIVATE,
+      "X-Robots-Tag": ROBOTS,
+    },
+  });
+}
+
+const demo = demoEnabled();
+// Sai định dạng (code null) thì không tra cứu, khỏi tốn lượt rate limit (frontend-seo.md 6.6).
+const outcome = await getTrace(code, Astro.request, demo);
+
+Astro.response.headers.set("Cache-Control", CACHE_PRIVATE);
+Astro.response.headers.set("X-Robots-Tag", ROBOTS);
+Astro.response.headers.set("Vary", "Cookie");
+if (outcome.kind === "unavailable") {
+  Astro.response.status = 503;
+  Astro.response.headers.set("Retry-After", outcome.retryAfter);
+} else if (outcome.kind === "not_found") {
+  Astro.response.status = 404;
+}
+
+const view =
+  outcome.kind === "ok" || outcome.kind === "not_found"
+    ? chooseView(outcome.kind === "ok" ? outcome.data : null)
+    : null;
+const product = view?.kind === "genuine" || view?.kind === "recalled" ? view.data.product : null;
+const image = product?.image;
+---
+<SiteLayout
+  title="Truy xuất nguồn gốc sản phẩm"
+  description="Kiểm tra tem và nguồn gốc sản phẩm quế Văn Yên."
+  path={code ? `/q/${code}` : "/truy-xuat"}
+  noindex
+  preloadImage={image && image.widths.length > 0 ? image : undefined}
+  preloadSizes="(min-width: 640px) 36rem, 100vw"
+>
+  <div class="mx-auto max-w-xl">
+    {demo && <DemoBanner />}
+    {
+      outcome.kind === "closed" ? (
+        <Closed />
+      ) : !view ? (
+        <ErrorState
+          heading="Tạm thời chưa tra cứu được"
+          message="Hệ thống đang bận. Bạn vui lòng quét lại sau ít phút."
+        />
+      ) : (
+        <>
+          {view.kind !== "message" && view.warning && (
+            <div role="alert" class="alert alert-warning mb-4">
+              <div>
+                <p>{view.warning}</p>
+                {view.kind === "genuine" && <Contact />}
+              </div>
+            </div>
+          )}
+          {view.kind === "message" && (
+            <section class="py-8 text-center">
+              <h1 class="text-2xl font-bold text-error">{view.message}</h1>
+              <Contact />
+              <a href="/truy-xuat" class="btn btn-primary mt-6">
+                Nhập mã khác
+              </a>
+            </section>
+          )}
+          {view.kind === "recalled" && (
+            <>
+              <section role="alert" class="rounded-box border-4 border-error p-4 text-center">
+                <h1 class="text-2xl font-bold text-error">{view.message}</h1>
+                <Contact />
+              </section>
+              <ProductInfo product={view.data.product} lot={view.data.lot} heading="h2" />
+            </>
+          )}
+          {view.kind === "genuine" && <Genuine view={view} />}
+          <div id="trace-event" hidden data-result={view.result} data-sku={product?.sku} />
+        </>
+      )
+    }
+  </div>
+</SiteLayout>
+
+<script>
+  import { pushTraceScan } from "../../lib/trace/event";
+
+  const source = document.getElementById("trace-event");
+  if (source) pushTraceScan(window as { dataLayer?: unknown[] } & Window, source.dataset);
+</script>

@@ -1,0 +1,19 @@
+---
+import { BUSINESS } from "../../lib/business";
+
+// Số còn là chỗ giữ chỗ (không có chữ số) thì hiện chữ, không tạo link tel: hỏng.
+const digits = BUSINESS.phone.replace(/[^\d+]/g, "");
+const tel = digits.length >= 8 ? `tel:${digits}` : null;
+---
+<p class="mt-2">
+  Liên hệ {BUSINESS.name}:{" "}
+  {
+    tel ? (
+      <a href={tel} class="link font-bold">
+        {BUSINESS.phone}
+      </a>
+    ) : (
+      <strong>{BUSINESS.phone}</strong>
+    )
+  }
+</p>

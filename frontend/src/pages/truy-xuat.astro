@@ -1,0 +1,84 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { CACHE_PRIVATE, CACHE_PUBLIC } from "../lib/cache";
+import { lookupCode } from "../lib/trace/code";
+import { demoEnabled } from "../lib/trace/source";
+import { redirectLocation } from "../lib/url";
+import Closed from "./q/_Closed.astro";
+import DemoBanner from "./q/_DemoBanner.astro";
+
+export const prerender = false;
+
+const demo = demoEnabled();
+// Mẫu tắt: chưa tra được mã nào nên bỏ qua ?ma=, không chuyển sang /q/.
+const input = demo ? Astro.url.searchParams.get("ma") : null;
+const code = input === null ? null : lookupCode(input);
+
+if (code) {
+  // Giữ các tham số khác (UTM) khi chuyển sang /q/.
+  const rest = new URLSearchParams(Astro.url.search);
+  rest.delete("ma");
+  const query = rest.toString();
+  return new Response(null, {
+    status: 303,
+    headers: {
+      Location: redirectLocation(`/q/${code}`, query ? `?${query}` : ""),
+      "Cache-Control": CACHE_PRIVATE,
+    },
+  });
+}
+
+let error: string | null = null;
+if (input !== null) {
+  error = input.trim()
+    ? "Mã chỉ gồm chữ, số và dấu gạch nối. Bạn kiểm tra lại mã in trên tem."
+    : "Bạn chưa nhập mã.";
+}
+const cacheable = demo && input === null;
+Astro.response.headers.set("Cache-Control", cacheable ? CACHE_PUBLIC : CACHE_PRIVATE);
+if (!demo) Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+---
+<SiteLayout
+  title="Truy xuất nguồn gốc | Quế Văn Yên"
+  description="Nhập mã in trên tem để kiểm tra sản phẩm quế Văn Yên chính hãng và xem nguồn gốc."
+  path="/truy-xuat"
+  noindex={!demo}
+>
+  <div class="mx-auto max-w-xl">
+    {demo && <DemoBanner />}
+    {
+      !demo ? (
+        <Closed />
+      ) : (
+        <section class="py-8">
+          <h1 class="text-3xl font-bold">Truy xuất nguồn gốc</h1>
+          <p class="mt-3">
+            Nhập mã 10 ký tự in trên tem sản phẩm, dùng khi bạn không quét được mã QR.
+          </p>
+          <form method="get" action="/truy-xuat" class="mt-6 flex flex-col gap-3">
+            <label for="ma" class="font-bold">Mã trên tem</label>
+            <input
+              id="ma"
+              name="ma"
+              type="text"
+              required
+              maxlength="40"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              aria-describedby={error ? "ma-loi" : undefined}
+              aria-invalid={error ? "true" : undefined}
+              class="w-full rounded-field border border-base-300 bg-base-100 p-3 text-lg uppercase"
+            />
+            {error && (
+              <p id="ma-loi" role="alert" class="text-error">
+                {error}
+              </p>
+            )}
+            <button type="submit" class="btn btn-primary">Tra cứu</button>
+          </form>
+        </section>
+      )
+    }
+  </div>
+</SiteLayout>
