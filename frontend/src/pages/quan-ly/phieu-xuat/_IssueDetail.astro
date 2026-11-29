@@ -1,0 +1,103 @@
+---
+/** Một phiếu xuất: đầu phiếu, từng dòng hàng kèm các lô đã xuất, nút in và hủy (BR-06).
+ *  Tiền chỉ hiện khi API trả (chủ, hoặc người đang lập phiếu); tỷ lệ cân chỉ cho chủ. */
+import { printPath } from "../../../lib/admin/ops/issue-form/model";
+import { cancelPermission, channelLabel, toLine } from "../../../lib/admin/ops/issue-list/rows";
+import type { Issue, User } from "../../../lib/admin/ops/issue-list/types";
+import { formatDate, formatKg, formatVnd } from "../../../lib/admin/ops/shared/format";
+import CancelDialog from "./_CancelDialog.astro";
+
+interface Props {
+  issue: Issue;
+  user: User;
+  now?: Date;
+}
+
+const { issue, user, now = new Date() } = Astro.props;
+const cancelled = issue.status === "CANCELLED";
+const permission = cancelPermission(issue, user, now);
+const lines = issue.lines.map((line) => toLine(line, user));
+const total = "total_amount" in issue ? formatVnd(issue.total_amount) : null;
+const summary = `${issue.customer_name} · ${formatDate(issue.issue_date)} · ${formatKg(issue.total_kg)} kg`;
+const contact = [issue.customer_phone, issue.customer_address].filter(Boolean).join(" · ");
+---
+<article class="flex flex-col gap-4" data-issue-detail={issue.code}>
+  <header class="flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-bold">Phiếu xuất <span class="font-mono">{issue.code}</span></h1>
+    {cancelled ? (
+      <span class="badge badge-error badge-soft badge-lg" data-status>Đã hủy</span>
+    ) : (
+      <span class="badge badge-success badge-soft badge-lg" data-status>Đã lưu</span>
+    )}
+  </header>
+
+  {cancelled && (
+    <p class="alert alert-warning alert-soft" data-cancelled-note>
+      Phiếu đã hủy, các lô đã về kho.{issue.cancel_reason && ` Lý do: ${issue.cancel_reason}`}
+    </p>
+  )}
+
+  <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-box border border-base-300 bg-base-100 p-4">
+    <dt class="opacity-70">Ngày</dt>
+    <dd>{formatDate(issue.issue_date)}</dd>
+    <dt class="opacity-70">Khách</dt>
+    <dd><strong>{issue.customer_name}</strong> ({issue.customer_code}){contact && <span class="block">{contact}</span>}</dd>
+    <dt class="opacity-70">Kênh</dt>
+    <dd>{channelLabel(issue.channel)}</dd>
+    <dt class="opacity-70">Người lập</dt>
+    <dd>{issue.created_by_name}</dd>
+    <dt class="opacity-70">Tổng kg</dt>
+    <dd class="font-bold" data-total-kg>{formatKg(issue.total_kg)} kg</dd>
+    {total && <dt class="opacity-70" data-money>Tổng tiền</dt>}
+    {total && <dd class="font-bold" data-money data-total-amount>{total}</dd>}
+  </dl>
+
+  <ol class="flex flex-col gap-3" aria-label="Dòng hàng">
+    {lines.map((line) => (
+      <li class="rounded-box border border-base-300 bg-base-100 p-4" data-line={line.no}>
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-lg font-bold">{line.no}. {line.material} · {line.grade}</h2>
+          <p class="text-lg font-bold whitespace-nowrap">{line.weight} kg</p>
+        </div>
+        {line.money && (
+          <p class="text-right" data-money>{line.money.price}/kg · Thành tiền <strong>{line.money.amount}</strong></p>
+        )}
+        {line.ratio && <p class="font-semibold" data-ratio>{line.ratio}</p>}
+        {line.lots.length > 0 ? (
+          <ul class="mt-2 flex flex-col gap-1" aria-label={`Lô đã xuất của dòng ${line.no}`}>
+            {line.lots.map((lot) => (
+              <li class="flex flex-wrap items-center gap-2" data-lot={lot.code}>
+                <span class="font-mono">{lot.code}</span>
+                <span class="opacity-70">cân lúc mua {lot.boughtKg} kg</span>
+                {lot.note && <span class="badge badge-ghost">{lot.note}</span>}
+                {lot.general && <span class="badge badge-warning badge-soft">CHUNG</span>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="mt-2 opacity-70" data-no-lots>
+            {cancelled ? "Lô của dòng này đã về kho." : "Dòng này không có lô."}
+          </p>
+        )}
+      </li>
+    ))}
+  </ol>
+
+  <div class="flex flex-wrap items-center justify-end gap-3" data-actions>
+    {permission.kind === "blocked" && (
+      <p class="mr-auto text-base-content/60" data-blocked>{permission.message}</p>
+    )}
+    {permission.kind === "allowed" && (
+      <button
+        type="button"
+        class="btn btn-outline btn-error min-h-14 text-lg"
+        data-cancel={issue.id}
+        data-cancel-needs-reason={permission.needsReason ? "" : undefined}
+      >Hủy phiếu</button>
+    )}
+    {!cancelled && (
+      <a href={printPath(issue.id)} class="btn btn-primary min-h-14 text-lg">🖨 In phiếu</a>
+    )}
+  </div>
+  {permission.kind === "allowed" && <CancelDialog code={issue.code} summary={summary} />}
+</article>

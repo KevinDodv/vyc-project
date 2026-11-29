@@ -1,0 +1,32 @@
+---
+/** Nội dung trang in phiếu xuất trong PrintShell, khổ lấy theo cài đặt in. */
+import PrintShell from "../../../components/admin/ops/PrintShell.astro";
+import { detailPath, NEW_ISSUE_PATH } from "../../../lib/admin/ops/issue-list/query";
+import type { IssuePrint } from "../../../lib/admin/ops/issue-list/types";
+import type { PrintSettings } from "../../../lib/admin/ops/shared/print-settings";
+import IssueSlip from "./_IssueSlip.astro";
+
+interface Props {
+  print: IssuePrint;
+  settings: PrintSettings;
+}
+
+const { print, settings } = Astro.props;
+const { issue } = print;
+---
+<PrintShell
+  title={`In phiếu ${issue.code}`}
+  paper={settings.print_format}
+  backHref={detailPath(issue.id)}
+  backLabel="Xem phiếu"
+>
+  <nav slot="toolbar" class="flex flex-wrap items-center gap-2" aria-label="Việc khác">
+    <a href={NEW_ISSUE_PATH} class="btn btn-outline min-h-16 text-lg">+ Phiếu xuất mới</a>
+  </nav>
+  {settings.fallback && (
+    <p class="no-print alert alert-warning mb-3 w-full" role="alert">
+      Chưa đọc được cài đặt in, đang dùng khổ mặc định (A5).
+    </p>
+  )}
+  <IssueSlip issue={issue} paper={settings.print_format} />
+</PrintShell>

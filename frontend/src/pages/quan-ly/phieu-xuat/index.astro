@@ -1,0 +1,69 @@
+---
+/** Danh sách phiếu xuất quế khô (TK 6.3): lọc theo ngày, khách. Cột tiền chỉ dựng cho chủ doanh
+ *  nghiệp. Hủy phiếu ở trang chi tiết (BR-06). Lọc theo sản phẩm, người mua, quà là của GĐ2. */
+import BackHome from "../../../components/admin/ops/BackHome.astro";
+import Admin from "../../../layouts/Admin.astro";
+import { loadIssueList } from "../../../lib/admin/ops/issue-list/load";
+import {
+  LIST_PATH,
+  NEW_ISSUE_PATH,
+  parseListFilter,
+} from "../../../lib/admin/ops/issue-list/query";
+import { LOGIN_PATH } from "../../../scripts/admin/next";
+import IssueTable from "./_IssueTable.astro";
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect(LOGIN_PATH);
+const filter = parseListFilter(Astro.url.searchParams);
+const data = await loadIssueList(Astro.request, filter);
+if (data.kind === "unauthorized") {
+  return Astro.redirect(
+    `${LOGIN_PATH}?next=${encodeURIComponent(Astro.url.pathname + Astro.url.search)}`,
+  );
+}
+if (data.kind === "unavailable") Astro.response.status = 503;
+const reversed = filter.from !== "" && filter.to !== "" && filter.from > filter.to;
+---
+<Admin title="Phiếu xuất">
+  <BackHome />
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-bold">Phiếu xuất quế khô</h1>
+    <a href={NEW_ISSUE_PATH} class="btn btn-outline btn-primary min-h-14 text-lg">+ Phiếu xuất mới</a>
+  </div>
+
+  {data.kind !== "ok" ? (
+    <p role="alert" class="alert alert-error mt-4">Chưa tải được danh sách phiếu xuất, bạn tải lại trang sau ít phút.</p>
+  ) : (
+    <div class="mt-4 flex flex-col gap-4">
+      <form method="get" class="flex flex-wrap items-end gap-3" data-filter-form>
+        <label class="flex flex-col gap-1">
+          <span class="font-semibold">Từ ngày</span>
+          <input type="date" name="from" value={filter.from} class="input input-lg" />
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-semibold">Đến ngày</span>
+          <input type="date" name="to" value={filter.to} class="input input-lg" />
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-semibold">Khách</span>
+          <select name="customer_id" class="select select-lg w-72 max-w-full">
+            <option value="">Tất cả khách</option>
+            {data.customers.map((c) => (
+              <option value={c.id} selected={c.id === filter.customerId}>{c.label}</option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary btn-lg">Lọc</button>
+        <a href={LIST_PATH} class="btn btn-ghost btn-lg">Bỏ lọc</a>
+      </form>
+
+      {reversed && (
+        <p role="alert" class="alert alert-warning alert-soft">«Từ ngày» đang sau «Đến ngày».</p>
+      )}
+
+      <IssueTable page={data.page} filter={filter} user={user} />
+    </div>
+  )}
+</Admin>
