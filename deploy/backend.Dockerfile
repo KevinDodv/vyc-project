@@ -2,7 +2,7 @@
 # Build: context = backend/, kèm build context phụ `deploy` (thư mục deploy/) để lấy entrypoint:
 #   docker buildx build -f deploy/backend.Dockerfile --build-context deploy=deploy backend
 # (compose.prod.yml và deploy.yml đã khai sẵn). Ghim phiên bản: cập nhật có chủ đích, ghi vào PR.
-FROM ghcr.io/astral-sh/uv:0.13.9 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.10 AS uv
 
 FROM python:3.13-slim-bookworm AS build
 COPY --from=uv /uv /uvx /bin/
