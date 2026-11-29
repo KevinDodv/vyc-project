@@ -75,7 +75,9 @@ frontend/
    │  ├─ cache.ts            # hằng Cache-Control
    │  ├─ seo.ts              # dựng title, canonical, JSON-LD, breadcrumb
    │  ├─ safe-json.ts        # JSON nhúng trong <script> an toàn (mục 3.2, 6.2)
-   │  ├─ xml.ts              # escape XML cho sitemap, feed (mục 6.4, 7.5)
+   │  ├─ catalog-list.ts     # tham số, phân trang, nút lọc /san-pham; «sản phẩm khác» (mục 5.6)
+   │  ├─ seo-sitemap.ts      # dựng sitemap, robots; escapeXml (mục 6.4)
+   │  ├─ feed.ts             # đọc hết sản phẩm, dựng feed Merchant (mục 6.4, 7.5)
    │  ├─ url.ts              # chuẩn hoá URL công khai, dựng Location 301 (mục 5.5)
    │  ├─ trace/              # /q/: code.ts (chuẩn hoá mã, BR-16), source.ts, view.ts, event.ts
    │  ├─ business.ts         # tên, địa chỉ, SĐT, email, MST (dùng chung footer, JSON-LD, /q/)
@@ -131,7 +133,7 @@ Cái giá của cách này: URL dài hơn mockup một đoạn. Bù lại:
 | --- | --- | --- | --- |
 | `/`, `/san-pham`, `/san-pham/<slug>`, `/<slug trang tĩnh>` | SSR | `public, max-age=60, stale-while-revalidate=600` | Không chuyển cookie sang Django, nên mọi khách nhận cùng một HTML (mục 5.2) |
 | `/chinh-sach-*`, `/lien-he` | SSR, cùng route `/<slug>` | như trang công khai | Là `site_page`, sửa ở `/quan-ly/trang-tinh` |
-| `/truy-xuat` | SSR | Không có `ma`: như trang công khai. Có `ma`: `private, no-store` | Form `GET /truy-xuat?ma=…` trả 303 sang `/q/<mã đã chuẩn hoá>`, giữ các tham số khác (UTM). Ô trống hoặc chuỗi không đặt được vào đường dẫn thì báo lỗi ngay tại form. Dữ liệu mẫu tới GĐ2 (mục 6.6) |
+| `/truy-xuat` | SSR | Mẫu bật và không có `ma`: như trang công khai. Có `ma` hoặc mẫu tắt: `private, no-store` | Mẫu bật: form `GET /truy-xuat?ma=…` trả 303 sang `/q/<mã đã chuẩn hoá>`, giữ các tham số khác (UTM); ô trống hoặc chuỗi không đặt được vào đường dẫn thì báo lỗi ngay tại form. Mẫu tắt (`demoEnabled()` sai): bỏ qua `?ma=`, không chuyển hướng, không hiện form, trang báo «Chức năng truy xuất chưa mở», kèm `noindex, nofollow` (meta và `X-Robots-Tag`). Dữ liệu mẫu tới GĐ2 (mục 6.6) |
 | `/q/<serial>` | SSR | `private, no-store` | Có `noindex` (mục 6.6) và `Vary: Cookie`. Ngân sách < 300 KB |
 | `/sitemap.xml`, `/robots.txt` | SSR | `public, max-age=3600` | |
 | `/feed/google-merchant.xml` | SSR | `public, max-age=3600` | Mục 7.5 |
@@ -154,7 +156,7 @@ export const CACHE_PRIVATE = "private, no-store";
 export const CACHE_FEED = "public, max-age=3600";
 ```
 
-**Chưa có cache dùng chung (theo #666 ý d):** mọi lượt tải trang công khai đều SSR và gọi Django một lần. Với 100 lượt quét/phút (TK 11) thì 2 vCPU chịu được. Khi đo thấy chậm, bật cache ở Caddy cho nhóm `public`; nhóm /q/ và `/quan-ly` không bị ảnh hưởng nhờ `private`.
+**Chưa có cache dùng chung (theo #666 ý d):** mọi lượt tải trang công khai đều SSR và gọi Django (số lần gọi: mục 5.2). Với 100 lượt quét/phút (TK 11) thì 2 vCPU chịu được. Khi đo thấy chậm, bật cache ở Caddy cho nhóm `public`; nhóm /q/ và `/quan-ly` không bị ảnh hưởng nhờ `private`.
 
 **Nội dung trang chính sách và liên hệ** nằm trong bảng `site_page`, đọc lúc render, nên sửa xong không phải build lại. Thông tin doanh nghiệp dùng chung cho footer và JSON-LD vẫn nằm trong `lib/business.ts` (có commit).
 
@@ -409,7 +411,7 @@ export function v1Api(request: Request): Pick<Client<V1Paths>, "GET">;
 3. Django chỉ tin header khi `REMOTE_ADDR` thuộc `TRUSTED_PROXY_CIDRS` (mạng compose, #671), duyệt từ phải sang trái và bỏ IP trong dải. IP chỉ dùng cho throttle và băm, không lưu (TK 11).
 4. Request trình duyệt gọi thẳng `/api` cũng qua Caddy nên có cùng header. Django không phải phân biệt hai đường.
 
-Throttle của `/api/public` tính theo IP của **người xem trang**, vì SSR chuyển IP của họ: `products`, `pages` 300 lượt/phút, `trace` 60 lượt/phút (backend.md 5.2). Mỗi trang công khai chỉ được gọi `/api/public` **một lần** (riêng sitemap hai lần, trang chủ hai lần khi có dưới 6 sản phẩm nổi bật, mục 5.3), để Googlebot hay AdsBot duyệt nhanh cũng không chạm 300. Bị 429 thì trang công khai trả 503 kèm `Retry-After` và `no-store`, không render trang rỗng.
+Throttle của `/api/public` tính theo IP của **người xem trang**, vì SSR chuyển IP của họ: `products`, `pages` 300 lượt/phút, `trace` 60 lượt/phút (backend.md 5.2). Mỗi trang công khai gọi `/api/public` ít lần nhất có thể, để Googlebot hay AdsBot duyệt nhanh cũng không chạm 300: thường **một lần**; trang sản phẩm hai lần (sản phẩm và «sản phẩm khác», mục 5.6); trang chủ hai lần khi có dưới 6 sản phẩm nổi bật (mục 5.3); feed một lần cho mỗi trang 100 sản phẩm, sitemap thêm một lần cho trang tĩnh (mục 6.4). Bị 429 thì trang công khai trả 503 kèm `Retry-After` và `no-store`, không render trang rỗng.
 
 **Lỗi và timeout:**
 - Timeout 3 giây cho mỗi lần gọi SSR.
@@ -422,11 +424,12 @@ Throttle của `/api/public` tính theo IP của **người xem trang**, vì SSR
 | Trang | API | Ghi chú |
 | --- | --- | --- |
 | `/` | `GET /api/public/products?featured=1&limit=6`; trả ít hơn 6 (kể cả rỗng) thì gọi thêm `GET /api/public/products?limit=6` để bù | Sếp tự chọn sản phẩm nổi bật (#773 câu 6). Backend lọc `featured_rank IS NOT NULL`, sắp theo hạng (backend.md 8). DTO công khai **không** có `featured_rank`: frontend giữ nguyên thứ tự API trả, không tự sắp. Bù: nối các sản phẩm mới cập nhật chưa có trong danh sách (so theo `slug`) vào sau, cắt còn 6. Rỗng nghĩa là sếp chưa chọn sản phẩm nào, trang chủ vẫn đủ 6 |
-| `/san-pham` | `GET /api/public/products?goods_type=` | |
-| `/san-pham/<slug>` | `GET /api/public/products/{slug}` | Xem 301 ở mục 6.5 |
+| `/san-pham` | `GET /api/public/products?goods_type=&limit=25&offset=` | Mục 5.6 |
+| `/san-pham/<slug>` | `GET /api/public/products/{slug}`, rồi `GET /api/public/products?limit=4` | 301 ở mục 6.5; «sản phẩm khác» ở mục 5.6 |
 | `/<slug>` (gồm 3 trang chính sách và `/lien-he`) | `GET /api/public/pages/{slug}` | Không có hoặc chưa đăng thì 404 |
 | `/q/<serial>` | Tới GĐ2: dữ liệu mẫu, không gọi API. Sau đó: `GET /api/public/trace/{code}` | 6 trường hợp ở TK 8.4 |
-| `/sitemap.xml`, feed | `GET /api/public/products`, `GET /api/public/pages` | |
+| `/sitemap.xml` | `GET /api/public/products?limit=100&offset=` (đọc hết), `GET /api/public/pages` | Mục 6.4 |
+| `/feed/google-merchant.xml` | `GET /api/public/products?limit=100&offset=` (đọc hết) | Mục 6.4, 7.5 |
 | `/quan-ly/**` | `GET /api/v1/...` theo TK 9 | |
 
 ### 5.4 Kiểu sinh từ OpenAPI
@@ -496,6 +499,27 @@ Màn hai vai dùng chung, **không** nằm trong danh sách trên: `/quan-ly/thu
 
 Mỗi trang `/quan-ly` tốn thêm một lần gọi `auth/me` nội bộ, cỡ vài ms. Với 5 người dùng (TK 11) thì không đáng kể. Không cache kết quả này, để khoá tài khoản có hiệu lực ngay.
 
+### 5.6 Danh sách `/san-pham` và khối «sản phẩm khác»
+
+Phần tính toán là hàm thuần trong `lib/catalog-list.ts`.
+
+**`/san-pham`** (`pages/san-pham/index.astro`):
+
+| Tham số | Giá trị nhận | Sai dạng |
+| --- | --- | --- |
+| `?loai` | mã loại hàng: chữ không dấu, số, `_`, `-`, tối đa 40 ký tự, bắt đầu bằng chữ hoặc số | bỏ qua, hiện tất cả |
+| `?trang` | số nguyên từ 1 | bỏ qua, là trang 1 |
+
+- Mỗi trang 24 sản phẩm (`PAGE_SIZE`), mới cập nhật trước. `listQuery` xin 25 để biết còn trang sau.
+- Trả **404**: `trang` > 1 mà không còn sản phẩm (`slicePage`), hoặc vượt `MAX_PAGE` (417, theo trần `offset` 10.000 của backend; không gọi API).
+- API lỗi (5xx, 429, quá giờ): trang trả **503**, `private, no-store`, kèm `Retry-After`.
+- Lọc theo loại mà không có sản phẩm ở trang 1 vẫn trả 200, có `noindex`.
+- Nút lọc là danh sách **chép cứng** `GOODS_TYPES` (6 loại đã seed), tiêu đề trang cũng lấy tên từ đó. **Nợ:** chưa có endpoint public cho loại hàng, nên loại thêm hoặc đổi tên trong màn quản lý không lên nút lọc. Loại mới vẫn lọc được bằng `/san-pham?loai=<mã>`, tiêu đề là «Sản phẩm».
+
+**«Sản phẩm khác»** ở cuối trang chi tiết (`pages/san-pham/[slug].astro`):
+- Gọi danh sách với `limit=4` (`OTHER_LIMIT + 1`), `otherProducts` bỏ sản phẩm đang xem và giữ tối đa 3. Đó là các sản phẩm mới cập nhật nhất, không lọc theo loại hàng.
+- Chỉ gọi khi tìm thấy sản phẩm. Lần gọi này lỗi hoặc không còn sản phẩm khác thì ẩn khối; trang vẫn 200, `Cache-Control` như thường.
+
 ---
 
 ## 6. SEO
@@ -507,6 +531,7 @@ interface Props {
   title: string;              // đã ghép theo TK 8.2: seo_title || `${name} | ${BRAND}`
   description: string;        // seo_description, ≤ 160 ký tự
   path: string;               // đường dẫn canonical, không query
+  search?: string;            // query của trang, chỉ có tác dụng với /san-pham
   ogImage?: string | null;    // og_image của sản phẩm, trống thì url ảnh đầu (mục 4.3)
   type?: "website" | "product" | "article";
   noindex?: boolean;          // /q/, 404, 500
@@ -517,7 +542,10 @@ interface Props {
 
 `SeoHead` render các thẻ sau:
 - `<title>` và `meta description`.
-- `link rel="canonical"`, URL tuyệt đối lấy theo `SITE_URL`.
+- `link rel="canonical"`, URL tuyệt đối lấy theo `SITE_URL`, dựng bằng `canonicalUrl(path, search)` trong `lib/seo.ts`:
+  - Chỉ khi `path` là `/san-pham` mới giữ query, dựng lại theo thứ tự cố định: `loai` (đúng dạng, mục 5.6) rồi `trang` (> 1).
+  - Tham số khác (`utm_*`, `gclid`…) bị bỏ. Mọi trang khác bỏ toàn bộ query.
+  - Hàm chỉ kiểm dạng của `loai`: mã không có sản phẩm vẫn nằm trong canonical, dù trang đó mang `noindex`.
 - `link rel="alternate" hreflang="vi"` và `hreflang="x-default"`, cả hai trỏ về canonical.
 - Open Graph: `og:title`, `og:description`, `og:image` (1200×630), `og:url`, `og:type`, `og:locale=vi_VN`.
 - `meta robots="noindex, nofollow"` khi `noindex` bật.
@@ -559,17 +587,24 @@ export type Crumb = { name: string; path: string };
 
 ### 6.4 Sitemap, robots
 
-`/sitemap.xml` chứa:
-- `/`, `/san-pham`, `/truy-xuat`;
-- mọi sản phẩm `PUBLISHED`, mọi `site_page` đã xuất bản (3 trang chính sách và `/lien-he` nằm trong nhóm này, chưa đăng thì không có).
+`/sitemap.xml` (`pages/sitemap.xml.ts`) chứa:
+- `/`, `/san-pham`;
+- `/truy-xuat`, **chỉ khi** `demoEnabled()` đúng (mục 6.6): lúc chưa mở, trang mang `noindex`;
+- mọi sản phẩm `PUBLISHED`;
+- mọi `site_page` đã xuất bản, lấy từ `GET /api/public/pages`. 3 trang chính sách và `/lien-he` chỉ vào qua đường này, chưa đăng thì không có.
+
+**Đọc hết sản phẩm** (`lib/feed.ts#fetchAllProducts`, dùng chung với feed):
+- Đọc từng trang 100 sản phẩm theo `offset` tới khi một trang trả ít hơn 100; slug lặp chỉ giữ một.
+- Trần 50 trang (`MAX_PRODUCT_PAGES`, 5.000 sản phẩm). Tới trần mà trang cuối vẫn đầy thì ghi cảnh báo `product_list_truncated` và **vẫn trả 200** với phần đã đọc.
+- Một lần gọi API lỗi (trang sản phẩm bất kỳ, hoặc `pages` của sitemap): trả 503, `private, no-store`, kèm `Retry-After`, không trả file thiếu.
 
 Mỗi mục có `<lastmod>` lấy từ `updated_at` (có trong `PublicProductOut` và `GET /api/public/pages`, backend.md 8). Sitemap không chứa `/q/` và `/quan-ly`.
 
 **Escape XML:** sitemap và feed (mục 7.5) dựng XML bằng chuỗi, nên mọi giá trị lấy từ API (URL, tên, mô tả) đi qua một hàm chung. Tên sản phẩm có `&` («Quế & Trà») mà không escape thì cả file XML hỏng và Google bỏ toàn bộ.
 
 ```ts
-// src/lib/xml.ts
-/** Thay & < > " ' bằng thực thể XML; bỏ ký tự điều khiển không hợp lệ trong XML 1.0. */
+// src/lib/seo-sitemap.ts
+/** Thay & < > " ' bằng thực thể XML; bỏ ký tự không hợp lệ trong XML 1.0. */
 export function escapeXml(s: string): string;
 ```
 
@@ -640,9 +675,9 @@ if (saved && (saved.ads || saved.analytics)) {
 // chưa chọn hoặc «Chỉ cần thiết»: không nạp gì từ Google
 ```
 
-- **Điều kiện nạp:** khách đã đồng ý (lần này hoặc đã lưu từ trước) **và** `GTM_ID` không rỗng.
+- **Điều kiện nạp:** khách đã đồng ý (lần này hoặc đã lưu từ trước) **và** `GTM_ID` đúng dạng `GTM-…` (`lib/consent.ts#gtmId`: sau `GTM-` là chữ hoa hoặc số).
 - **Thời điểm nạp:** khi đã đủ điều kiện, lần đầu có một trong các sự kiện `pointerdown`, `keydown`, `scroll`, `touchstart` (listener `{once:true, passive:true}`). Nếu không có tương tác thì nạp sau sự kiện `load` cộng 4 giây, trong `requestIdleCallback`.
-- `GTM_ID` rỗng thì không nạp gì (dev, CI, staging).
+- `GTM_ID` trống hoặc sai dạng thì không nạp gì và không hiện banner. Dev, CI, staging để trống.
 - GA4 và thẻ chuyển đổi Google Ads cấu hình **trong GTM** (TK 8.3). Code chỉ biết ID container.
 
 **ID container** là biến môi trường `GTM_ID` của frontend, SSR đọc lúc chạy qua `astro:env/server` (mục 5.1). Không lưu trong setting và không có API riêng để đọc (#2155; lệch TK 8.3 «mã cấu hình lưu trong setting»), nên layout công khai không phải gọi thêm API. Đổi ID thì sửa `.env.*` và tạo lại container frontend; host của GTM còn phải mở trong CSP của Caddy (van-hanh.md 4.1).
@@ -653,7 +688,7 @@ if (saved && (saved.ads || saved.analytics)) {
 
 ### 7.2 Banner đồng ý: `components/site/ConsentBanner.astro`
 
-- HTML render sẵn với thuộc tính `hidden`, script chỉ bỏ `hidden` khi chưa có lựa chọn. Banner `position: fixed` ở đáy, không đẩy nội dung, nên không gây CLS. Banner không che nội dung chính (không phải interstitial).
+- HTML render sẵn với thuộc tính `hidden`. Script chỉ tự bỏ `hidden` khi `GTM_ID` đúng dạng (mục 7.1) **và** khách chưa chọn. Không có mã GTM hợp lệ thì không dùng cookie của Google nên không hỏi: banner luôn ẩn. Banner `position: fixed` ở đáy, không đẩy nội dung, nên không gây CLS. Banner không che nội dung chính (không phải interstitial).
 - Nội dung: một câu ngắn, link «Chính sách bảo mật», hai nút **cùng kích thước**: «Đồng ý» và «Chỉ cần thiết».
 - Lưu vào `localStorage["vyc-consent"]`:
 
@@ -669,8 +704,8 @@ type ConsentChoice = { v: 1; ads: boolean; analytics: boolean; at: string /* ISO
 | «Chỉ cần thiết» | `denied` | `denied` |
 
 - Footer có link «Cài đặt cookie» để mở lại banner. Link là `<a href="/chinh-sach-bao-mat#rut-lai-dong-y" data-consent-open>`:
-  - Script bắt click trên `[data-consent-open]`, `preventDefault()` rồi mở banner. Mọi trang công khai đều có banner.
-  - Khi JS tắt, link chạy như link thường, sang trang chính sách bảo mật, mục «Cách rút lại đồng ý». `core/markdown.py` không sinh `id` cho tiêu đề, nên neo `rut-lai-dong-y` cần code xử lý thì mới cuộn đúng mục.
+  - Khi `GTM_ID` đúng dạng, script bắt click trên `[data-consent-open]`, `preventDefault()` rồi mở banner.
+  - Khi JS tắt, hoặc `GTM_ID` trống hay sai dạng, link chạy như link thường, sang trang chính sách bảo mật, mục «Cách rút lại đồng ý». `core/markdown.py` không sinh `id` cho tiêu đề, nên neo `rut-lai-dong-y` cần code xử lý thì mới cuộn đúng mục.
 - Rút lại đồng ý khi GTM đã nạp: gửi `consent update` với `denied`; từ lần tải trang sau không nạp GTM nữa.
 - Dùng **basic mode** của Consent Mode v2: chỉ nạp GTM sau khi khách đồng ý. Cái giá: Google không có ping không cookie để mô hình hoá chuyển đổi của khách từ chối.
 - Căn cứ pháp lý trong nước: Nghị định 13/2023/NĐ-CP về dữ liệu cá nhân yêu cầu có sự đồng ý. Nội dung chính sách bảo mật do sếp duyệt.
@@ -714,8 +749,8 @@ RSS 2.0 với namespace `g:`, mỗi sản phẩm `PUBLISHED` là một `<item>`:
 | Trường | Lấy từ |
 | --- | --- |
 | `g:id` | `sku` |
-| `g:title` | `name` + `spec` |
-| `g:description` | `short_description` |
+| `g:title` | `name` + `spec`; tên đã kết thúc bằng quy cách thì không lặp. Tối đa 150 ký tự |
+| `g:description` | `short_description`, trống thì `seo_description`, trống nữa thì lấy tiêu đề. Tối đa 5.000 ký tự |
 | `g:link` | `SITE_URL/san-pham/<slug>` |
 | `g:image_link` | `og_image`, trống thì `images[0].url` (URL tuyệt đối) |
 | `g:price` | `"<retail_price> VND"` |
@@ -724,12 +759,13 @@ RSS 2.0 với namespace `g:`, mỗi sản phẩm `PUBLISHED` là một `<item>`:
 | `g:condition` | `new` |
 | `g:identifier_exists` | `no` (chưa có GTIN) |
 
-Mọi giá trị chữ và URL trong feed đi qua `escapeXml` của `lib/xml.ts` (mục 6.4).
+`lib/feed.ts#feedItem` dựng từng `<item>`. Tên, quy cách và mô tả được bỏ thẻ HTML, gộp khoảng trắng. Tiêu đề và mô tả quá dài thì `clampDescription` cắt (ở ranh giới từ khi được, thêm «…»). Mọi giá trị chữ và URL trong feed đi qua `escapeXml` của `lib/seo-sitemap.ts` (mục 6.4). Cách đọc hết sản phẩm, trần 50 trang và nhánh 503: mục 6.4.
 
 **Giá và tình trạng khớp feed:**
 - Trang sản phẩm, JSON-LD `Offer` và feed đều đọc **cùng** hai trường `retail_price` và `availability` của DTO công khai, qua **cùng** hàm `lib/seo.ts#offerOf(p)`.
 - Không tính lại ở frontend, không hard-code.
-- `retail_price` trống (backend.md 8: `int | None`) thì trang hiện «Liên hệ», JSON-LD không có `offers`, sản phẩm không vào feed. Merchant từ chối item không có giá, nên bỏ khỏi feed là đúng.
+- `retail_price` trống (backend.md 8: `int | None`) thì trang hiện «Liên hệ», JSON-LD không có `offers`, sản phẩm không vào feed. Giá `0` không tính là trống: vào feed thành `0 VND`.
+- Sản phẩm không có cả `og_image` lẫn ảnh cũng không vào feed. Merchant từ chối item thiếu giá hoặc ảnh; mỗi sản phẩm bị bỏ ghi một dòng log `feed_item_skipped` kèm SKU và phần thiếu.
 - Cả ba có thể lệch nhau tối đa 60 giây do cache trang. Feed cache 1 giờ, nhưng Merchant thu feed theo lịch dài hơn thế nên không ảnh hưởng.
 - `availability` do backend tính, ví dụ còn serial `IN_STOCK` thì là `in_stock`. Định nghĩa chính xác nằm ở `backend.md`.
 

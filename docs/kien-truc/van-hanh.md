@@ -264,7 +264,7 @@ GA4 và thẻ chuyển đổi Google Ads cấu hình trong giao diện GTM. Mu�
 Làm sau khi website prod đã chạy HTTPS:
 
 1. Đăng 3 trang chính sách và `/lien-he` (mục 5.1).
-2. Mở `https://<tên miền>/feed/google-merchant.xml`, kiểm có đủ sản phẩm cần quảng bá. Sản phẩm chưa `PUBLISHED` hoặc chưa có giá bán lẻ không vào feed. Kiểm cả `g:availability`: khi chưa có tồn kho thành phẩm (GĐ2), sản phẩm quản lý theo serial bị báo `out_of_stock`.
+2. Mở `https://<tên miền>/feed/google-merchant.xml`, kiểm có đủ sản phẩm cần quảng bá. Sản phẩm chưa `PUBLISHED`, chưa có giá bán lẻ hoặc chưa có ảnh không vào feed; giá nhập `0` vẫn vào, thành `0 VND`. Thiếu sản phẩm thì xem log frontend (`/bin/bash /opt/vyc/deploy/backup/compose.sh prod logs frontend`): dòng `feed_item_skipped` ghi SKU và phần thiếu; dòng `product_list_truncated` nghĩa là vượt trần 50 trang (5.000 sản phẩm), feed và sitemap bị cắt dù vẫn trả 200. Kiểm cả `g:availability`: khi chưa có tồn kho thành phẩm (GĐ2), sản phẩm quản lý theo serial bị báo `out_of_stock`.
 3. Trong Merchant Center: tạo tài khoản, xác minh và xác nhận tên miền, thêm nguồn dữ liệu sản phẩm kiểu lấy file theo URL, dán URL ở bước 2, đặt lịch lấy hằng ngày.
 4. Sau lần lấy đầu, xem mục chẩn đoán sản phẩm và sửa lỗi Google báo.
 
