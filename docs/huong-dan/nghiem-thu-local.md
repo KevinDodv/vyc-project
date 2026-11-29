@@ -11,9 +11,11 @@ Dành cho người nghiệm thu. Dữ liệu trên bản này là dữ liệu th
 
 ## 2. Bật hệ thống
 
-1. Mở thư mục dự án trong File Explorer (thư mục có các thư mục con `backend`, `frontend`, `deploy`). Bản đang phát triển của Đợt 2 nằm ở:
+Hệ thống trên máy bạn chạy **mã đã commit** (bản đội đã làm xong và lưu lại), không đọc phần đội đang sửa dở. Đội sửa tiếp thì bản của bạn giữ nguyên cho tới khi bạn chạy lệnh cập nhật.
 
-   `C:\Users\VTIT\.proteam\worktrees\2080a5be-add9-4017-8507-df9dcf6318c6\0611312b-8319-4fd4-8fd8-1b0b069dbe72`
+1. Mở thư mục dự án trong File Explorer (thư mục có các thư mục con `backend`, `frontend`, `deploy`). Bản đang phát triển phần website nằm ở:
+
+   `C:\Users\VTIT\.proteam\worktrees\2080a5be-add9-4017-8507-df9dcf6318c6\7021cf1b-19e5-48f9-b7e9-ffc6be889f6e`
 
 2. Bấm vào thanh địa chỉ của File Explorer, gõ `powershell` rồi Enter. Một cửa sổ nền xanh hoặc đen mở ra đúng thư mục đó.
 3. Dán dòng sau rồi Enter:
@@ -24,7 +26,29 @@ Dành cho người nghiệm thu. Dữ liệu trên bản này là dữ liệu th
 
 4. Chờ tới khi hiện chữ **HỆ THỐNG ĐÃ SẴN SÀNG**. Lần đầu thường mất 2–10 phút tùy mạng, các lần sau nhanh hơn. Trong lúc chờ, màn hình chạy nhiều dòng tiếng Anh là bình thường.
 
-Cuối màn hình có địa chỉ, hai tài khoản và mật khẩu.
+Cuối màn hình có phiên bản đang chạy, địa chỉ, hai tài khoản và mật khẩu.
+
+Muốn nạp thêm nháp các trang tĩnh (trang đã có thì giữ nguyên), thay `deploy\local\nghiem-thu.ps1` bằng `scripts\chay-local.ps1` trong lệnh trên. Cách này không in mật khẩu ra màn hình; xem mật khẩu trong file `deploy\local\.env`.
+
+### Cập nhật lên bản mới nhất
+
+Khi đội báo đã làm xong thêm phần mới:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\chay-local.ps1 cap-nhat
+```
+
+Lệnh lấy commit mới nhất của thư mục này, dựng lại máy chủ và website (web ngừng khoảng 1–2 phút), cập nhật cơ sở dữ liệu. Phiếu, trang tĩnh, tài khoản và mật khẩu được giữ. Dòng **Phiên bản** cho biết bản nào đang chạy. Thấy câu «Thư mục có thay đổi chưa commit» là bình thường: phần đang sửa dở không được đưa vào.
+
+### Khi bị kẹt
+
+Gặp «Hệ thống đang bận hoặc trả lỗi không đọc được», trang trắng hay lỗi 500 kéo dài:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\chay-local.ps1 khoi-dong-lai
+```
+
+Lệnh khởi động lại, giữ nguyên phiên bản và dữ liệu. Vẫn lỗi thì chạy lệnh `nhat-ky` (mục 7) và gửi đội.
 
 ## 3. Địa chỉ và đăng nhập
 
@@ -101,7 +125,7 @@ Không có máy quét thì gõ mã lô bằng bàn phím, ví dụ `NL-2611-0001
 - Website chưa có trang danh sách sản phẩm (`/san-pham` báo không tìm thấy); mở sản phẩm từ trang chủ. Địa chỉ, số điện thoại ở chân trang đang ghi «giữ chỗ».
 - Bản này chạy chế độ phát triển: lần đầu mở mỗi trang hơi chậm, mép dưới có thể hiện thanh công cụ nhỏ của Astro. Bản chạy thật không có hai điều đó.
 
-Khi đội làm xong thêm phần mới, chạy lại lệnh ở mục 2 để cập nhật. Dữ liệu bạn đã nhập được giữ.
+Khi đội làm xong thêm phần mới, chạy lệnh cập nhật ở mục 2. Dữ liệu bạn đã nhập được giữ.
 
 ## 7. Dừng, xem, làm lại từ đầu
 
@@ -110,11 +134,16 @@ Gõ trong cửa sổ PowerShell ở thư mục dự án:
 | Muốn | Lệnh |
 | --- | --- |
 | Dừng, giữ dữ liệu | `powershell -ExecutionPolicy Bypass -File deploy\local\nghiem-thu.ps1 dung` |
-| Bật lại | lệnh ở mục 2 |
+| Bật lại | lệnh ở mục 2 (đồng thời lên commit mới nhất) |
+| Cập nhật lên commit mới nhất | `powershell -ExecutionPolicy Bypass -File scripts\chay-local.ps1 cap-nhat` |
+| Khởi động lại khi kẹt, giữ phiên bản | `powershell -ExecutionPolicy Bypass -File scripts\chay-local.ps1 khoi-dong-lai` |
+| Xem nhật ký để báo lỗi | `powershell -ExecutionPolicy Bypass -File deploy\local\nghiem-thu.ps1 nhat-ky` |
 | Xem đang chạy gì | `powershell -ExecutionPolicy Bypass -File deploy\local\nghiem-thu.ps1 trang-thai` |
 | Xoá hết dữ liệu thử | `powershell -ExecutionPolicy Bypass -File deploy\local\nghiem-thu.ps1 xoa` rồi gõ `xoa` để xác nhận |
 
-Làm lại từ đầu: chạy lệnh xoá, rồi chạy lệnh ở mục 2. Hệ thống đang bật sẽ tự chạy lại sau khi khởi động máy và mở Docker Desktop, trừ khi bạn đã dừng.
+Làm lại từ đầu: chạy lệnh xoá, rồi chạy lệnh ở mục 2. Hệ thống đang bật sẽ tự chạy lại sau khi khởi động máy và mở Docker Desktop, trừ khi bạn đã dừng; phiên bản không đổi.
+
+Bản mã đang chạy được chép ở `%LOCALAPPDATA%\vyc-local\ma-nguon` (giữ bản đang chạy và bản liền trước). Đừng sửa hay xoá thư mục này khi hệ thống đang chạy.
 
 ## 8. Lỗi thường gặp
 
@@ -125,6 +154,8 @@ Làm lại từ đầu: chạy lệnh xoá, rồi chạy lệnh ở mục 2. H�
 | «port is already allocated» hoặc «ports are not available» | Cổng 4321, 8000 hoặc 5432 đang bị chương trình khác dùng (hay gặp: PostgreSQL cài sẵn trên máy). Mở `deploy\local\.env`, thêm dòng như `VYC_DB_PORT=55432` (tương tự `VYC_WEB_PORT`, `VYC_API_PORT`) rồi chạy lại. Đổi `VYC_WEB_PORT` thì địa chỉ web đổi theo |
 | Tải lâu, báo hết giờ hoặc lỗi mạng | Kiểm tra mạng rồi chạy lại lệnh; phần đã tải được giữ |
 | Trang trắng hoặc lỗi 500 ngay sau khi bật | Chờ một phút, tải lại trang (F5) |
+| «Hệ thống đang bận hoặc trả lỗi không đọc được» | Chạy lệnh `khoi-dong-lai` (mục 2) |
+| «Không thấy Git» | Cài Git for Windows, mở cửa sổ PowerShell mới rồi chạy lại |
 | Đăng nhập được nhưng lưu bị từ chối | Kiểm tra địa chỉ đang là `localhost`, không phải `127.0.0.1` |
 | Quên mật khẩu | Mở `deploy\local\.env`; hoặc chạy lại lệnh ở mục 2 để đặt lại theo file |
 | Lỗi khác | Chạy `powershell -ExecutionPolicy Bypass -File deploy\local\nghiem-thu.ps1 nhat-ky`, chép toàn bộ kết quả gửi đội, kèm ảnh chụp màn hình |
