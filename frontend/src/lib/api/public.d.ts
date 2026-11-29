@@ -178,6 +178,8 @@ export interface components {
             seo_description: string | null;
             /** Body Html */
             body_html: string;
+            /** Og Image Url */
+            og_image_url: string | null;
             /**
              * Updated At
              * Format: date-time
@@ -199,6 +201,7 @@ export interface operations {
                 goods_type?: string | null;
                 featured?: boolean;
                 limit?: number;
+                offset?: number;
             };
             header?: never;
             path?: never;

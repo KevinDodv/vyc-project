@@ -48,6 +48,18 @@
               "type": "integer"
             },
             "required": false
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "default": 0,
+              "maximum": 10000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            },
+            "required": false
           }
         ],
         "responses": {
@@ -456,6 +468,17 @@
             "title": "Body Html",
             "type": "string"
           },
+          "og_image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Og Image Url"
+          },
           "updated_at": {
             "format": "date-time",
             "title": "Updated At",
@@ -468,6 +491,7 @@
           "seo_title",
           "seo_description",
           "body_html",
+          "og_image_url",
           "updated_at"
         ],
         "title": "PublicPageDetailOut",
