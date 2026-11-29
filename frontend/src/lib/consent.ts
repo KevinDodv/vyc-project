@@ -98,7 +98,8 @@ export function startConsent(win: Win): void {
 
   if (id && allowed) loadLater();
 
-  const banner = doc.getElementById("consent-banner");
+  // Không có mã GTM thì không dùng cookie của Google nên không hỏi: coi như trang không có banner.
+  const banner = id ? doc.getElementById("consent-banner") : null;
   if (banner && !saved) banner.hidden = false;
 
   function choose(granted: boolean): void {

@@ -141,16 +141,35 @@ describe("chưa chọn", () => {
     expect(p.gtmScripts()).toEqual([]);
   });
 
-  it("GTM_ID trống: vẫn hỏi và lưu, bấm «Đồng ý» không nạp gì", () => {
-    const p = page({ id: "" });
-    expect(p.banner.hidden).toBe(false);
-    p.click("dong-y");
-    expect(parseChoice(p.win.localStorage.getItem(CONSENT_KEY))).not.toBeNull();
+  it.each(["", "abc"])("GTM_ID %j: không hỏi, không lưu, không nạp gì", (id) => {
+    const p = page({ id });
+    expect(p.banner.hidden).toBe(true);
+    expect(p.layer()).toEqual([["consent", "default", all("denied")]]);
+    p.interact();
+    p.load();
+    expect(p.banner.hidden).toBe(true);
+    expect(p.win.localStorage.getItem(CONSENT_KEY)).toBeNull();
+    expect(p.timers).toEqual([]);
     expect(p.gtmScripts()).toEqual([]);
+  });
+
+  it.each(["", "abc"])("GTM_ID %j: «Cài đặt cookie» không mở banner, link giữ nguyên", (id) => {
+    const p = page({ id });
+    let prevented: boolean | undefined;
+    // Nghe ở window nên chạy sau listener của consent; chặn luôn để happy-dom khỏi chuyển trang.
+    p.win.addEventListener("click", (event) => {
+      prevented = event.defaultPrevented;
+      event.preventDefault();
+    });
+    p.click("mo");
+    expect(prevented).toBe(false);
+    expect(p.banner.hidden).toBe(true);
+    expect(p.win.localStorage.getItem(CONSENT_KEY)).toBeNull();
   });
 
   it("localStorage bị chặn: banner vẫn chạy", () => {
     const win = new HappyWindow() as unknown as Window;
+    win.document.head.innerHTML = `<meta name="vyc-gtm-id" content="${GTM}">`;
     win.document.body.innerHTML = BODY;
     Object.defineProperty(win, "localStorage", {
       get() {
@@ -317,17 +336,20 @@ describe("SiteLayout", () => {
   it.each([
     [GTM, true],
     ["", false],
-  ])("GTM_ID %j: banner ẩn sẵn, link «Cài đặt cookie», meta chỉ khi bật", async (id, on) => {
-    const html = await render(id);
-    expect(html).toMatch(/<section[^>]*id="consent-banner"[^>]*\shidden/);
-    expect(html).toContain('data-consent-choice="all"');
-    expect(html).toContain('data-consent-choice="necessary"');
-    expect(html).toContain('href="/chinh-sach-bao-mat#rut-lai-dong-y"');
-    expect(html).toContain("data-consent-open");
-    // Astro nuốt dấu xuống dòng giữa câu và link.
-    expect(html).toMatch(/đồng ý\.\s+<a href="\/chinh-sach-bao-mat"/);
-    expect(html.includes(`<meta name="vyc-gtm-id" content="${GTM}"`)).toBe(on);
-    // Chưa đồng ý thì HTML không được kéo gì từ Google.
-    expect(html).not.toContain("googletagmanager.com");
-  });
+  ])(
+    "GTM_ID %j: HTML có banner ẩn sẵn, link «Cài đặt cookie», meta chỉ khi bật",
+    async (id, on) => {
+      const html = await render(id);
+      expect(html).toMatch(/<section[^>]*id="consent-banner"[^>]*\shidden/);
+      expect(html).toContain('data-consent-choice="all"');
+      expect(html).toContain('data-consent-choice="necessary"');
+      expect(html).toContain('href="/chinh-sach-bao-mat#rut-lai-dong-y"');
+      expect(html).toContain("data-consent-open");
+      // Astro nuốt dấu xuống dòng giữa câu và link.
+      expect(html).toMatch(/đồng ý\.\s+<a href="\/chinh-sach-bao-mat"/);
+      expect(html.includes(`<meta name="vyc-gtm-id" content="${GTM}"`)).toBe(on);
+      // Chưa đồng ý thì HTML không được kéo gì từ Google.
+      expect(html).not.toContain("googletagmanager.com");
+    },
+  );
 });
