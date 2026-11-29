@@ -1,9 +1,10 @@
 ---
+import { publishedStoryLinks, salesChannels } from "../components/home/home";
 import ErrorState from "../components/site/ErrorState.astro";
 import ProductCard from "../components/site/ProductCard.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { callApi, publicApi } from "../lib/api/server";
-import { BRAND } from "../lib/business";
+import { BRAND, BUSINESS } from "../lib/business";
 import { CACHE_PRIVATE, CACHE_PUBLIC } from "../lib/cache";
 import { HOME_LIMIT, mergeFeatured } from "../lib/products";
 import { organizationJsonLd } from "../lib/seo";
@@ -13,9 +14,14 @@ export const prerender = false;
 const api = publicApi(Astro.request, "anon");
 
 // Sản phẩm sếp chọn nổi bật; dưới 6 thì bù bằng sản phẩm mới cập nhật (frontend-seo.md 5.3).
-const featured = await callApi(() =>
-  api.GET("/api/public/products", { params: { query: { featured: true, limit: HOME_LIMIT } } }),
-);
+// Danh sách trang tĩnh đã đăng chỉ để quyết ẩn hay hiện link câu chuyện, nên gọi song song.
+const [featured, pages] = await Promise.all([
+  callApi(() =>
+    api.GET("/api/public/products", { params: { query: { featured: true, limit: HOME_LIMIT } } }),
+  ),
+  callApi(() => api.GET("/api/public/pages")),
+]);
+const storyLinks = pages.kind === "ok" ? publishedStoryLinks(pages.data) : [];
 let failed = featured.kind !== "ok";
 let products = featured.kind === "ok" ? featured.data : [];
 if (featured.kind === "ok" && products.length < HOME_LIMIT) {
@@ -28,12 +34,15 @@ if (featured.kind === "ok" && products.length < HOME_LIMIT) {
 
 // Có sản phẩm để hiện thì vẫn render; không có gì mà API lỗi thì 503, không render trang rỗng.
 const unavailable = failed && products.length === 0;
+const channels = salesChannels(BUSINESS.sameAs);
 if (unavailable) {
   Astro.response.status = 503;
   Astro.response.headers.set("Cache-Control", CACHE_PRIVATE);
   Astro.response.headers.set("Retry-After", "30");
 } else {
-  Astro.response.headers.set("Cache-Control", failed ? CACHE_PRIVATE : CACHE_PUBLIC);
+  // Trang thiếu sản phẩm hoặc thiếu link vì API lỗi thì không cho cache.
+  const degraded = failed || pages.kind !== "ok";
+  Astro.response.headers.set("Cache-Control", degraded ? CACHE_PRIVATE : CACHE_PUBLIC);
 }
 ---
 <SiteLayout
@@ -57,6 +66,28 @@ if (unavailable) {
             Tinh dầu quế, túi thơm làm từ quế Văn Yên. Mỗi chai, mỗi túi có mã QR để xem nguồn gốc.
           </p>
         </section>
+        {/* Ý lấy từ docs/noi-dung-trang/cau-chuyen.md. Khối viết ở đây vì Tailwind chỉ quét pages, components/site. */}
+        <section aria-labelledby="cau-chuyen-que" class="mb-8 max-w-2xl">
+          <h2 id="cau-chuyen-que" class="mb-3 text-2xl font-bold">
+            Câu chuyện quế Văn Yên
+          </h2>
+          <p>Gia đình chúng tôi nhiều đời làm quế trong vùng quế Văn Yên.</p>
+          <p class="mt-3">
+            Phần lớn quế Việt Nam vẫn được bán thô. Chúng tôi muốn tự biến quế của vùng thành những
+            món đồ thơm dùng trong nhà, đủ chỉn chu để mang đi tặng, và kể được nguồn gốc của chúng.
+          </p>
+          {storyLinks.length > 0 && (
+            <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+              {storyLinks.map((l) => (
+                <li>
+                  <a href={l.href} class="link link-primary">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
         <section aria-labelledby="noi-bat">
           <h2 id="noi-bat" class="mb-4 text-2xl font-bold">
             Sản phẩm nổi bật
@@ -73,6 +104,28 @@ if (unavailable) {
             <p>Sản phẩm đang được cập nhật.</p>
           )}
         </section>
+        {channels.length > 0 && (
+          <section aria-labelledby="kenh-mua" class="mt-8">
+            <h2 id="kenh-mua" class="mb-4 text-2xl font-bold">
+              Kênh mua
+            </h2>
+            <ul class="flex flex-wrap gap-3">
+              {channels.map((c) => (
+                <li>
+                  <a
+                    href={c.href}
+                    class="btn btn-primary"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-channel={c.channel}
+                  >
+                    Mua tại {c.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </>
     )
   }
