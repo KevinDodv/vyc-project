@@ -1,0 +1,117 @@
+---
+import Breadcrumb from "../../components/site/Breadcrumb.astro";
+import ErrorState from "../../components/site/ErrorState.astro";
+import ProductCard from "../../components/site/ProductCard.astro";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { callApi, publicApi } from "../../lib/api/server";
+import { BRAND } from "../../lib/business";
+import { CACHE_PRIVATE, CACHE_PUBLIC } from "../../lib/cache";
+import {
+  GOODS_TYPES,
+  LIST_PATH,
+  listHeading,
+  listHref,
+  listQuery,
+  listSearch,
+  parseListParams,
+  slicePage,
+} from "../../lib/catalog-list";
+import { breadcrumbJsonLd, buildTitle, type Crumb } from "../../lib/seo";
+
+export const prerender = false;
+
+const params = parseListParams(Astro.url.searchParams);
+const query = listQuery(params);
+if (!query) return Astro.rewrite("/404");
+
+const api = publicApi(Astro.request, "anon");
+const outcome = await callApi(() => api.GET("/api/public/products", { params: { query } }));
+if (outcome.kind === "not_found") return Astro.rewrite("/404");
+
+const result = outcome.kind === "ok" ? slicePage(outcome.data, params.page) : null;
+if (outcome.kind === "ok" && !result) return Astro.rewrite("/404");
+
+if (outcome.kind === "unavailable") {
+  Astro.response.status = 503;
+  Astro.response.headers.set("Cache-Control", CACHE_PRIVATE);
+  Astro.response.headers.set("Retry-After", outcome.retryAfter);
+} else {
+  Astro.response.headers.set("Cache-Control", CACHE_PUBLIC);
+}
+
+const heading = listHeading(params.goodsType);
+const pageSuffix = params.page > 1 ? ` (trang ${params.page})` : "";
+// Lọc ra rỗng (mã lạ, loại chưa có hàng) thì không cho lập chỉ mục.
+const empty = result?.products.length === 0;
+const seo = {
+  title: buildTitle(null, `${heading}${pageSuffix}`),
+  description: `${heading} từ quế Văn Yên của ${BRAND}: quy cách, giá bán lẻ và nơi mua${pageSuffix}.`,
+  path: LIST_PATH,
+  search: listSearch(params),
+  noindex: !result || (empty && params.goodsType !== null),
+};
+const crumbs: Crumb[] = [
+  { name: "Trang chủ", path: "/" },
+  { name: "Sản phẩm", path: LIST_PATH },
+];
+const filters = [{ code: null, name: "Tất cả" }, ...GOODS_TYPES];
+---
+<SiteLayout {...seo} jsonLd={[breadcrumbJsonLd(crumbs)]}>
+  {
+    result ? (
+      <>
+        <Breadcrumb items={crumbs} />
+        <h1 class="text-3xl font-bold">{heading}</h1>
+        <nav class="my-4" aria-label="Lọc theo loại hàng">
+          <ul class="flex flex-wrap gap-2">
+            {filters.map((f) => (
+              <li>
+                <a
+                  href={listHref({ goodsType: f.code, page: 1 })}
+                  class={`btn btn-sm ${f.code === params.goodsType ? "btn-primary" : "btn-outline"}`}
+                  aria-current={f.code === params.goodsType ? "true" : undefined}
+                >
+                  {f.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <h2 class="sr-only">Danh sách sản phẩm</h2>
+        {result.products.length > 0 ? (
+          <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {result.products.map((p, i) => (
+              <li>
+                <ProductCard product={p} priority={i === 0} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>
+            {params.goodsType ? "Chưa có sản phẩm thuộc loại này." : "Sản phẩm đang được cập nhật."}
+          </p>
+        )}
+        {(result.prev || result.next) && (
+          <nav class="mt-8 flex items-center justify-center gap-4" aria-label="Phân trang">
+            {result.prev && (
+              <a href={listHref({ ...params, page: result.prev })} class="btn btn-outline" rel="prev">
+                Trang trước
+              </a>
+            )}
+            <span>Trang {params.page}</span>
+            {result.next && (
+              <a href={listHref({ ...params, page: result.next })} class="btn btn-outline" rel="next">
+                Trang sau
+              </a>
+            )}
+          </nav>
+        )}
+      </>
+    ) : (
+      <ErrorState
+        heading="Tạm thời chưa xem được trang này"
+        message="Hệ thống đang bận. Bạn vui lòng thử lại sau ít phút."
+      />
+    )
+  }
+</SiteLayout>
