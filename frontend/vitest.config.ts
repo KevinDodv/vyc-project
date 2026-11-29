@@ -12,5 +12,8 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
+    // Ca render Astro đầu mỗi file mất >5 s trên máy dev (warm-up); 5 s mặc định làm đỏ pnpm test.
+    testTimeout: 30000,
+    hookTimeout: 30000,
   },
 });
