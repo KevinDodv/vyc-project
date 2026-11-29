@@ -3,7 +3,7 @@
 # compose.prod.yml + compose.staging.yml (staging). compose.ci.yml chỉ cho CI.
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     restart: unless-stopped
     mem_limit: 1g
     environment:
