@@ -1,0 +1,56 @@
+---
+/** Nội dung trang in trong PrintShell. `view` chọn thứ được in: tờ phiếu hay các tem lô. */
+import LotLabel from "../../../components/admin/ops/LotLabel.astro";
+import PrintShell from "../../../components/admin/ops/PrintShell.astro";
+import { LIST_PATH } from "../../../lib/admin/ops/receipt-list/query";
+import type { ReceiptPrint } from "../../../lib/admin/ops/receipt-list/types";
+import type { PrintSettings } from "../../../lib/admin/ops/shared/print-settings";
+import ReceiptSlip from "./_ReceiptSlip.astro";
+
+interface Props {
+  print: ReceiptPrint;
+  settings: PrintSettings;
+  view: "receipt" | "labels";
+  /** Đường dẫn của trang in, không kèm query. */
+  path: string;
+}
+
+const { print, settings, view, path } = Astro.props;
+const { receipt, labels } = print;
+const size = settings.label_size;
+const isLabels = view === "labels";
+const toolbarLink = "btn btn-outline min-h-16 text-lg";
+---
+<PrintShell
+  title={isLabels ? `Tem lô ${receipt.code}` : `In phiếu ${receipt.code}`}
+  paper={isLabels ? "LABEL" : settings.print_format}
+  labelSize={size}
+  backHref={LIST_PATH}
+  backLabel="Danh sách phiếu"
+>
+  <nav slot="toolbar" class="flex flex-wrap items-center gap-2" aria-label="Chọn thứ cần in">
+    {isLabels ? (
+      <a href={path} class={toolbarLink} data-show-receipt>Sang in phiếu</a>
+    ) : (
+      <a href={`${path}?loai=tem`} class={toolbarLink} data-show-labels>🏷 Sang in {labels.length} tem lô</a>
+    )}
+    <a href="/quan-ly/nhap-hang" class={toolbarLink}>+ Phiếu nhập mới</a>
+  </nav>
+  {settings.fallback && (
+    <p class="no-print alert alert-warning mb-3 w-full" role="alert">
+      Chưa đọc được cài đặt in, đang dùng khổ mặc định (phiếu A5, tem 40 × 30 mm).
+    </p>
+  )}
+  {isLabels ? (
+    labels.map((label) => <LotLabel label={label} size={size} />)
+  ) : (
+    <ReceiptSlip receipt={receipt} paper={settings.print_format} />
+    <section class="no-print mt-6 flex flex-col gap-2 border-t-2 border-dashed border-base-300 pt-3" data-label-preview>
+      <h2 class="font-bold">Xem trước {labels.length} tem lô {size.width_mm} × {size.height_mm} mm</h2>
+      <p class="text-sm">Nút «In» ở trang này chỉ in phiếu. Bấm «Sang in {labels.length} tem lô» để in tem.</p>
+      <div class="flex flex-wrap gap-3 [&_.lot-label>svg]:border">
+        {labels.map((label) => <LotLabel label={label} size={size} />)}
+      </div>
+    </section>
+  )}
+</PrintShell>

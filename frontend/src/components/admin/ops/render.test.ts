@@ -88,6 +88,21 @@ describe("LotLabel", () => {
     expect(html).not.toMatch(INLINE_STYLE);
   });
 
+  it("tên người bán dài: giữ dòng đầu và tên riêng ở cuối", async () => {
+    const supplier_name = "Thương lái Nguyễn Thị Bình";
+    const html = await render(LABEL, { props: { label: { ...LOT, supplier_name } } });
+    expect(html).toContain(">Thương lái<");
+    expect(html).toContain(">…Thị Bình<");
+    expect(html).not.toContain("Nguyễn Thị…");
+  });
+
+  it("tên người bán là một từ rất dài: vẫn in đủ hai dòng", async () => {
+    const supplier_name = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    const html = await render(LABEL, { props: { label: { ...LOT, supplier_name } } });
+    expect(html).toContain(">ABCDEFGHIJKLM<");
+    expect(html).toContain(">NOPQRSTUVWXY…<");
+  });
+
   it("AC-03: lô GENERAL có dải «CHUNG» đậm", async () => {
     const html = await render(LABEL, { props: { label: { ...LOT, stream: "GENERAL" } } });
     expect(html).toContain("data-general");
