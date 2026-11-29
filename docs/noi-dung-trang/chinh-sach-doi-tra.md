@@ -51,7 +51,7 @@ Chúng tôi cũng có thể chủ động liên hệ với bạn theo thông tin
 
 ## Mã sản phẩm có dấu hiệu bất thường
 
-Hãy giữ lại sản phẩm cùng chứng từ mua hàng và liên hệ với chúng tôi nếu trang truy xuất báo một trong các trường hợp sau:
+Hãy ngừng sử dụng, giữ lại sản phẩm, tem và chứng từ mua hàng, rồi [liên hệ với chúng tôi](/lien-he) nếu trang truy xuất báo một trong các trường hợp sau:
 
 - mã không có trong hệ thống;
 - mã chưa được kích hoạt;

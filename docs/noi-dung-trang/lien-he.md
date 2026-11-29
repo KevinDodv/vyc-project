@@ -29,7 +29,7 @@ seo_description: "Liên hệ để mua sản phẩm quế Văn Yên, đặt quà
 - nơi mua và ngày mua;
 - ảnh chụp sản phẩm khi cần đổi trả.
 
-Nếu trang truy xuất báo mã không có trong hệ thống, chưa được kích hoạt, đã bị hủy hoặc lô sản phẩm đã bị thu hồi, hãy ngừng sử dụng và liên hệ với chúng tôi.
+Nếu trang truy xuất báo mã không có trong hệ thống, chưa được kích hoạt, đã bị hủy, đã được quét nhiều lần dù bạn vừa mua, hoặc lô sản phẩm đã bị thu hồi, hãy ngừng sử dụng, giữ lại sản phẩm, tem và chứng từ mua hàng, rồi liên hệ với chúng tôi.
 
 ## Quà tặng doanh nghiệp và đại lý
 

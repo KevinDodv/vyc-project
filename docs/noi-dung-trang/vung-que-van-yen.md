@@ -23,7 +23,7 @@ Vì vậy bạn có thể gặp cả địa chỉ mới (tỉnh Lào Cai) lẫn 
 
 ## Một vùng quế có tên tuổi
 
-Quế Văn Yên được cấp chỉ dẫn địa lý từ tháng 1/2010. Theo số liệu báo chí công bố, Văn Yên có trên 57.000 ha quế, lớn nhất cả nước.
+Quế Văn Yên được cấp chỉ dẫn địa lý từ tháng 1/2010. Theo số liệu báo chí công bố về huyện Văn Yên cũ (trước khi cấp huyện không còn), huyện có trên 57.000 ha quế, lớn nhất cả nước.
 
 Cây quế ở đây thuộc loài *Cinnamomum cassia*. Nghề trồng và bóc quế trong vùng gắn với nhiều gia đình, trong đó có đồng bào Dao.
 

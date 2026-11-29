@@ -135,14 +135,12 @@ Tuỳ chọn: bản ghi AAAA nếu VPS có IPv6 tĩnh; CAA `letsencrypt.org` đ�
 		# CSP chung (chốt chính xác lúc dựng khung): img-src cho tile bản đồ Leaflet ở /quan-ly/vung-nguyen-lieu.
 		# Hai script inline của trang công khai cần hash trong CSP (frontend-seo.md V7).
 		Content-Security-Policy "default-src 'self'; script-src 'self' {$CSP_GTM_SCRIPT:}; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org {$CSP_GTM_IMG:}; connect-src 'self' {$CSP_GTM_CONNECT:}; frame-ancestors 'none'"
-			# GTM: các biến CSP_GTM_* trong .env.* chỉ có giá trị khi GTM_ID có giá trị (mục 4, 3 dưới); trống thì CSP không mở host nào.
+			# GTM: các biến CSP_GTM_* trong .env.* chỉ điền khi GTM_ID có giá trị (mục 4.1); trống thì CSP không mở host nào.
 	}
 
-	# Cache theo frontend-seo.md mục 2: bundle có hash thì immutable 1 năm; 4 trang prerender 1 giờ.
+	# Cache theo frontend-seo.md mục 2: bundle có hash thì immutable 1 năm; trang SSR giữ header do Astro đặt.
 	@astro_assets path /_astro/*
 	header @astro_assets Cache-Control "public, max-age=31536000, immutable"
-	@prerender path /chinh-sach-bao-mat /chinh-sach-doi-tra /chinh-sach-van-chuyen /lien-he
-	header @prerender Cache-Control "public, max-age=3600"
 
 	handle /api/* {
 		reverse_proxy {args[0]}:8000 {
@@ -203,7 +201,7 @@ Tuỳ chọn: bản ghi AAAA nếu VPS có IPv6 tĩnh; CAA `letsencrypt.org` đ�
 - **Staging** (nếu cùng VPS) bị chặn hai lớp: basic auth (người lạ và bot không vào được) và `X-Robots-Tag: noindex, nofollow` (phòng khi lộ). Thông tin đăng nhập nằm trong `.env.prod` (`STAGING_BASIC_USER`, `STAGING_BASIC_HASH`), không commit. Smoke test và Lighthouse trên staging phải gửi kèm thông tin này. Staging không đưa vào sitemap.
 - **Log Caddy không có IP khách**: khối `log` lọc bỏ `remote_ip`, `client_ip`, `remote_port` và header `X-Forwarded-For`, `Cookie`, `Authorization`. Đường dẫn `/q/<serial>` được giữ trong log 30 ngày để dò lỗi (sếp chốt #773; serial in trên tem, không phải dữ liệu cá nhân, và log không có IP khách). Nếu sau này đổi ý thì thêm bộ lọc `uri` vào khối `log`.
 - **`/media/*`** mỗi môi trường có volume media riêng (`media` cho prod, `media-staging` cho staging), Caddy mount chỉ đọc (`:ro`) lần lượt vào `/srv/media` và `/srv/media-staging`; snippet nhận thư mục làm tham số nên staging không bao giờ phục vụ ảnh prod. Phục vụ thẳng từ volume, không đi qua Django. Tên file ảnh có hash nội dung nên cache `immutable` an toàn. Header `nosniff` và CSP `sandbox` chặn trình duyệt chạy file tải lên (ví dụ SVG/HTML giả ảnh) như một trang trong origin của site; ảnh nhúng bằng `<img>` vẫn hiển thị bình thường. Ảnh sinh ở Django lúc upload (#666 d). Ảnh tem, chứng nhận chỉ dành nội bộ (nếu có) **không** để trong `/media/` công khai; đó là `MEDIA_PRIVATE_ROOT` (mục 4), Caddy không mount thư mục này.
-- **Cache**: Caddy không lưu phản hồi ở server; chỉ gắn header cho trình duyệt/CDN. `/_astro/*` (tên file có hash) `public, max-age=31536000, immutable`; 4 trang prerender (`/chinh-sach-bao-mat`, `/chinh-sach-doi-tra`, `/chinh-sach-van-chuyen`, `/lien-he`) `public, max-age=3600`. Các trang SSR còn lại giữ `Cache-Control` do Astro gửi (60/600, `/q/` 60).
+- **Cache**: Caddy không lưu phản hồi ở server; chỉ gắn header cho trình duyệt/CDN. `/_astro/*` (tên file có hash) `public, max-age=31536000, immutable`; Mọi trang SSR, gồm 3 trang chính sách và `/lien-he`, giữ `Cache-Control` do Astro gửi (trang công khai 60/600, `/q/` là `private, no-store`).
 - **CSP và Leaflet (T11)**: màn `/quan-ly/vung-nguyen-lieu` nạp tile từ `tile.openstreetmap.org` nên `img-src` phải cho phép host này (khối `header` của snippet). Ngoại lệ ngân sách JS 30 KB của màn đó (Leaflet ≈ 40 KB gzip) do frontend-seo.md quy định. Chính sách đầy đủ chốt lúc dựng khung, chưa kiểm. Danh sách cần chốt lúc dựng khung:
   - **GTM (#770)**: khi `GTM_ID` có giá trị, `.env.*` đặt `CSP_GTM_SCRIPT=https://www.googletagmanager.com` (`script-src`), `CSP_GTM_CONNECT=https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com` (`connect-src`) và `CSP_GTM_IMG=https://www.googletagmanager.com` (`img-src`). Danh sách host chính xác kiểm theo thẻ thật mà sếp gắn trong GTM (mỗi thẻ quảng cáo có thể cần thêm host); không đặt `GTM_ID` mà bỏ trống các biến này, kẻo GTM bị CSP chặn. Script GTM nạp thẻ động nên không băm được: cân nhắc nonce hoặc chấp nhận host cho phép.
   - **Style inline của Astro (#770)**: Astro có thể sinh `<style>` inline (CSS scoped nhỏ); `default-src 'self'` chặn chúng. Chốt: hoặc `build.inlineStylesheets: 'never'` để mọi CSS là file (khớp `site.css`), hoặc thêm hash `style-src`. Ưu tiên `'never'` để không phải dùng `'unsafe-inline'`.
@@ -241,8 +239,8 @@ Tuỳ chọn: bản ghi AAAA nếu VPS có IPv6 tĩnh; CAA `letsencrypt.org` đ�
 | | `DATABASE_URL` | có | chứa mật khẩu |
 | Astro | `API_INTERNAL_URL` | | `http://backend:8000` (staging: `http://backend-staging:8000`) |
 | | `SITE_URL` | | nguồn gốc công khai (canonical, sitemap); cùng giá trị với `SITE_ORIGIN` của Django trong một `.env`; đọc lúc chạy (staging và prod chung image) |
-| | `GTM_ID` | | ID Google Tag Manager, đọc lúc chạy; để trống thì tắt thẻ |
-| Caddy (CSP) | `CSP_GTM_SCRIPT`, `CSP_GTM_CONNECT`, `CSP_GTM_IMG` | | host GTM cho CSP, chỉ điền khi `GTM_ID` có giá trị (mục 3); trống thì không mở host nào |
+| | `GTM_ID` | | ID container Google Tag Manager, đọc lúc chạy; để trống thì tắt (mục 4.1) |
+| Caddy (CSP) | `CSP_GTM_SCRIPT`, `CSP_GTM_CONNECT`, `CSP_GTM_IMG` | | host GTM cho CSP, chỉ điền khi `GTM_ID` có giá trị (mục 4.1); trống thì không mở host nào |
 | Staging (chỉ cùng VPS) | `STAGING_ADDRESS`, `STAGING_BASIC_USER` | | |
 | | `STAGING_BASIC_HASH` | có | hash bcrypt của `caddy hash-password` |
 | Sao lưu | `BACKUP_REMOTE` | | tên remote rclone kiểu `crypt` bọc Google Drive (ví dụ `vyc-crypt:`), mục 6 |
@@ -252,6 +250,29 @@ Tuỳ chọn: bản ghi AAAA nếu VPS có IPv6 tĩnh; CAA `letsencrypt.org` đ�
 
 - Secret trên VPS do sếp tạo (sinh ngẫu nhiên: `python -c "import secrets;print(secrets.token_urlsafe(50))"`). Trên CI dùng GitHub Secrets/Environments (`staging`, `production`); không bao giờ in secret ra log.
 - Cookie `Secure` chỉ bật khi `ENVIRONMENT != dev` (dev chạy http localhost).
+
+### 4.1 Bật Google Tag Manager
+
+1. Trong `/opt/vyc/.env.prod`, đặt `GTM_ID=GTM-XXXXXXX` (ID container của bạn) và ba biến `CSP_GTM_SCRIPT`, `CSP_GTM_CONNECT`, `CSP_GTM_IMG` (giá trị ở mục 3).
+2. Tạo lại frontend và Caddy để nhận biến mới: `/bin/bash /opt/vyc/deploy/backup/compose.sh prod up -d frontend caddy`.
+3. Mở website trong cửa sổ ẩn danh, bấm «Đồng ý» ở banner cookie, kiểm tab Network có tải `googletagmanager.com` và console không báo CSP chặn. Mở cửa sổ ẩn danh mới, bấm «Chỉ cần thiết»: không được có yêu cầu nào tới Google.
+
+GA4 và thẻ chuyển đổi Google Ads cấu hình trong giao diện GTM. Muốn tắt: để trống cả bốn biến rồi chạy lại lệnh ở bước 2. Staging và dev để trống.
+
+### 4.2 Gửi feed lên Google Merchant Center
+
+Làm sau khi website prod đã chạy HTTPS:
+
+1. Đăng 3 trang chính sách và `/lien-he` (mục 5.1).
+2. Mở `https://<tên miền>/feed/google-merchant.xml`, kiểm có đủ sản phẩm cần quảng bá. Sản phẩm chưa `PUBLISHED` hoặc chưa có giá bán lẻ không vào feed. Kiểm cả `g:availability`: khi chưa có tồn kho thành phẩm (GĐ2), sản phẩm quản lý theo serial bị báo `out_of_stock`.
+3. Trong Merchant Center: tạo tài khoản, xác minh và xác nhận tên miền, thêm nguồn dữ liệu sản phẩm kiểu lấy file theo URL, dán URL ở bước 2, đặt lịch lấy hằng ngày.
+4. Sau lần lấy đầu, xem mục chẩn đoán sản phẩm và sửa lỗi Google báo.
+
+Không gửi feed của staging (staging có basic auth và chỉ chứa dữ liệu giả). Chưa thử với tài khoản Merchant Center thật; tên menu của Google có thể khác.
+
+### 4.3 Trang truy xuất trước GĐ2
+
+**Chưa in tem QR cho khách trước GĐ2.** `/q/<serial>` mới chạy bằng dữ liệu mẫu, chưa tra mã thật. Không đặt `TRACE_DEMO` ở prod (`deploy/compose*.yml` cũng không truyền biến này): khi mẫu tắt, trang báo «Chức năng truy xuất chưa mở» kèm số điện thoại liên hệ. Chi tiết: frontend-seo.md 6.6.
 
 ## 5. Migration tự động
 
@@ -270,6 +291,29 @@ exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 \
 - Chạy lại nhiều lần an toàn (migrate idempotent). Chỉ chạy **một** replica backend (1 VPS), nên không có tranh chấp migrate.
 - Quy tắc migration: chỉ thêm, không sửa migration đã deploy; đổi phá vỡ (xoá cột) làm hai bước qua hai lần deploy. CI kiểm `makemigrations --check --dry-run` để bắt quên tạo migration.
 - Trước mỗi lần deploy prod: chạy `backup.sh <môi trường>` (`prod` hoặc `staging`) lấy bản dump "trước deploy" (xem mục 9, quay lui).
+
+### 5.1 Nạp nháp trang tĩnh (`seed_site_pages`)
+
+Lệnh nạp các bản nháp `docs/noi-dung-trang/*.md` (trừ `README.md`) vào bảng `site_page` ở trạng thái **DRAFT**. Cần có sẵn một tài khoản OWNER đang dùng (`create_owner`); `audit_log` ghi theo tài khoản này.
+
+Máy dev, sau `make migrate`:
+
+```sh
+cd backend && ENVIRONMENT=dev uv run python manage.py seed_site_pages
+```
+
+Chạy trong container (image và compose dev không có `docs/`): chép thư mục nháp vào rồi chỉ bằng `--dir`. Ví dụ cho prod, `<thư mục nháp>` là bản chép `docs/noi-dung-trang` trên VPS (chưa chạy thử trên VPS):
+
+```sh
+C=/opt/vyc/deploy/backup/compose.sh
+/bin/bash $C prod cp <thư mục nháp> backend:/tmp/noi-dung-trang
+/bin/bash $C prod exec -T backend python manage.py seed_site_pages --dir /tmp/noi-dung-trang
+```
+
+- Slug đã có trang thì bỏ qua, **không ghi đè**: sửa file nháp sau lần nạp đầu không đổi trang trong DB, hãy sửa ở màn quản lý.
+- Một file sai định dạng thì lệnh dừng và không tạo trang nào.
+
+Sau đó vào `/quan-ly/trang-tinh`: điền mọi chỗ `[CẦN SẾP ĐIỀN: ...]`, rà theo [README của bản nháp](../noi-dung-trang/README.md), rồi đăng. Trang chưa đăng trả 404, kể cả khi mở từ link ở footer.
 
 ## 6. Sao lưu và khôi phục
 

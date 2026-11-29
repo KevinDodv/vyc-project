@@ -23,6 +23,7 @@ Chúng tôi muốn làm thêm một việc: tự biến quế của vùng thành
 
 Mảng thành phẩm bắt đầu từ các sản phẩm tạo hương, không dùng để ăn uống hay bôi lên da:
 
+- Tinh dầu quế 100%.
 - Tinh dầu khuếch tán, pha tinh dầu quế với các tinh dầu khác như cam ngọt, tuyết tùng, hoắc hương, hồi.
 - Sáp thơm và viên thạch cao thơm.
 - Túi thơm có vỏ quế.

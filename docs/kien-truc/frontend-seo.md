@@ -15,6 +15,7 @@ Căn cứ:
   - Đạt Core Web Vitals «Tốt».
   - Đủ các trang chính sách mà Google Ads và Merchant Center yêu cầu.
   - Có Consent Mode v2.
+- Sếp chốt ở #2035: làm feed Merchant, GTM và banner cookie, màn quản lý trang tĩnh; `/q/` và `/truy-xuat` dùng dữ liệu mẫu tới GĐ2. Trang chính sách và `/lien-he` là `site_page`. Các chốt này thay phần trái ngược của #773.
 - Mockup đã duyệt `docs/mockup/ban-chinh.html` (route lấy từ `docs/mockup/_tools/vo.html:208-226`).
 
 Các file cùng bộ: `backend.md` (API, xác thực, OpenAPI), `van-hanh.md` (Docker, Caddy, CI), `README.md` (tổng quan). Mục 11 liệt kê những điểm file này giả định ở hai file kia.
@@ -45,15 +46,11 @@ frontend/
 └─ src/
    ├─ middleware.ts           # chuẩn hoá URL, chặn /quan-ly, gắn Cache-Control (mục 2, 5)
    ├─ env.d.ts                # kiểu App.Locals
-   ├─ content.config.ts       # content collection «chinh-sach»
-   ├─ content/
-   │  └─ chinh-sach/          # bao-mat.md, doi-tra.md, van-chuyen.md, lien-he.md
    ├─ styles/
    │  ├─ site.css             # chỉ cho trang công khai (mục 4)
    │  └─ admin.css            # chỉ cho /quan-ly
    ├─ layouts/
    │  ├─ SiteLayout.astro     # <html lang="vi">, SeoHead, Header, Footer, ConsentBanner, TagLoader
-   │  ├─ TraceLayout.astro    # layout gọn cho /q/ và /truy-xuat (không có menu lớn)
    │  ├─ AdminLayout.astro    # menu trái, thanh trên, admin.css
    │  └─ PrintLayout.astro    # phiếu A5/80 mm, tem 50×30 (CSS @page)
    ├─ components/
@@ -80,23 +77,19 @@ frontend/
    │  ├─ safe-json.ts        # JSON nhúng trong <script> an toàn (mục 3.2, 6.2)
    │  ├─ xml.ts              # escape XML cho sitemap, feed (mục 6.4, 7.5)
    │  ├─ url.ts              # chuẩn hoá URL công khai, dựng Location 301 (mục 5.5)
-   │  ├─ serial.ts           # chuẩn hoá serial theo BR-16
+   │  ├─ trace/              # /q/: code.ts (chuẩn hoá mã, BR-16), source.ts, view.ts, event.ts
    │  ├─ business.ts         # tên, địa chỉ, SĐT, email, MST (dùng chung footer, JSON-LD, /q/)
    │  └─ access.ts           # bảng tiền tố route chỉ OWNER (mục 5.5)
    └─ pages/
       ├─ index.astro                     # /
       ├─ san-pham/index.astro            # /san-pham
       ├─ san-pham/[slug].astro           # /san-pham/<slug>, 301 slug cũ
-      ├─ [slug].astro                    # /<slug trang tĩnh> từ site_page (câu chuyện, vùng quế…)
-      ├─ chinh-sach-bao-mat.astro        # prerender
-      ├─ chinh-sach-doi-tra.astro        # prerender
-      ├─ chinh-sach-van-chuyen.astro     # prerender
-      ├─ lien-he.astro                   # prerender
+      ├─ [slug].astro                    # /<slug trang tĩnh> từ site_page (câu chuyện, vùng quế, chính sách, liên hệ)
       ├─ truy-xuat.astro                 # ô nhập mã tay, form GET không JS
       ├─ q/[serial].astro                # trang truy xuất, noindex
       ├─ sitemap.xml.ts
       ├─ robots.txt.ts
-      ├─ feed/google-merchant.xml.ts     # để dành, chưa dựng (mục 7.5)
+      ├─ feed/google-merchant.xml.ts     # feed Merchant (mục 7.5)
       ├─ healthz.ts                      # 200 "ok", không gọi API, no-store (healthcheck compose)
       ├─ 404.astro
       ├─ 500.astro
@@ -107,6 +100,7 @@ frontend/
          ├─ dong-goi.astro  in/ ...  mau-luu.astro  thu-luu-huong/ ...   # hai vai, nút theo vai
          └─ danh-muc/ ...  bang-gia.astro  cong-thuc/ ...  phu-lieu/ ...  lo-thanh-pham/ ...
             cuon-tem.astro  tra-cuu.astro  khach-hang/ ...  bao-cao.astro  vung-nguyen-lieu.astro
+            trang-tinh/ ...      # quản lý site_page
 ```
 
 Quy tắc ranh giới, chặn bằng lint (mục 9):
@@ -136,19 +130,18 @@ Cái giá của cách này: URL dài hơn mockup một đoạn. Bù lại:
 | Nhóm trang | Cách render | `Cache-Control` | Ghi chú |
 | --- | --- | --- | --- |
 | `/`, `/san-pham`, `/san-pham/<slug>`, `/<slug trang tĩnh>` | SSR | `public, max-age=60, stale-while-revalidate=600` | Không chuyển cookie sang Django, nên mọi khách nhận cùng một HTML (mục 5.2) |
-| `/chinh-sach-*`, `/lien-he` | prerender lúc build | Caddy gắn `public, max-age=3600` (van-hanh.md) | Nội dung trong `src/content/chinh-sach/` |
-| `/truy-xuat` | SSR | như trang công khai | Form `GET /truy-xuat?ma=…` trả 302 sang `/q/<mã đã chuẩn hoá>` |
-| `/q/<serial>` | SSR | `private, max-age=60, stale-while-revalidate=600` | Có `noindex` (mục 6.6) và `Vary: Cookie`. Ngân sách < 300 KB |
+| `/chinh-sach-*`, `/lien-he` | SSR, cùng route `/<slug>` | như trang công khai | Là `site_page`, sửa ở `/quan-ly/trang-tinh` |
+| `/truy-xuat` | SSR | Không có `ma`: như trang công khai. Có `ma`: `private, no-store` | Form `GET /truy-xuat?ma=…` trả 303 sang `/q/<mã đã chuẩn hoá>`, giữ các tham số khác (UTM). Ô trống hoặc chuỗi không đặt được vào đường dẫn thì báo lỗi ngay tại form. Dữ liệu mẫu tới GĐ2 (mục 6.6) |
+| `/q/<serial>` | SSR | `private, no-store` | Có `noindex` (mục 6.6) và `Vary: Cookie`. Ngân sách < 300 KB |
 | `/sitemap.xml`, `/robots.txt` | SSR | `public, max-age=3600` | |
-| `/feed/google-merchant.xml` | SSR | `public, max-age=3600` | Để dành, chưa dựng (mục 7.5) |
+| `/feed/google-merchant.xml` | SSR | `public, max-age=3600` | Mục 7.5 |
 | `/quan-ly/**` | SSR | `private, no-store` | Có `X-Robots-Tag: noindex, nofollow` |
 | `/_astro/*` (CSS/JS có hash) | file tĩnh | `public, max-age=31536000, immutable` | Caddy gắn |
 | Lỗi 5xx | | `no-store` | Không để trình duyệt giữ trang lỗi |
 
-**Vì sao /q/ để `private` chứ không `public`:**
-- Mỗi lần mở /q/ phải ghi một `scan_event` (TK 8.4).
-- Nếu sau này đặt cache dùng chung (Caddy, CDN), `public` sẽ làm Django không thấy lượt quét. `private` chặn trước rủi ro đó.
-- Trong 60 giây đầu, trình duyệt mở lại cùng mã thì dùng bản đã giữ, không đếm thêm lượt. Đây là hành vi mong muốn: F5 liên tục không thổi phồng `scan_count`.
+**Vì sao /q/ để `private, no-store`:**
+- Trang đang chạy bằng dữ liệu mẫu, bật tắt qua `TRACE_DEMO` (mục 6.6): không để trình duyệt giữ trang cũ.
+- GĐ2 xem lại `private, max-age=60, stale-while-revalidate=600` (`CACHE_TRACE` trong `lib/cache.ts`, chưa trang nào dùng) cho trang tìm thấy mã. Cân nhắc: F5 sẽ không thổi phồng `scan_count`, nhưng lần mở đó không ghi `scan_event` (TK 8.4) và có thể hiện trạng thái cũ, ví dụ lô vừa thu hồi.
 
 **Cài đặt:**
 - `middleware.ts` gắn header theo tiền tố đường dẫn, sau khi trang đã render. Trang nào tự đặt `Cache-Control` thì middleware giữ nguyên.
@@ -163,9 +156,7 @@ export const CACHE_FEED = "public, max-age=3600";
 
 **Chưa có cache dùng chung (theo #666 ý d):** mọi lượt tải trang công khai đều SSR và gọi Django một lần. Với 100 lượt quét/phút (TK 11) thì 2 vCPU chịu được. Khi đo thấy chậm, bật cache ở Caddy cho nhóm `public`; nhóm /q/ và `/quan-ly` không bị ảnh hưởng nhờ `private`.
 
-**Prerender và dữ liệu:**
-- Trang prerender không được gọi API lúc build, vì CI build không có Django.
-- Vì vậy thông tin doanh nghiệp nằm trong `lib/business.ts` (có commit). Trang chính sách là Markdown trong repo.
+**Nội dung trang chính sách và liên hệ** nằm trong bảng `site_page`, đọc lúc render, nên sửa xong không phải build lại. Thông tin doanh nghiệp dùng chung cho footer và JSON-LD vẫn nằm trong `lib/business.ts` (có commit).
 
 ---
 
@@ -175,7 +166,7 @@ export const CACHE_FEED = "public, max-age=3600";
 
 Trang công khai **không gửi JS framework và không có island**. JS chỉ gồm hai script inline (`is:inline`), tổng ≤ 2 KB gzip:
 
-1. `TagLoader`: đặt Consent Mode mặc định, nạp GTM muộn, bắt click nút mua (mục 7).
+1. `TagLoader`: đặt Consent Mode mặc định, nạp GTM sau khi khách đồng ý, bắt click nút mua (mục 7).
 2. `ConsentBanner`: hiện banner khi khách chưa chọn, lưu lựa chọn.
 
 Phần còn lại không cần JS:
@@ -254,7 +245,6 @@ TK 7.1 yêu cầu bản đồ các đồi có tọa độ trên màn `/quan-ly/v
 @source "../layouts/SiteLayout.astro";
 @source "../layouts/TraceLayout.astro";
 @source "../components/site";
-@source "../content/chinh-sach";
 
 @plugin "daisyui" {
   include: button, navbar, footer, breadcrumbs, card, badge, alert, collapse, link;
@@ -278,7 +268,7 @@ TK 7.1 yêu cầu bản đồ các đồi có tọa độ trên màn `/quan-ly/v
 - Admin **không dùng web font**: xưởng chạy Windows và mockup dùng `"Segoe UI", system-ui…` (`app.css:29`).
 
 Quy tắc:
-- `site.css` chỉ được import trong `SiteLayout` và `TraceLayout`. `admin.css` chỉ được import trong `AdminLayout` và `PrintLayout`.
+- `site.css` chỉ được import trong `SiteLayout` (gồm cả /q/ và /truy-xuat). `admin.css` chỉ được import trong `AdminLayout` và `PrintLayout`.
 - `include` của daisyUI là danh sách đóng: thêm component mới thì sửa danh sách và đo lại ngân sách.
 - Giữ `build.inlineStylesheets: 'auto'` mặc định của Astro: CSS < 4 KB thì nhúng vào HTML, lớn hơn thì là file có hash, cache một năm. Nếu Lighthouse cho thấy CSS chặn render làm LCP vượt ngưỡng, đổi sang `'always'` cho trang công khai.
 
@@ -369,9 +359,9 @@ Biến môi trường của frontend:
 | --- | --- | --- |
 | `API_INTERNAL_URL` | `http://backend:8000` | `lib/api/server.ts` |
 | `SITE_URL` | `https://<tên miền chính>` | canonical, sitemap, feed, og:url (tuyệt đối) |
-| `GTM_ID` | `GTM-XXXXXXX` hoặc rỗng | `TagLoader`. Rỗng thì không nạp thẻ (dev, CI, staging) |
+| `GTM_ID` | `GTM-XXXXXXX`; để trống là tắt | ID container Google Tag Manager (mục 7.1) |
 
-Cả ba khai bằng `astro:env` (`envField.string({ context: "server", access: "secret" })`), đọc **lúc chạy**, không phải lúc build. Lý do: một image dùng cho cả staging và prod (van-hanh.md 2.2). Không dùng `access: "public"`: giá trị loại này bị nhúng cứng vào bundle lúc build, staging sẽ mang tên miền và GTM của prod, và `API_INTERNAL_URL` lúc chạy bị bỏ qua (Vinh thử ở #833). Vì vậy cũng không dùng `PUBLIC_SITE_URL` như bản nháp van-hanh.md mục 4 (mục 11, V3).
+Cả ba khai bằng `astro:env` (`envField.string({ context: "server", access: "secret" })`), đọc **lúc chạy**, không phải lúc build. Lý do: một image dùng cho cả staging và prod (van-hanh.md 2.2). Không dùng `access: "public"`: giá trị loại này bị nhúng cứng vào bundle lúc build, staging sẽ mang tên miền của prod, và `API_INTERNAL_URL` lúc chạy bị bỏ qua (Vinh thử ở #833). Vì vậy cũng không dùng `PUBLIC_SITE_URL` như bản nháp van-hanh.md mục 4 (mục 11, V3).
 
 ### 5.2 Client SSR: cookie, CSRF, IP thật
 
@@ -434,8 +424,8 @@ Throttle của `/api/public` tính theo IP của **người xem trang**, vì SSR
 | `/` | `GET /api/public/products?featured=1&limit=6`; trả ít hơn 6 (kể cả rỗng) thì gọi thêm `GET /api/public/products?limit=6` để bù | Sếp tự chọn sản phẩm nổi bật (#773 câu 6). Backend lọc `featured_rank IS NOT NULL`, sắp theo hạng (backend.md 8). DTO công khai **không** có `featured_rank`: frontend giữ nguyên thứ tự API trả, không tự sắp. Bù: nối các sản phẩm mới cập nhật chưa có trong danh sách (so theo `slug`) vào sau, cắt còn 6. Rỗng nghĩa là sếp chưa chọn sản phẩm nào, trang chủ vẫn đủ 6 |
 | `/san-pham` | `GET /api/public/products?goods_type=` | |
 | `/san-pham/<slug>` | `GET /api/public/products/{slug}` | Xem 301 ở mục 6.5 |
-| `/<slug>` | `GET /api/public/pages/{slug}` | Không có thì 404 |
-| `/q/<serial>` | `GET /api/public/trace/{code}` | 6 trường hợp ở TK 8.4 |
+| `/<slug>` (gồm 3 trang chính sách và `/lien-he`) | `GET /api/public/pages/{slug}` | Không có hoặc chưa đăng thì 404 |
+| `/q/<serial>` | Tới GĐ2: dữ liệu mẫu, không gọi API. Sau đó: `GET /api/public/trace/{code}` | 6 trường hợp ở TK 8.4 |
 | `/sitemap.xml`, feed | `GET /api/public/products`, `GET /api/public/pages` | |
 | `/quan-ly/**` | `GET /api/v1/...` theo TK 9 | |
 
@@ -571,8 +561,7 @@ export type Crumb = { name: string; path: string };
 
 `/sitemap.xml` chứa:
 - `/`, `/san-pham`, `/truy-xuat`;
-- mọi sản phẩm `PUBLISHED`, mọi `site_page` đã xuất bản;
-- 4 trang chính sách.
+- mọi sản phẩm `PUBLISHED`, mọi `site_page` đã xuất bản (3 trang chính sách và `/lien-he` nằm trong nhóm này, chưa đăng thì không có).
 
 Mỗi mục có `<lastmod>` lấy từ `updated_at` (có trong `PublicProductOut` và `GET /api/public/pages`, backend.md 8). Sitemap không chứa `/q/` và `/quan-ly`.
 
@@ -608,19 +597,25 @@ Cách này không cần endpoint riêng để tra redirect. Trường hợp slug
 
 ### 6.6 Trang /q/<serial>
 
-- Chuẩn hoá theo BR-16 trong `lib/serial.ts`:
+- Chuẩn hoá theo BR-16 trong `lib/trace/code.ts`:
 
 ```ts
-/** Chữ hoa, bỏ '-', O→0, I/L→1. Trả null nếu không đúng 10 ký tự Crockford Base32. */
+/** Chữ hoa, bỏ "-" và khoảng trắng, O→0, I/L→1. Trả null nếu không đúng 10 ký tự Crockford. */
 export function normalizeSerial(raw: string): string | null;
+/** Mã hợp lệ ở dạng chuẩn (serial hoặc mã mẫu DEMO-…), null nếu sai định dạng. */
+export function normalizeCode(raw: string): string | null;
 ```
 
 - Mã sau chuẩn hoá khác URL thì trả 301 sang bản chuẩn.
-- Mã sai định dạng thì render «Mã không có trong hệ thống…» với mã 404 và **không gọi API**, để khỏi tốn lượt rate limit.
+- Mã sai định dạng thì render «Mã không có trong hệ thống…» (khi mẫu tắt thì theo ý cuối mục này) với mã 404 và **không gọi API**, để khỏi tốn lượt rate limit.
 - Header `X-Robots-Tag: noindex, nofollow` và `meta robots` cùng nội dung.
 - Thứ tự nội dung và 6 trường hợp theo đúng TK 8.4. Dữ liệu chỉ lấy từ DTO công khai (BR-17). Frontend không tự ghép thêm trường nào.
 - Ngân sách < 300 KB lần tải đầu (TK 8.4). Ảnh sản phẩm là ảnh LCP và được preload. Tối đa 3 ảnh đồi, `loading="lazy"`.
 - Đẩy sự kiện `trace_scan` vào `dataLayer` với `{sku, result}` (mục 7.3).
+- **Tới GĐ2, `/q/` và `/truy-xuat` chạy bằng dữ liệu mẫu** (#2035), nguồn là `lib/trace/source.ts`; không gọi API, không ghi `scan_event`.
+  - Mẫu (mã `DEMO-…` trong `lib/trace/fixtures.ts`, ví dụ `/q/DEMO-OK`) chỉ bật khi chạy dev hoặc đặt `TRACE_DEMO=1` lúc chạy. Không đặt `TRACE_DEMO` ở prod.
+  - Khi mẫu bật, mã không thuộc dữ liệu mẫu ra «Mã không có trong hệ thống».
+  - Khi mẫu tắt (mặc định ở bản build), trang báo «Chức năng truy xuất chưa mở» kèm số điện thoại liên hệ, không kết luận mã thật hay giả. Chưa in tem QR cho khách trước khi nối `GET /api/public/trace/{code}` ở GĐ2.
 
 ---
 
@@ -636,24 +631,23 @@ function gtag(){ dataLayer.push(arguments); }
 const saved = JSON.parse(localStorage.getItem("vyc-consent") || "null");
 gtag("consent", "default", {
   ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
-  analytics_storage: "denied", wait_for_update: 500,
+  analytics_storage: "denied",
 });
-if (saved) gtag("consent", "update", toConsent(saved));
-// nạp GTM một lần, khi có tương tác đầu tiên hoặc 4 giây sau load (cái nào đến trước)
+if (saved && (saved.ads || saved.analytics)) {
+  gtag("consent", "update", toConsent(saved));
+  // nạp GTM một lần, khi có tương tác đầu tiên hoặc 4 giây sau load (cái nào đến trước)
+}
+// chưa chọn hoặc «Chỉ cần thiết»: không nạp gì từ Google
 ```
 
-- **Thời điểm nạp:** lần đầu có một trong các sự kiện `pointerdown`, `keydown`, `scroll`, `touchstart` (listener `{once:true, passive:true}`). Nếu không có tương tác thì nạp sau sự kiện `load` cộng 4 giây, trong `requestIdleCallback`.
-- `GTM_ID` (biến `astro:env` đọc lúc chạy, mục 5.1) rỗng thì không nạp gì (dev, CI, staging).
+- **Điều kiện nạp:** khách đã đồng ý (lần này hoặc đã lưu từ trước) **và** `GTM_ID` không rỗng.
+- **Thời điểm nạp:** khi đã đủ điều kiện, lần đầu có một trong các sự kiện `pointerdown`, `keydown`, `scroll`, `touchstart` (listener `{once:true, passive:true}`). Nếu không có tương tác thì nạp sau sự kiện `load` cộng 4 giây, trong `requestIdleCallback`.
+- `GTM_ID` rỗng thì không nạp gì (dev, CI, staging).
 - GA4 và thẻ chuyển đổi Google Ads cấu hình **trong GTM** (TK 8.3). Code chỉ biết ID container.
-- **Trang prerender (4 trang chính sách) không có `TagLoader` và `ConsentBanner`.** Lúc build không có `GTM_ID` của môi trường thật, và một image dùng chung cho staging lẫn prod. Layout kiểm `Astro.isPrerendered` để bỏ hai component này. Cái giá: GA4 không đếm lượt xem 4 trang chính sách. Các trang đó không phải trang đích quảng cáo nên chấp nhận được. Trên 4 trang này link «Cài đặt cookie» ở footer đổi đích (mục 7.2).
 
-**Lệch so với TK 8.3** («mã cấu hình lưu trong setting»): ID GTM để trong biến môi trường `GTM_ID`, không lấy từ bảng `setting`. Lý do:
-- Đọc `setting` qua API thì mỗi trang tốn thêm một lần gọi `/api/public`, dễ chạm throttle 300/phút (mục 5.2).
-- ID container gần như không bao giờ đổi. Mã GA4 và mã chuyển đổi Ads (thứ hay đổi) nằm trong GTM, chủ DN sửa trên giao diện GTM, không cần sửa code.
+**ID container** là biến môi trường `GTM_ID` của frontend, SSR đọc lúc chạy qua `astro:env/server` (mục 5.1). Không lưu trong setting và không có API riêng để đọc (#2155; lệch TK 8.3 «mã cấu hình lưu trong setting»), nên layout công khai không phải gọi thêm API. Đổi ID thì sửa `.env.*` và tạo lại container frontend; host của GTM còn phải mở trong CSP của Caddy (van-hanh.md 4.1).
 
-Đổi ID GTM thì sửa `.env` rồi khởi động lại container frontend, không phải build lại. Đã ghi để Lead trình sếp.
-
-**Rủi ro của việc nạp muộn:** khách thoát trước khi có tương tác hoặc trước 4 giây thì mất lượt xem trang trong GA4. Đổi lại là LCP và INP không bị thẻ bên thứ ba kéo xuống. Chuyển đổi quan trọng (`click_buy`) luôn đi sau một lần bấm, nên GTM đã được nạp. Thêm vào đó:
+**Rủi ro:** khách chưa đồng ý thì GA4 và Google Ads không nhận dữ liệu nào. Khách đã đồng ý nhưng thoát trước khi có tương tác và trước 4 giây cũng mất lượt xem trang. Đổi lại là LCP và INP không bị thẻ bên thứ ba kéo xuống. Với khách đã đồng ý, `click_buy` luôn đi sau một lần bấm, nên GTM đã được nạp. Thêm vào đó:
 - Link mua mở tab mới (`target="_blank" rel="noopener"`), trang không bị huỷ ngay khi bấm.
 - Sự kiện gửi với `transport_type: "beacon"`.
 
@@ -667,7 +661,7 @@ if (saved) gtag("consent", "update", toConsent(saved));
 type ConsentChoice = { v: 1; ads: boolean; analytics: boolean; at: string /* ISO */ };
 ```
 
-- Bấm nút thì gọi `gtag("consent", "update", …)`:
+- Bấm nút thì gọi `gtag("consent", "update", …)`; chỉ «Đồng ý» mới nạp GTM:
 
 | Nút | `ad_storage`, `ad_user_data`, `ad_personalization` | `analytics_storage` |
 | --- | --- | --- |
@@ -675,10 +669,10 @@ type ConsentChoice = { v: 1; ads: boolean; analytics: boolean; at: string /* ISO
 | «Chỉ cần thiết» | `denied` | `denied` |
 
 - Footer có link «Cài đặt cookie» để mở lại banner. Link là `<a href="/chinh-sach-bao-mat#rut-lai-dong-y" data-consent-open>`:
-  - Trang SSR có `ConsentBanner`: script bắt click trên `[data-consent-open]`, `preventDefault()` rồi mở banner.
-  - Trang prerender (không có banner) và khi JS tắt: link chạy như link thường, sang đoạn «Cách rút lại đồng ý» của `bao-mat.md` (id `rut-lai-dong-y`). Đoạn đó hướng dẫn mở một trang bất kỳ khác để chọn lại, hoặc xoá dữ liệu trang web trong trình duyệt.
-  - Như vậy link không bao giờ «bấm không có tác dụng», kể cả trên chính trang chính sách bảo mật.
-- Chọn **advanced mode** của Consent Mode v2: GTM vẫn nạp khi khách từ chối và chỉ gửi ping không cookie, để Google mô hình hoá chuyển đổi. Phương án basic (không nạp GTM khi từ chối) mất hẳn dữ liệu mô hình hoá, nên không chọn.
+  - Script bắt click trên `[data-consent-open]`, `preventDefault()` rồi mở banner. Mọi trang công khai đều có banner.
+  - Khi JS tắt, link chạy như link thường, sang trang chính sách bảo mật, mục «Cách rút lại đồng ý». `core/markdown.py` không sinh `id` cho tiêu đề, nên neo `rut-lai-dong-y` cần code xử lý thì mới cuộn đúng mục.
+- Rút lại đồng ý khi GTM đã nạp: gửi `consent update` với `denied`; từ lần tải trang sau không nạp GTM nữa.
+- Dùng **basic mode** của Consent Mode v2: chỉ nạp GTM sau khi khách đồng ý. Cái giá: Google không có ping không cookie để mô hình hoá chuyển đổi của khách từ chối.
 - Căn cứ pháp lý trong nước: Nghị định 13/2023/NĐ-CP về dữ liệu cá nhân yêu cầu có sự đồng ý. Nội dung chính sách bảo mật do sếp duyệt.
 
 ### 7.3 Sự kiện đo lường (TK 8.3)
@@ -699,20 +693,21 @@ UTM:
 
 ### 7.4 Trang chính sách và thông tin doanh nghiệp
 
-| URL | Nguồn | Nội dung tối thiểu |
+| URL (slug của `site_page`) | Bản nháp trong `docs/noi-dung-trang/` | Nội dung tối thiểu |
 | --- | --- | --- |
-| `/chinh-sach-bao-mat` | `src/content/chinh-sach/bao-mat.md` | Dữ liệu thu thập (cookie, GA4, Ads), mục đích, thời gian giữ, cách rút lại đồng ý (đoạn có id `rut-lai-dong-y`, mục 7.2), liên hệ |
-| `/chinh-sach-doi-tra` | `doi-tra.md` | Điều kiện, thời hạn, cách đổi; riêng lô bị thu hồi (TK 8.4 RECALLED) |
-| `/chinh-sach-van-chuyen` | `van-chuyen.md` | Mua qua sàn thì theo chính sách sàn. Mua trực tiếp, Zalo thì ghi phí, thời gian, khu vực |
-| `/lien-he` | `lien-he.md` + `lib/business.ts` | Tên doanh nghiệp, địa chỉ, SĐT, email, MST, giờ làm việc, bản đồ (link OSM, không nhúng iframe) |
+| `/chinh-sach-bao-mat` | `chinh-sach-bao-mat.md` | Dữ liệu thu thập (cookie, GA4, Ads), mục đích, thời gian giữ, cách rút lại đồng ý (đoạn có id `rut-lai-dong-y`, mục 7.2), liên hệ |
+| `/chinh-sach-doi-tra` | `chinh-sach-doi-tra.md` | Điều kiện, thời hạn, cách đổi; riêng lô bị thu hồi (TK 8.4 RECALLED) |
+| `/chinh-sach-van-chuyen` | `chinh-sach-van-chuyen.md` | Mua qua sàn thì theo chính sách sàn. Mua trực tiếp, Zalo thì ghi phí, thời gian, khu vực |
+| `/lien-he` | `lien-he.md` | Tên doanh nghiệp, địa chỉ, SĐT, email, MST, giờ làm việc, bản đồ (link OSM, không nhúng iframe) |
 
 - Footer của **mọi** trang công khai có: tên doanh nghiệp, địa chỉ, SĐT, email, MST, và link tới 4 trang trên.
-- `lien-he` trong TK 8.1 là một `site_page`. Ở đây chuyển thành trang prerender trong repo, vì thông tin pháp lý cần ổn định và trang prerender không gọi được API. Các `site_page` khác (câu chuyện, vùng quế) vẫn để chủ DN sửa qua API.
-- **Nội dung 4 trang do sếp cung cấp.** Đội chỉ dựng khung.
+- Cả 4 trang là `site_page`, render SSR qua `[slug].astro`, chủ DN sửa ở `/quan-ly/trang-tinh`. Bản nháp nạp bằng lệnh `seed_site_pages` (van-hanh.md 5.1).
+- Thông tin doanh nghiệp ở footer lấy từ `lib/business.ts`, không tự cập nhật theo nội dung trang `/lien-he`: sửa thì sửa cả hai nơi.
+- Đội viết nháp, sếp sửa và duyệt trước khi đăng.
 
-### 7.5 Feed Merchant: `/feed/google-merchant.xml` (để dành, chưa dựng)
+### 7.5 Feed Merchant: `/feed/google-merchant.xml`
 
-**Sếp đã chốt (#773 câu 5):** website không bán trực tiếp, chỉ dẫn sang sàn; chỉ chạy quảng cáo tìm kiếm (Search Ads), **không dùng Shopping và Merchant Center**. Vì vậy bước dựng khung và GĐ3 **không** làm route feed. Thiết kế dưới đây giữ lại để khi sếp đổi ý thì làm theo, không phải thiết kế lại. Trang sản phẩm vẫn có JSON-LD `Offer` qua `offerOf` (mục 6.2) vì nó phục vụ SEO, không phụ thuộc Merchant.
+Sếp chốt làm feed (#2035, TK 8.1). Website vẫn không bán trực tiếp, chỉ dẫn sang sàn. Cách gửi feed lên Merchant Center: van-hanh.md 4.2.
 
 RSS 2.0 với namespace `g:`, mỗi sản phẩm `PUBLISHED` là một `<item>`:
 
@@ -744,7 +739,7 @@ Mọi giá trị chữ và URL trong feed đi qua `escapeXml` của `lib/xml.ts`
 
 ### 8.1 Chỉ tiêu
 
-Ghi chú về cột «Cách đo»: «trang công khai» trong mục này gồm 5 URL `/`, `/san-pham`, `/san-pham/<seed>`, `/q/<seed>`, `/chinh-sach-bao-mat`. Ở bước dựng khung chỉ đo 4 URL, chưa có `/q/<seed>` (mục 8.2). Đo bằng Lighthouse CI (LHCI) ở cấu hình mobile mặc định (Moto G Power, mạng 4G chậm), chạy 3 lần, lấy trung vị (`aggregationMethod: "median"` ở mọi assertion). CI tắt GTM (`GTM_ID` rỗng).
+Ghi chú về cột «Cách đo»: «trang công khai» trong mục này gồm 5 URL `/`, `/san-pham`, `/san-pham/<seed>`, `/q/<seed>`, `/chinh-sach-bao-mat`. Ở bước dựng khung chỉ đo 4 URL, chưa có `/q/<seed>` (mục 8.2). Đo bằng Lighthouse CI (LHCI) ở cấu hình mobile mặc định (Moto G Power, mạng 4G chậm), chạy 3 lần, lấy trung vị (`aggregationMethod: "median"` ở mọi assertion). CI không nạp GTM (`GTM_ID` rỗng).
 
 Ngưỡng ở đây là bản chốt cho bảng van-hanh.md 9.1 (Lan3 nhờ đối chiếu): Performance, Accessibility, Best practices ≥ 95 theo #648 (van-hanh.md đang để 90), SEO = 100 cho trang được lập chỉ mục, INP < 200 ms đúng như brief task #57 ghi lại tiêu chí #648.
 
@@ -765,8 +760,8 @@ Ngưỡng ở đây là bản chốt cho bảng van-hanh.md 9.1 (Lan3 nhờ đ�
 | Byte thẻ bên thứ ba (GTM, gtag) | theo dõi | PageSpeed Insights trên production mỗi tháng, ghi vào báo cáo | Không |
 
 **Vì sao ngân sách tính khi tắt GTM:**
-- GTM cộng gtag khoảng 100–150 KB, và theo 7.1 chỉ nạp sau tương tác. Nếu tính vào, trang sản phẩm không thể dưới 200 KB với bất kỳ thiết kế nào.
-- Ngân sách 200/300 KB vì vậy là byte của chính website **trước tương tác**. Byte bên thứ ba theo dõi riêng ở dòng cuối bảng.
+- GTM cộng gtag khoảng 100–150 KB, và theo 7.1 chỉ nạp khi khách đã đồng ý. Nếu tính vào, trang sản phẩm không thể dưới 200 KB với bất kỳ thiết kế nào.
+- Ngân sách 200/300 KB vì vậy là byte của chính website **khi chưa nạp GTM**. Byte bên thứ ba theo dõi riêng ở dòng cuối bảng.
 - Điểm này đã ghi để Lead trình sếp.
 
 ### 8.2 Công cụ: Lighthouse CI chạy trên stack thật
@@ -902,7 +897,7 @@ Thư viện dự kiến:
 | Chạy | `astro`, `@astrojs/node`, `openapi-fetch`, `@fontsource/be-vietnam-pro`, `web-vitals`, `qrcode` (sinh SVG QR ở SSR cho trang in tem, không gửi xuống trình duyệt), `leaflet` (chỉ màn vùng nguyên liệu, mục 3.3) |
 | Dev | `tailwindcss`, `@tailwindcss/vite`, `daisyui`, `typescript`, `@astrojs/check`, `@biomejs/biome`, `openapi-typescript`, `vitest`, `@lhci/cli`, `@types/leaflet`, `@playwright/test` |
 
-Không có thư viện Markdown ở frontend: nội dung từ DB đã được backend render (mục 10), trang chính sách dùng Markdown có sẵn của content collection.
+Không có thư viện Markdown ở frontend: nội dung từ DB, gồm cả trang chính sách, đã được backend render (mục 10).
 
 Thêm gói ngoài danh sách thì ghi lý do trên thẻ task.
 
@@ -913,13 +908,11 @@ Thêm gói ngoài danh sách thì ghi lý do trên thẻ task.
 - Tên file (theo README mục 3.1, 3.2):
   - component `PascalCase.astro`;
   - module TS `kebab-case.ts`, **tên tiếng Anh** (`image.ts`, `weight.ts`, `access.ts`); id phần tử trong HTML cũng tiếng Anh (`page-data`);
-  - route và nội dung `content/chinh-sach/` theo URL tiếng Việt không dấu (`nhap-hang`, `lo-thanh-pham`, `bao-mat.md`), vì là URL khách nhìn thấy.
+  - route theo URL tiếng Việt không dấu (`nhap-hang`, `lo-thanh-pham`), vì là URL khách nhìn thấy.
 - Chữ trên giao diện viết thẳng tiếng Việt trong template. Chưa làm i18n vì chỉ có `vi`.
 - Không dùng `set:html` với dữ liệu thô. `set:html` chỉ nhận đúng hai nguồn:
   1. Trường `*_html` của DTO (`story_html`, `usage_html` của `PublicProductOut`, HTML của `site_page`). **Backend là nơi duy nhất render Markdown lấy từ DB** và đã làm sạch bằng `nh3` với `url_schemes` http, https, mailto, tel (backend.md 8, `core/markdown.py`). Frontend không render lại, không làm sạch lại.
   2. Kết quả `safeJson(...)` trong thẻ `<script>` (mục 3.2).
-
-  Trang chính sách trong `src/content/chinh-sach/` là Markdown trong repo, render bằng content collection có sẵn của Astro (`render(entry)`), không qua `set:html`.
 - Số và tiền:
   - hiển thị bằng `Intl.NumberFormat("vi-VN")`;
   - ô nhập cân nhận cả `,` và `.` (`scripts/admin/weight.ts`);
@@ -953,7 +946,7 @@ Thêm gói ngoài danh sách thì ghi lý do trên thẻ task.
 | G8 | backend | OpenAPI ở `backend/openapi/v1.json` và `public.json`; frontend sinh `v1.d.ts`, `public.d.ts` | khớp backend.md 3.4 |
 | G9 | backend | Throttle `/api/public`: trace 60/phút, products và pages 300/phút, theo IP người xem | khớp backend.md 5.2 |
 | V1 | van-hanh | Caddy: `/api/*` → Django; `/media/*` → file tĩnh; còn lại → Astro. `encode zstd gzip`. Ghi đè XFF bằng `{remote_host}` | khớp van-hanh.md 3 |
-| V2 | van-hanh | Caddy gắn `Cache-Control: public, max-age=31536000, immutable` cho `/_astro/*` và `public, max-age=3600` cho 4 trang prerender | khớp van-hanh.md 3 (T6) |
+| V2 | van-hanh | Caddy gắn `Cache-Control: public, max-age=31536000, immutable` cho `/_astro/*`; trang SSR giữ header do Astro đặt | khớp van-hanh.md 3 (T6) |
 | V3 | van-hanh | Biến frontend là `API_INTERNAL_URL`, `SITE_URL`, `GTM_ID`, khai bằng `astro:env` access `secret`, đọc lúc chạy (mục 5.1) | khớp van-hanh.md 4 (T3) |
 | V4 | van-hanh | Healthcheck frontend là `GET /healthz` (`src/pages/healthz.ts`, 200, không gọi API) | khớp van-hanh.md 2.1 |
 | V5 | van-hanh | Job `lighthouse`, `frontend/lighthouserc.cjs`, `compose.ci.yml` có Caddy nén, `aggregationMethod: "median"`, ngưỡng mục 8.1 (Performance, A11y, BP ≥ 95; SEO = 100); bước khung chưa đo `/q/`. Job `budget` chỉ làm 3 việc ở mục 8.2 | khớp van-hanh.md 2, 9.1 (T1, T2, T13). Còn lệch nhỏ: van-hanh.md 9.1 liệt kê URL «trang chủ, một trang sản phẩm, một bài viết» và để chỉ số phụ ở `warn`; file này đo 4 URL ở mục 8.2 và mọi assertion là `error` |
@@ -969,11 +962,11 @@ Thêm gói ngoài danh sách thì ghi lý do trên thẻ task.
 
 Sếp trả lời ở #773: câu 5, 6, 7 áp vào mục này; các điểm lệch TK (điểm 4, 6, 8) sếp để đội tự quyết (câu 9), đội giữ nguyên phương án đã ghi.
 
-1. **Chỉ chạy Search Ads, không dùng Shopping và Merchant Center (đã chốt).** Website không bán trực tiếp, chỉ có nút sang Shopee, TikTok Shop, Zalo (TK 8.2). Shopping cần trang đích mua được ngay nên không chạy. Feed Merchant (mục 7.5) để dành, chưa dựng. File này không thiết kế giỏ hàng.
-2. **Nội dung 4 trang chính sách và thông tin doanh nghiệp** (địa chỉ, MST, email, chính sách đổi trả và vận chuyển) do sếp cung cấp khi chuẩn bị chạy quảng cáo (#773 câu 7). Khung dựng với nội dung giữ chỗ; đội báo sếp trước khi gửi xét duyệt Google Ads, vì thiếu thì không duyệt được.
+1. **Website không bán trực tiếp (đã chốt),** chỉ có nút sang Shopee, TikTok Shop, Zalo (TK 8.2). File này không thiết kế giỏ hàng. Feed Merchant có làm (#2035, mục 7.5), nhưng chưa kiểm Google có duyệt sản phẩm của trang không mua được ngay hay không; #773 trước đó chỉ dự tính Search Ads.
+2. **Nội dung 4 trang chính sách và thông tin doanh nghiệp** (địa chỉ, MST, email, chính sách đổi trả và vận chuyển): đội viết nháp, sếp điền chỗ trống và duyệt khi chuẩn bị chạy quảng cáo (#773 câu 7, #2035). Khung dựng với nội dung giữ chỗ; đội báo sếp trước khi gửi xét duyệt Google Ads, vì thiếu thì không duyệt được.
 3. **Thông báo website với Bộ Công Thương.** Website chỉ giới thiệu sản phẩm, không có chức năng đặt hàng (đã chốt), nên nhiều khả năng không phải đăng ký. Nếu sau này thêm đặt hàng thì phải thông báo.
-4. **ID GTM để trong biến môi trường thay vì `setting`** (lệch TK 8.3, mục 7.1). Đổi container thì sửa `.env` và khởi động lại frontend. 4 trang chính sách không có GA4.
-5. **Nạp GTM muộn làm mất một phần lượt xem trang** của khách thoát sớm (mục 7.1). Đây là cái giá cho CWV.
+4. **ID GTM ở biến môi trường `GTM_ID`** (mục 7.1), lệch TK 8.3. Đổi ID phải sửa `.env.*` và tạo lại container.
+5. **Chỉ nạp GTM sau khi đồng ý, và nạp muộn:** mất toàn bộ số liệu của khách không đồng ý, cùng một phần lượt xem của khách thoát sớm (mục 7.1).
 6. **Ngân sách byte tính khi chưa có thẻ bên thứ ba** (mục 8.1). Nếu sếp muốn tính cả GTM thì 200 KB không đạt được.
 7. **Không có cache dùng chung:** mỗi lượt xem trang đều gọi Django. Lúc bị bot quét hoặc đợt quảng cáo lớn, tải dồn lên VPS 2 vCPU. Phương án dự phòng là bật cache Caddy cho nhóm `public` (mục 2), không phải sửa code.
 8. **Đổi route app nội bộ sang `/quan-ly/…`** so với mockup (mục 1.1). Không đổi màn hình, chỉ đổi URL.

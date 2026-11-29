@@ -47,10 +47,10 @@ Website dùng **Google Tag Manager** để nạp **Google Analytics 4** và th�
 
 Một thông báo ở cuối màn hình cho bạn chọn:
 
-- **Đồng ý:** cho phép Google lưu và đọc cookie để phân tích và đo quảng cáo.
-- **Chỉ cần thiết:** không cho phép cookie phân tích và quảng cáo. Google Tag Manager vẫn được tải và vẫn gửi cho Google tín hiệu không dùng cookie, để ước tính hiệu quả quảng cáo.
+- **Đồng ý:** website tải Google Tag Manager và cho phép Google lưu, đọc cookie để phân tích và đo quảng cáo.
+- **Chỉ cần thiết:** website không tải Google Tag Manager và không dùng cookie phân tích, quảng cáo.
 
-Trước khi bạn chọn, cookie phân tích và quảng cáo ở trạng thái không được phép.
+Trước khi bạn chọn, Google Tag Manager chưa được tải.
 
 Lựa chọn của bạn được lưu trong bộ nhớ của trình duyệt trên thiết bị đang dùng. Dữ liệu gửi cho Google được xử lý theo [chính sách quyền riêng tư của Google](https://policies.google.com/privacy).
 

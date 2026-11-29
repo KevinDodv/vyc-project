@@ -2,6 +2,8 @@
 
 Bản nháp 6 trang tĩnh của website. Mỗi file `<slug>.md` gồm front-matter (`slug`, `title`, `seo_title` ≤ 70 ký tự, `seo_description` ≤ 170 ký tự) và thân Markdown, tương ứng các trường của `site_page` ([TK mục 4](../thiet-ke-chi-tiet.md)).
 
+Nạp vào website bằng lệnh `seed_site_pages` ([KT-VH mục 5.1](../kien-truc/van-hanh.md)). Trang đã nạp thì sửa ở `/quan-ly/trang-tinh`; sửa file ở đây không cập nhật trang đó.
+
 ## Trước khi xuất bản
 
 1. Điền hết mọi chỗ `[CẦN SẾP ĐIỀN: ...]`; chỗ nào không áp dụng thì xóa cả câu hoặc cả mục.
@@ -29,7 +31,7 @@ Các câu này lấy từ tài liệu kế hoạch hoặc là đề xuất của
 
 - **Tên thương hiệu.** Tiêu đề SEO đang dùng «Quế Văn Yên». CL đề xuất tên thương hiệu không chứa chữ «Văn Yên» và nêu phải xin quyền dùng chỉ dẫn địa lý «Quế Văn Yên» trên bao bì.
 - **Câu chuyện gia đình** («nhiều đời làm quế», lý do làm thành phẩm): lấy từ định vị trong CL.
-- **57.000 ha, lớn nhất cả nước, chỉ dẫn địa lý 01/2010:** CL dẫn báo chí, đội chưa kiểm lại nguồn gốc; số 57.000 ha tính cho huyện Văn Yên cũ.
+- **57.000 ha, lớn nhất cả nước, chỉ dẫn địa lý 01/2010:** CL dẫn báo chí, đội chưa kiểm lại nguồn gốc; số 57.000 ha tính cho huyện Văn Yên cũ và bài đã ghi rõ như vậy.
 - **Sản phẩm:** danh sách theo ST (17/11/2026). CL (18/11/2026) lại nêu tinh dầu phối quế, sả, màng tang, túi thơm vụn quế và hộp quà.
 - **Quy trình:** thời gian ủ, sàng lọc lần 2, chỉ dùng quế vùng kiểm soát, mỗi đồi có mã là quy định trong tài liệu; chỉ giữ nếu xưởng làm đúng vậy. Sản phẩm thử nghiệm chưa qua quy trình thì chưa nên giới thiệu.
 - **Chính sách:** yêu cầu khách gửi ảnh, các bước đổi trả, ngừng dùng khi mã bất thường, kiểm tra kiện hàng, đổi hàng thu hồi theo thông báo trên trang truy xuất.
@@ -40,6 +42,6 @@ Các câu này lấy từ tài liệu kế hoạch hoặc là đề xuất của
 Trang bảo mật mô tả hệ thống **theo thiết kế**; nhiều phần chưa làm lúc viết (banner cookie, GTM, trang truy xuất, đơn hàng, che thông tin người mua, sao lưu). Trước khi xuất bản, kiểm lại:
 
 - Banner có hai nút «Đồng ý», «Chỉ cần thiết», footer có link «Cài đặt cookie».
-- Consent Mode v2 chế độ advanced: từ chối thì GTM vẫn tải và gửi tín hiệu không cookie.
+- GTM chỉ tải sau khi khách bấm «Đồng ý»; chưa chọn hoặc chọn «Chỉ cần thiết» thì không có yêu cầu nào tới Google.
 - Lượt quét chỉ lưu IP đã băm; nhật ký không có IP gốc và cookie, giữ 30 ngày; sao lưu giữ 30 bản.
 - Link «Cài đặt cookie» theo KT-FE 7.2 trỏ tới `/chinh-sach-bao-mat#rut-lai-dong-y`. Bộ render Markdown hiện không sinh `id` cho tiêu đề, nên neo này cần code xử lý (mục «Cách rút lại đồng ý»).
