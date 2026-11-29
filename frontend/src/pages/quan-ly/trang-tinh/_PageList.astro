@@ -1,0 +1,85 @@
+---
+// Danh sách trang tĩnh: giống CatalogList nhưng lọc theo trạng thái đăng (Nháp / Đã đăng).
+import StatusBadge from "../../../components/admin/catalog/StatusBadge.astro";
+import { type AdminRole, canEditCatalog, pageInfo, pageNumbers } from "../../../lib/admin/catalog";
+import {
+  formatUpdatedAt,
+  PAGE_LIST_PATH,
+  PAGE_STATUS_FILTER,
+  PAGE_STATUS_LABEL,
+  type PageListQuery,
+  pageListUrl,
+  type SitePage,
+} from "./_site-page";
+
+interface Props {
+  rows: SitePage[];
+  total: number;
+  query: PageListQuery;
+  role?: AdminRole;
+}
+
+const { rows, total, query, role } = Astro.props;
+const info = pageInfo(query.page, query.pageSize, total);
+const link = (page: number) => pageListUrl({ ...query, page });
+---
+<div class="flex flex-col gap-4">
+  <form method="get" action={PAGE_LIST_PATH} role="search" class="flex flex-wrap items-center gap-2">
+    <input type="search" name="q" value={query.q} class="input min-w-0 flex-1" placeholder="Gõ tiêu đề hoặc slug để tìm" aria-label="Tìm kiếm" />
+    <select name="status" class="select w-48" aria-label="Lọc theo trạng thái" data-autosubmit>
+      {PAGE_STATUS_FILTER.map((o) => (<option value={o.value} selected={o.value === query.status}>{o.label}</option>))}
+    </select>
+    <button type="submit" class="btn">Tìm</button>
+    {canEditCatalog(role) && <a href={`${PAGE_LIST_PATH}/moi`} class="btn btn-primary">+ Thêm trang</a>}
+  </form>
+
+  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+    <table class="table table-zebra" data-catalog-list>
+      <caption class="sr-only">Danh sách trang tĩnh</caption>
+      <thead>
+        <tr>
+          <th scope="col">Tiêu đề</th>
+          <th scope="col">Slug</th>
+          <th scope="col">Trạng thái</th>
+          <th scope="col">Cập nhật lúc</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.length === 0 ? (
+          <tr><td colspan="4" class="text-center opacity-70">Không có trang nào khớp.</td></tr>
+        ) : (
+          rows.map((p) => {
+            const href = `${PAGE_LIST_PATH}/${p.id}`;
+            return (
+              <tr class="cursor-pointer hover:bg-base-200" data-href={href} data-id={String(p.id)}>
+                <td><a href={href} class="link link-hover">{p.title}</a></td>
+                <td class="font-mono">{p.slug}</td>
+                <td><StatusBadge status={p.status} labels={PAGE_STATUS_LABEL} /></td>
+                <td class="whitespace-nowrap">{formatUpdatedAt(p.updated_at)}</td>
+              </tr>
+            );
+          })
+        )}
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="flex flex-wrap items-center justify-between gap-2" aria-label="Phân trang">
+    <p class="text-sm" data-page-summary>{total === 0 ? "Không có dòng nào" : `Dòng ${info.from}–${info.to} trên ${total}`}</p>
+    {info.totalPages > 1 && (
+      <div class="join">
+        {info.hasPrev ? (<a class="btn join-item btn-sm" href={link(info.page - 1)} rel="prev">‹ Trước</a>) : (<span class="btn join-item btn-sm btn-disabled" aria-disabled="true">‹ Trước</span>)}
+        {pageNumbers(info.page, info.totalPages).map((p) =>
+          p === "gap" ? (<span class="btn join-item btn-sm btn-disabled" aria-hidden="true">…</span>)
+          : p === info.page ? (<span class="btn join-item btn-sm btn-active" aria-current="page">{p}</span>)
+          : (<a class="btn join-item btn-sm" href={link(p)}>{p}</a>),
+        )}
+        {info.hasNext ? (<a class="btn join-item btn-sm" href={link(info.page + 1)} rel="next">Sau ›</a>) : (<span class="btn join-item btn-sm btn-disabled" aria-disabled="true">Sau ›</span>)}
+      </div>
+    )}
+  </nav>
+  <script>
+    import { bindCatalogList } from "../../../lib/admin/catalog-list";
+    bindCatalogList();
+  </script>
+</div>

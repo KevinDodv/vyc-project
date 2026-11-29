@@ -1,0 +1,24 @@
+---
+import Admin from "../../../layouts/Admin.astro";
+import { adminApi, callApi } from "../../../lib/admin/catalog-products/admin-api";
+import PageList from "./_PageList.astro";
+import { pageListApiQuery, parsePageListQuery } from "./_site-page";
+
+export const prerender = false;
+
+const query = parsePageListQuery(Astro.url.searchParams);
+const api = adminApi(Astro.request);
+const listed = await callApi(() =>
+  api.GET("/api/v1/site-pages", { params: { query: pageListApiQuery(query) } }),
+);
+if (listed.kind !== "ok") Astro.response.status = 503;
+---
+<Admin title="Trang tĩnh">
+  <h1 class="text-2xl font-bold">Trang tĩnh</h1>
+  <p class="mt-1 mb-4 text-sm">Câu chuyện thương hiệu, liên hệ, chính sách… Chỉ trang «Đã đăng» hiện trên website.</p>
+  {listed.kind === "ok" ? (
+    <PageList rows={listed.data.items} total={listed.data.total} query={query} role={Astro.locals.user?.role} />
+  ) : (
+    <p role="alert" class="alert alert-error">Chưa tải được danh sách trang. Bạn thử lại sau ít phút.</p>
+  )}
+</Admin>

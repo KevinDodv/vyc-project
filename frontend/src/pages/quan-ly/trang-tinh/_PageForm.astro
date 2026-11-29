@@ -1,0 +1,76 @@
+---
+// Form trang tĩnh. CatalogForm lo gửi API, báo lỗi theo trường và ẩn «Lưu» với người không phải OWNER;
+// ô Markdown, ô SEO có bộ đếm và ô trạng thái nằm trong slot nên tự khoá theo vai ở đây.
+import CatalogField from "../../../components/admin/catalog/CatalogField.astro";
+import CatalogForm from "../../../components/admin/catalog/CatalogForm.astro";
+import { type AdminRole, canEditCatalog } from "../../../lib/admin/catalog";
+import {
+  PAGE_LIST_PATH,
+  PAGE_STATUS_OPTIONS,
+  pageHeadFields,
+  publicHref,
+  SEO_FIELDS,
+  type SitePage,
+} from "./_site-page";
+
+interface Props {
+  /** Có thì là form sửa; không có là form tạo. */
+  page?: SitePage;
+  role?: AdminRole;
+  /** Vừa lưu xong (quay lại từ chính form này). */
+  saved?: boolean;
+}
+
+const { page, role, saved = false } = Astro.props;
+const edit = page !== undefined;
+const locked = !canEditCatalog(role);
+const href = page ? publicHref(page) : null;
+const { seo_title: titleLimit, seo_description: descriptionLimit } = SEO_FIELDS;
+---
+<CatalogForm
+  title={edit ? `Sửa trang «${page.title}»` : "Thêm trang"}
+  fields={pageHeadFields(page)}
+  role={role}
+  apiPath={edit ? `/site-pages/${page.id}` : "/site-pages"}
+  method={edit ? "PATCH" : "POST"}
+  redirect={edit ? `${PAGE_LIST_PATH}/${page.id}?saved=1` : PAGE_LIST_PATH}
+  backHref={PAGE_LIST_PATH}
+>
+  <Fragment slot="banner">
+    {saved && <p role="status" class="alert alert-success" data-saved>Đã lưu trang.</p>}
+    {href && (
+      <p class="text-sm"><a href={href} class="link" target="_blank" rel="noopener" data-public-link>Xem trên web</a> <span class="font-mono opacity-70">{href}</span></p>
+    )}
+  </Fragment>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <CatalogField name="body_md" label="Nội dung (Markdown)" required wide hint="Viết bằng Markdown.">
+      <textarea id="f-body_md" name="body_md" class="textarea w-full font-mono text-sm" rows="20" maxlength="50000" spellcheck="false" disabled={locked} data-kind="text" data-label="Nội dung" data-required aria-required="true" aria-describedby="f-body_md-hint f-body_md-error">{page?.body_md ?? ""}</textarea>
+    </CatalogField>
+    <CatalogField name="seo_title" label="Tiêu đề SEO" wide hint={`Nên không quá ${titleLimit.soft} ký tự, tối đa ${titleLimit.hard}.`}>
+      <input id="f-seo_title" name="seo_title" class="input w-full" maxlength={titleLimit.hard} value={page?.seo_title ?? ""} disabled={locked} data-kind="text" data-label="Tiêu đề SEO" aria-describedby="f-seo_title-hint f-seo_title-counter f-seo_title-error" />
+      <p id="f-seo_title-counter" class="text-sm" data-seo-counter="seo_title" aria-live="polite"></p>
+    </CatalogField>
+    <CatalogField name="seo_description" label="Mô tả SEO" wide hint={`Nên không quá ${descriptionLimit.soft} ký tự, tối đa ${descriptionLimit.hard}.`}>
+      <textarea id="f-seo_description" name="seo_description" class="textarea w-full" rows="3" maxlength={descriptionLimit.hard} disabled={locked} data-kind="text" data-label="Mô tả SEO" aria-describedby="f-seo_description-hint f-seo_description-counter f-seo_description-error">{page?.seo_description ?? ""}</textarea>
+      <p id="f-seo_description-counter" class="text-sm" data-seo-counter="seo_description" aria-live="polite"></p>
+    </CatalogField>
+    <CatalogField name="og_image_url" label="Ảnh chia sẻ (đường dẫn)" wide hint="Dạng /media/... Ảnh hiện khi chia sẻ liên kết trang lên mạng xã hội. Màn này chưa tải ảnh lên.">
+      <input id="f-og_image_url" name="og_image_url" class="input w-full" maxlength="500" placeholder="/media/..." value={page?.og_image_url ?? ""} disabled={locked} data-kind="text" data-label="Ảnh chia sẻ" aria-describedby="f-og_image_url-hint f-og_image_url-error" />
+    </CatalogField>
+    {edit ? (
+      <CatalogField name="status" label="Trạng thái" wide hint="«Đã đăng» thì trang hiện trên website. «Ngừng dùng» gỡ trang khỏi website và đưa về Nháp.">
+        <select id="f-status" name="status" class="select w-full sm:w-64" disabled={locked} data-kind="text" data-label="Trạng thái" aria-describedby="f-status-hint f-status-error">
+          {PAGE_STATUS_OPTIONS.map((o) => (<option value={o.value} selected={o.value === page.status}>{o.label}</option>))}
+        </select>
+      </CatalogField>
+    ) : (
+      <p class="text-sm sm:col-span-2">Trang mới ở trạng thái «Nháp». Lưu xong, mở lại trang và đổi trạng thái sang «Đã đăng» để hiện trên website.</p>
+    )}
+  </div>
+  <script>
+    import { bindSeoCounters, bindSlugField } from "./_site-page";
+    bindSeoCounters();
+    bindSlugField();
+  </script>
+</CatalogForm>

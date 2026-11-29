@@ -23,12 +23,13 @@ const ROUTES = [
   "cong-thuc",
   "san-pham",
   "chung-nhan",
+  "trang-tinh",
   "tai-khoan",
   "cai-dat",
 ].map((slug) => `/quan-ly/${slug}`);
 
 describe("CATALOG_MENU", () => {
-  it("có đủ 12 mục của brief, dưới /quan-ly, không trùng", () => {
+  it("có đủ 13 mục của brief, dưới /quan-ly, không trùng", () => {
     const hrefs = CATALOG_MENU.map((item) => item.href);
     expect([...hrefs].sort()).toEqual([...ROUTES].sort());
     expect(new Set(hrefs).size).toBe(hrefs.length);
@@ -36,8 +37,8 @@ describe("CATALOG_MENU", () => {
 });
 
 describe("visibleMenu", () => {
-  it("OWNER thấy cả 12 mục", () => {
-    expect(visibleMenu("OWNER")).toHaveLength(12);
+  it("OWNER thấy cả 13 mục", () => {
+    expect(visibleMenu("OWNER")).toHaveLength(13);
   });
   it("WORKSHOP không thấy mục OWNER-only (bảng giá, tài khoản, cài đặt...)", () => {
     const hrefs = visibleMenu("WORKSHOP").map((item) => item.href);
@@ -61,6 +62,7 @@ describe("visibleMenu", () => {
       "loai-hang",
       "nguyen-lieu",
       "nguoi-ban",
+      "trang-tinh",
     ]) {
       expect(hrefs).toContain(`/quan-ly/${shown}`);
     }

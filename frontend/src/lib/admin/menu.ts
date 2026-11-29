@@ -27,6 +27,8 @@ export const CATALOG_MENU: readonly MenuItem[] = [
   { href: "/quan-ly/loai-hang", label: "Loại hàng hóa", ownerOnly: false },
   { href: "/quan-ly/bang-gia", label: "Bảng giá", ownerOnly: true },
   { href: "/quan-ly/chung-nhan", label: "Chứng nhận", ownerOnly: true },
+  // WORKSHOP xem được (API cho cả hai vai đọc), màn tự ẩn nút «Thêm» và «Lưu».
+  { href: "/quan-ly/trang-tinh", label: "Trang tĩnh", ownerOnly: false },
   { href: "/quan-ly/tai-khoan", label: "Tài khoản", ownerOnly: true },
   { href: "/quan-ly/cai-dat", label: "Cài đặt", ownerOnly: true },
 ];

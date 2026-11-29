@@ -1,0 +1,11 @@
+---
+import Admin from "../../../layouts/Admin.astro";
+import PageForm from "./_PageForm.astro";
+import { PAGE_LIST_PATH } from "./_site-page";
+
+export const prerender = false;
+---
+<Admin title="Thêm trang">
+  <p class="mb-2 text-sm"><a href={PAGE_LIST_PATH} class="link">← Danh sách trang tĩnh</a></p>
+  <PageForm role={Astro.locals.user?.role} />
+</Admin>
