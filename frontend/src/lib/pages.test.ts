@@ -88,6 +88,7 @@ describe("trang [slug].astro", () => {
     seo_title: null,
     seo_description: "Gia đình làm quế ở Văn Yên.",
     body_html: "<h2>Từ đồi quế</h2><p>Nội dung trang.</p>",
+    og_image_url: null,
     updated_at: "2026-11-20T02:00:00Z",
   };
 
@@ -112,6 +113,20 @@ describe("trang [slug].astro", () => {
     );
     expect(html).toContain("<title>Tiêu đề riêng</title>");
     expect(html).toContain('name="description" content="Câu chuyện của chúng tôi"');
+  });
+
+  it("có og_image_url thì ra og:image là đường dẫn tuyệt đối", async () => {
+    const { html } = await render("cau-chuyen", () =>
+      Response.json({ ...PAGE, og_image_url: "/media/cau-chuyen/og.jpg" }),
+    );
+    expect(html).toMatch(
+      /<meta property="og:image" content="https?:\/\/[^"]+\/media\/cau-chuyen\/og\.jpg"/,
+    );
+  });
+
+  it("og_image_url null thì không ra og:image", async () => {
+    const { html } = await render("cau-chuyen", () => Response.json(PAGE));
+    expect(html).not.toContain('property="og:image"');
   });
 
   it("API lỗi: 503, không cache, noindex", async () => {

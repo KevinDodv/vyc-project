@@ -41,6 +41,7 @@ const crumbs: Crumb[] = page
       title={buildTitle(page.seo_title, page.title)}
       description={clampDescription(page.seo_description?.trim() || page.title)}
       path={path}
+      ogImage={page.og_image_url}
       jsonLd={[breadcrumbJsonLd(crumbs)]}
     >
       <Breadcrumb items={crumbs} />
