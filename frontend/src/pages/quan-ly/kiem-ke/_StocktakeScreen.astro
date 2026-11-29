@@ -1,0 +1,48 @@
+---
+// Khung màn kiểm kê (mockup 14, hộp xác nhận 14c); lib/admin/ops/stocktake/dom gắn hành vi.
+---
+<div class="flex flex-col gap-4" data-stocktake>
+  <div class="alert alert-info alert-soft block">
+    <p class="text-lg font-semibold">Quét tem từng bao trong kho, rồi bấm Kiểm tra.</p>
+    <p class="mt-1">Không tính lô đang trong lệnh sản xuất và phụ liệu (phụ liệu cân theo gam). Không cân, không tự sửa dữ liệu.</p>
+  </div>
+
+  <div>
+    {/* Khoá tới khi script gắn xong, để mã quét sớm không rơi mất. */}
+    <input type="text" class="input input-lg w-full font-mono" placeholder="Quét tem lô NL-…" aria-label="Quét hoặc gõ mã lô rồi Enter" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" disabled data-scan />
+    <p class="mt-1 min-h-6 text-success" role="status" data-scan-ok></p>
+    <p class="text-lg font-bold text-error" role="alert" data-scan-error hidden></p>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <p class="flex-1 rounded-box border border-base-300 bg-base-100 p-3">
+      <span class="block text-3xl font-bold" data-count>0</span>
+      <span class="opacity-70">bao đã quét</span>
+    </p>
+    <button type="button" class="btn btn-outline btn-primary min-h-16 text-lg" disabled data-reset>Làm lại</button>
+  </div>
+
+  <ul class="flex max-h-40 flex-wrap gap-2 overflow-y-auto empty:hidden" aria-label="Mã đã quét, mới nhất lên đầu" data-codes></ul>
+
+  <p class="alert alert-warning alert-soft" role="status" data-stale hidden>Đã quét thêm sau lần kiểm này. Bấm Kiểm tra để so lại.</p>
+  <div class="flex flex-col gap-3 empty:hidden" role="region" aria-label="Kết quả kiểm kê" aria-live="polite" data-result></div>
+
+  <div class="sticky bottom-0 z-10 flex flex-wrap justify-end gap-3 border-t-2 border-primary bg-base-100 py-3">
+    <p class="w-full font-bold text-error" role="alert" data-send-error hidden></p>
+    <button type="button" class="btn btn-primary btn-lg min-w-48" disabled data-check>Kiểm tra</button>
+  </div>
+
+  <dialog class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-box border border-base-300 bg-base-100 p-6 text-base-content backdrop:bg-black/40" aria-labelledby="reset-title" data-reset-dialog>
+    <div class="flex flex-col gap-3">
+      <div class="flex items-start justify-between gap-3">
+        <h2 id="reset-title" class="text-xl font-bold" data-reset-title>Xóa các bao đã quét?</h2>
+        <button type="button" class="btn btn-outline btn-square" aria-label="Đóng" data-reset-close>✕</button>
+      </div>
+      <p>Bấm «Xóa» thì phải quét lại từ đầu.</p>
+      <div class="mt-2 flex flex-wrap justify-end gap-3">
+        <button type="button" class="btn btn-outline btn-error min-h-14 text-lg" data-reset-confirm>Xóa</button>
+        <button type="button" class="btn btn-primary min-h-14 text-lg" autofocus data-reset-keep>Giữ lại</button>
+      </div>
+    </div>
+  </dialog>
+</div>
