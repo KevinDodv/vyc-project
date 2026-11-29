@@ -1,0 +1,26 @@
+---
+import BackHome from "../../../components/admin/ops/BackHome.astro";
+import Admin from "../../../layouts/Admin.astro";
+import { loadNewReceipt } from "../../../lib/admin/ops/receipt-form/load";
+import { LOGIN_PATH } from "../../../scripts/admin/next";
+import ReceiptForm from "./_ReceiptForm.astro";
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect(LOGIN_PATH);
+const result = await loadNewReceipt(Astro.request, user.role);
+if (result.kind === "unauthorized") {
+  return Astro.redirect(`${LOGIN_PATH}?next=${encodeURIComponent(Astro.url.pathname)}`);
+}
+if (result.kind !== "ok") Astro.response.status = 503;
+---
+<Admin title="Nhập hàng">
+  <BackHome />
+  <h1 class="mb-4 text-2xl font-bold">Nhập hàng</h1>
+  {result.kind === "ok" ? (
+    <ReceiptForm boot={result.boot} />
+  ) : (
+    <p role="alert" class="alert alert-error">Chưa tải được dữ liệu để lập phiếu, bạn tải lại trang sau ít phút.</p>
+  )}
+</Admin>
