@@ -1,9 +1,11 @@
 ---
 import "../styles/site.css";
 import latin400 from "@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff2?url";
+import ConsentBanner from "../components/site/ConsentBanner.astro";
 import Footer from "../components/site/Footer.astro";
 import Header from "../components/site/Header.astro";
 import SeoHead from "../components/site/SeoHead.astro";
+import TagLoader from "../components/site/TagLoader.astro";
 import type { SeoProps } from "../lib/seo";
 
 type Props = SeoProps;
@@ -15,6 +17,7 @@ const seo = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <TagLoader />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" as="font" type="font/woff2" href={latin400} crossorigin />
     <SeoHead {...seo} />
@@ -25,5 +28,6 @@ const seo = Astro.props;
       <slot />
     </main>
     <Footer />
+    <ConsentBanner />
   </body>
 </html>

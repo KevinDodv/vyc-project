@@ -19,6 +19,12 @@ import { FOOTER_ABOUT_LINKS, FOOTER_POLICY_LINKS } from "../../lib/pages";
     <nav aria-label="Chính sách">
       <ul class="flex flex-col gap-1">
         {FOOTER_POLICY_LINKS.map((l) => <li><a href={l.href} class="link link-hover">{l.label}</a></li>)}
+        <li>
+          {/* JS tắt thì là link thường tới chính sách; có JS thì mở lại banner (mục 7.2). */}
+          <a href="/chinh-sach-bao-mat#rut-lai-dong-y" class="link link-hover" data-consent-open>
+            Cài đặt cookie
+          </a>
+        </li>
       </ul>
     </nav>
   </div>

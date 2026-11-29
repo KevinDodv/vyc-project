@@ -82,6 +82,7 @@ const first = product?.images[0];
       jsonLd={[productJsonLd(product, absoluteUrl(path)), breadcrumbJsonLd(crumbs)]}
     >
       <Breadcrumb items={crumbs} />
+      <div id="view-item" hidden data-sku={product.sku} data-price={offer?.price} />
       <article class="grid gap-8 md:grid-cols-2">
         <div>
           {product.images.length > 0 && (
@@ -165,3 +166,10 @@ const first = product?.images[0];
     </SiteLayout>
   )
 }
+
+<script>
+  import { pushViewItem } from "../../lib/view-item";
+
+  const source = document.getElementById("view-item");
+  if (source) pushViewItem(window as { dataLayer?: unknown[] } & Window, source.dataset);
+</script>

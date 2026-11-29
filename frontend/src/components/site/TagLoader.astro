@@ -1,0 +1,13 @@
+---
+import { GTM_ID } from "astro:env/server";
+import { gtmId } from "../../lib/consent";
+
+// ID container đọc lúc chạy (mục 7.1); trống thì không in gì và script không nạp gì từ Google.
+const id = gtmId(GTM_ID);
+---
+{id && <meta name="vyc-gtm-id" content={id} />}
+<script>
+  import { startConsent } from "../../lib/consent";
+
+  startConsent(window);
+</script>
