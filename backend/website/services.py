@@ -8,6 +8,7 @@ biết tới schema Ninja; api bọc dict thành schema `Public*Out`.
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import asdict, dataclass
 from typing import Any
 
@@ -29,7 +30,7 @@ DEFAULT_LIMIT = 50
 MAX_LIMIT = 100
 
 # Đường dẫn gốc website đã dùng (route Astro, Caddy): trang tĩnh nằm ở `/<slug>` nên không được
-# trùng. `lien-he` không chặn: TK 8.1 coi đó là một site_page.
+# trùng. `lien-he` và ba trang chính sách không chặn: chúng là site_page, sửa trong màn quản lý.
 RESERVED_PAGE_SLUGS = frozenset(
     {
         "san-pham",
@@ -42,11 +43,11 @@ RESERVED_PAGE_SLUGS = frozenset(
         "healthz",
         "404",
         "500",
-        "chinh-sach-bao-mat",
-        "chinh-sach-doi-tra",
-        "chinh-sach-van-chuyen",
     }
 )
+# Cùng khuôn với `Slug` của schema ghi: chuỗi khác khuôn không thể là slug đã lưu qua API.
+PUBLIC_SLUG_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+PUBLIC_SLUG_MAX_LENGTH = 120
 PAGE_UPDATABLE_FIELDS = frozenset(
     {"slug", "title", "body_md", "seo_title", "seo_description", "og_image_url", "status"}
 )
@@ -154,11 +155,18 @@ def list_public_products(
     return [build_public_product(p) for p in qs[:limit]]
 
 
+def _is_public_slug(slug: str) -> bool:
+    """Lọc slug lấy từ URL trước khi chạm DB: Postgres từ chối ký tự NUL bằng lỗi 500."""
+    return len(slug) <= PUBLIC_SLUG_MAX_LENGTH and PUBLIC_SLUG_PATTERN.fullmatch(slug) is not None
+
+
 def get_public_product(slug: str) -> dict[str, Any] | None:
     """Tra slug hiện hành, không thấy thì tra slug cũ. Không PUBLISHED hoặc không có: `None`.
 
     Gọi bằng slug cũ vẫn trả sản phẩm đích với slug mới; Astro so slug rồi tự 301.
     """
+    if not _is_public_slug(slug):
+        return None
     product = _published().filter(slug=slug).first()
     if product is None:
         redirect = SlugRedirect.objects.filter(old_slug=slug).select_related("product").first()
@@ -175,6 +183,8 @@ def list_public_pages() -> list[dict[str, Any]]:
 
 def get_public_page(slug: str) -> dict[str, Any] | None:
     """Một trang đã xuất bản. Chưa đăng hoặc không có: `None`."""
+    if not _is_public_slug(slug):
+        return None
     page = SitePage.objects.filter(slug=slug, status=PageStatus.PUBLISHED).first()
     if page is None:
         return None

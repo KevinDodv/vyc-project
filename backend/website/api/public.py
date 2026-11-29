@@ -27,6 +27,8 @@ def list_products(
     featured: bool = False,
     limit: int = Query(services.DEFAULT_LIMIT, ge=1, le=services.MAX_LIMIT),
 ) -> list[dict[str, Any]]:
+    if goods_type and "\x00" in goods_type:
+        raise Http404  # Postgres từ chối ký tự NUL bằng lỗi 500
     return services.list_public_products(goods_type=goods_type, featured=featured, limit=limit)
 
 

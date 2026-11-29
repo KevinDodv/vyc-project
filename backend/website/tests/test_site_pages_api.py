@@ -17,6 +17,12 @@ pytestmark = pytest.mark.django_db
 
 URL = "/api/v1/site-pages"
 BODY = {"slug": "cau-chuyen", "title": "Câu chuyện", "body_md": "Nội dung"}
+SITE_PAGE_SLUGS = (
+    "lien-he",
+    "chinh-sach-bao-mat",
+    "chinh-sach-doi-tra",
+    "chinh-sach-van-chuyen",
+)
 
 
 def send(client: Client, method: str, url: str, body: dict[str, Any]) -> tuple[int, Any]:
@@ -91,6 +97,15 @@ def test_duplicate_slug_is_400_on_create_and_patch(owner_client: Client) -> None
 
 def test_reserved_set_covers_site_routes() -> None:
     assert {"san-pham", "quan-ly", "q", "truy-xuat", "api", "feed"} <= RESERVED_PAGE_SLUGS
+    assert not set(SITE_PAGE_SLUGS) & RESERVED_PAGE_SLUGS
+
+
+@pytest.mark.parametrize("slug", SITE_PAGE_SLUGS)
+def test_contact_and_policy_slugs_are_site_pages(owner_client: Client, slug: str) -> None:
+    status, page = send(owner_client, "post", URL, BODY | {"slug": slug})
+    assert (status, page["slug"]) == (201, slug)
+    assert send(owner_client, "patch", f"{URL}/{page['id']}", {"status": "PUBLISHED"})[0] == 200
+    assert owner_client.get(f"/api/public/pages/{slug}").status_code == 200
 
 
 @pytest.mark.parametrize("slug", sorted(RESERVED_PAGE_SLUGS))
