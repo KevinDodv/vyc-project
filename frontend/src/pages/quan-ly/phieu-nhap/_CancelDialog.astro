@@ -1,0 +1,25 @@
+---
+// Hộp xác nhận hủy phiếu, dùng chung cho mọi dòng; lib/admin/ops/receipt-list/cancel điền nội dung.
+import { MAX_REASON } from "../../../lib/admin/ops/receipt-form/save";
+---
+{/* Thành phần `modal` của daisyUI không nằm trong admin.css: canh giữa bằng tiện ích Tailwind. */}
+<dialog
+  class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-box border border-base-300 bg-base-100 p-6 text-base-content backdrop:bg-black/40"
+  data-cancel-dialog
+  aria-labelledby="cancel-title"
+>
+  <div class="flex flex-col gap-3">
+    <h2 id="cancel-title" class="text-xl font-bold" data-cancel-title>Hủy phiếu?</h2>
+    <p data-cancel-summary></p>
+    <p>Các lô của phiếu sẽ bị hủy theo. Hủy rồi không khôi phục được.</p>
+    <label class="flex flex-col gap-1" data-cancel-reason-field hidden>
+      <span class="font-semibold">Lý do hủy (phiếu đã qua ngày lập)</span>
+      <textarea class="textarea w-full text-lg" rows="3" maxlength={MAX_REASON} data-cancel-reason></textarea>
+    </label>
+    <p role="alert" class="alert alert-error" data-cancel-error hidden></p>
+    <div class="mt-2 flex flex-wrap justify-end gap-3">
+      <button type="button" class="btn btn-outline min-h-14 text-lg" data-cancel-keep>Không hủy</button>
+      <button type="button" class="btn btn-error min-h-14 text-lg" data-cancel-confirm>Hủy phiếu</button>
+    </div>
+  </div>
+</dialog>

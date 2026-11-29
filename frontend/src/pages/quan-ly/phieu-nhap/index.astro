@@ -1,0 +1,78 @@
+---
+/** Danh sách phiếu nhập quế (TK 6.2, BR-05): lọc theo ngày, người bán; sửa, hủy, in lại.
+ *  Cột tiền chỉ dựng cho chủ doanh nghiệp. */
+import BackHome from "../../../components/admin/ops/BackHome.astro";
+import Admin from "../../../layouts/Admin.astro";
+import { vnDate } from "../../../lib/admin/ops/receipt-form/save";
+import { loadReceiptList } from "../../../lib/admin/ops/receipt-list/load";
+import { parseListFilter } from "../../../lib/admin/ops/receipt-list/query";
+import { LOGIN_PATH } from "../../../scripts/admin/next";
+import CancelDialog from "./_CancelDialog.astro";
+import ReceiptTable from "./_ReceiptTable.astro";
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect(LOGIN_PATH);
+const now = new Date();
+const filter = parseListFilter(Astro.url.searchParams, vnDate(now));
+const data = await loadReceiptList(Astro.request, filter);
+if (data.kind === "unauthorized") {
+  return Astro.redirect(
+    `${LOGIN_PATH}?next=${encodeURIComponent(Astro.url.pathname + Astro.url.search)}`,
+  );
+}
+if (data.kind === "unavailable") Astro.response.status = 503;
+const reversed = filter.from !== "" && filter.to !== "" && filter.from > filter.to;
+---
+<Admin title="Phiếu nhập">
+  <BackHome />
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-bold">Phiếu nhập quế</h1>
+    <a href="/quan-ly/nhap-hang" class="btn btn-outline btn-primary min-h-14 text-lg">+ Phiếu nhập mới</a>
+  </div>
+
+  {data.kind !== "ok" ? (
+    <p role="alert" class="alert alert-error mt-4">Chưa tải được danh sách phiếu nhập, bạn tải lại trang sau ít phút.</p>
+  ) : (
+    <div class="mt-4 flex flex-col gap-4">
+      <form method="get" class="flex flex-wrap items-end gap-3" data-filter-form>
+        <label class="flex flex-col gap-1">
+          <span class="font-semibold">Từ ngày</span>
+          <input type="date" name="from" value={filter.from} class="input input-lg" />
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-semibold">Đến ngày</span>
+          <input type="date" name="to" value={filter.to} class="input input-lg" />
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-semibold">Người bán</span>
+          <select name="supplier_id" class="select select-lg w-72 max-w-full">
+            <option value="">Tất cả người bán</option>
+            {data.suppliers.map((s) => (
+              <option value={s.id} selected={s.id === filter.supplierId}>{s.label}</option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary btn-lg">Xem</button>
+      </form>
+
+      {reversed && (
+        <p role="alert" class="alert alert-warning alert-soft">«Từ ngày» đang sau «Đến ngày».</p>
+      )}
+      <p class="text-sm opacity-70">
+        {user.role === "OWNER"
+          ? "Phiếu đã qua ngày lập: sửa, hủy phải ghi lý do. Phiếu đã có lô đem dùng hoặc đã bán thì không sửa, hủy được."
+          : "Xưởng chỉ sửa, hủy được phiếu của mình trong ngày lập. Phiếu đã có lô đem dùng hoặc đã bán thì không sửa được."}
+      </p>
+
+      <ReceiptTable page={data.page} filter={filter} user={user} now={now} />
+    </div>
+  )}
+  <CancelDialog />
+  <script>
+    import { bindCancel } from "../../../lib/admin/ops/receipt-list/cancel";
+
+    bindCancel(document);
+  </script>
+</Admin>

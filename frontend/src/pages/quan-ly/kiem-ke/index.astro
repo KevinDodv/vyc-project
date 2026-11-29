@@ -1,0 +1,18 @@
+---
+import BackHome from "../../../components/admin/ops/BackHome.astro";
+import Admin from "../../../layouts/Admin.astro";
+import StocktakeScreen from "./_StocktakeScreen.astro";
+
+export const prerender = false;
+---
+<Admin title="Kiểm kê kho">
+  <BackHome />
+  <p class="mb-4"><a href="/quan-ly/ton-kho" class="link text-lg">← Về tồn kho</a></p>
+  <h1 class="mb-4 text-2xl font-bold">Kiểm kê kho</h1>
+  <StocktakeScreen />
+  <script>
+    import { bindStocktake } from "../../../lib/admin/ops/stocktake/dom";
+    const root = document.querySelector<HTMLElement>("[data-stocktake]");
+    if (root) bindStocktake(root);
+  </script>
+</Admin>

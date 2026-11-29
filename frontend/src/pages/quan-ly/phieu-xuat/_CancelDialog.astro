@@ -1,0 +1,30 @@
+---
+// Hộp xác nhận hủy phiếu; lib/admin/ops/issue-list/cancel mở và gửi lệnh.
+interface Props {
+  code: string;
+  summary: string;
+}
+
+const { code, summary } = Astro.props;
+---
+{/* Thành phần `modal` của daisyUI không nằm trong admin.css: canh giữa bằng tiện ích Tailwind. */}
+<dialog
+  class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-box border border-base-300 bg-base-100 p-6 text-base-content backdrop:bg-black/40"
+  data-cancel-dialog
+  aria-labelledby="cancel-title"
+>
+  <div class="flex flex-col gap-3">
+    <h2 id="cancel-title" class="text-xl font-bold">Hủy phiếu {code}?</h2>
+    <p>{summary}</p>
+    <p>Các lô của phiếu sẽ về kho. Hủy rồi không khôi phục được phiếu, cần bán lại thì lập phiếu mới.</p>
+    <label class="flex flex-col gap-1" data-cancel-reason-field hidden>
+      <span class="font-semibold">Lý do hủy (phiếu đã qua ngày lập)</span>
+      <textarea class="textarea w-full text-lg" rows="3" maxlength="500" data-cancel-reason></textarea>
+    </label>
+    <p role="alert" class="alert alert-error" data-cancel-error hidden></p>
+    <div class="mt-2 flex flex-wrap justify-end gap-3">
+      <button type="button" class="btn btn-outline min-h-14 text-lg" data-cancel-keep>Không hủy</button>
+      <button type="button" class="btn btn-error min-h-14 text-lg" data-cancel-confirm>Xác nhận hủy</button>
+    </div>
+  </div>
+</dialog>

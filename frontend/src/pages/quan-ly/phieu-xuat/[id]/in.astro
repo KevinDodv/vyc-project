@@ -1,0 +1,36 @@
+---
+/** In phiếu xuất quế khô (TK 6.3). Phiếu đã hủy không in. */
+import Admin from "../../../../layouts/Admin.astro";
+import { parseId } from "../../../../lib/admin/catalog-suppliers/server";
+import { loadIssuePrint } from "../../../../lib/admin/ops/issue-list/load";
+import { LIST_PATH } from "../../../../lib/admin/ops/issue-list/query";
+import { LOGIN_PATH } from "../../../../scripts/admin/next";
+import IssuePrintSheet from "../_IssuePrintSheet.astro";
+
+export const prerender = false;
+
+if (!Astro.locals.user) return Astro.redirect(LOGIN_PATH);
+const id = parseId(Astro.params.id);
+const data = id === null ? null : await loadIssuePrint(Astro.request, id);
+if (data?.kind === "unauthorized") {
+  return Astro.redirect(`${LOGIN_PATH}?next=${encodeURIComponent(Astro.url.pathname)}`);
+}
+if (!data || data.kind === "not_found") Astro.response.status = 404;
+else if (data.kind === "unavailable") Astro.response.status = 503;
+---
+{data?.kind === "ok" ? (
+  <IssuePrintSheet print={data.print} settings={data.settings} />
+) : (
+  <Admin title="In phiếu xuất">
+    <div class="flex flex-col items-start gap-3">
+      <a href={LIST_PATH} class="btn btn-outline min-h-16 text-lg">← Danh sách phiếu xuất</a>
+      {data?.kind === "cancelled" ? (
+        <p role="alert" class="alert alert-warning alert-soft">Phiếu {data.code} đã hủy nên không in nữa.</p>
+      ) : !data || data.kind === "not_found" ? (
+        <p role="alert" class="alert alert-error">Không có phiếu xuất này.</p>
+      ) : (
+        <p role="alert" class="alert alert-error">Chưa tải được phiếu để in, bạn tải lại trang sau ít phút.</p>
+      )}
+    </div>
+  </Admin>
+)}

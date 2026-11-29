@@ -1,0 +1,40 @@
+---
+/** Chi tiết một phiếu xuất quế khô, hủy phiếu (TK 6.3, BR-06). Phiếu xuất không sửa được. */
+import BackHome from "../../../../components/admin/ops/BackHome.astro";
+import Admin from "../../../../layouts/Admin.astro";
+import { getJson, parseId } from "../../../../lib/admin/catalog-suppliers/server";
+import { LIST_PATH } from "../../../../lib/admin/ops/issue-list/query";
+import type { Issue } from "../../../../lib/admin/ops/issue-list/types";
+import { LOGIN_PATH } from "../../../../scripts/admin/next";
+import IssueDetail from "../_IssueDetail.astro";
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect(LOGIN_PATH);
+const id = parseId(Astro.params.id);
+const result = id === null ? null : await getJson<Issue>(Astro.request, `/issues/${id}`);
+if (result?.kind === "unauthorized") {
+  return Astro.redirect(`${LOGIN_PATH}?next=${encodeURIComponent(Astro.url.pathname)}`);
+}
+if (!result || result.kind === "not_found") Astro.response.status = 404;
+else if (result.kind !== "ok") Astro.response.status = 503;
+---
+<Admin title={result?.kind === "ok" ? `Phiếu ${result.data.code}` : "Phiếu xuất"}>
+  <BackHome />
+  <p class="mb-4">
+    <a href={LIST_PATH} class="link text-lg">← Danh sách phiếu xuất</a>
+  </p>
+  {result?.kind === "ok" ? (
+    <IssueDetail issue={result.data} user={user} />
+  ) : !result || result.kind === "not_found" ? (
+    <p role="alert" class="alert alert-error">Không có phiếu xuất này.</p>
+  ) : (
+    <p role="alert" class="alert alert-error">Chưa tải được phiếu xuất, bạn tải lại trang sau ít phút.</p>
+  )}
+  <script>
+    import { bindCancel } from "../../../../lib/admin/ops/issue-list/cancel";
+
+    bindCancel(document);
+  </script>
+</Admin>

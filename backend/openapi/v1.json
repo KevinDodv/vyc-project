@@ -2886,6 +2886,1118 @@
           }
         ]
       }
+    },
+    "/api/v1/receipts": {
+      "get": {
+        "operationId": "operations_api_receipts_list_receipts",
+        "summary": "Danh sách phiếu nhập (mới nhất trước)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "supplier_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Supplier Id"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Page_ReceiptOwnerOut_"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Page_ReceiptOut_"
+                    }
+                  ],
+                  "title": "Response"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Nhập hàng"
+        ],
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "operations_api_receipts_create_receipt",
+        "summary": "Lập phiếu nhập: mỗi dòng thành một lô nguyên liệu",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ReceiptSavedOwnerOut"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReceiptSavedOut"
+                    }
+                  ],
+                  "title": "Response"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Nhập hàng"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/receipts/{receipt_id}": {
+      "get": {
+        "operationId": "operations_api_receipts_get_receipt",
+        "summary": "Một phiếu nhập",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receipt_id",
+            "schema": {
+              "title": "Receipt Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ReceiptOwnerOut"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReceiptOut"
+                    }
+                  ],
+                  "title": "Response"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Nhập hàng"
+        ],
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "operations_api_receipts_update_receipt",
+        "summary": "Sửa phiếu nhập (BR-05)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receipt_id",
+            "schema": {
+              "title": "Receipt Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ReceiptSavedOwnerOut"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReceiptSavedOut"
+                    }
+                  ],
+                  "title": "Response"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Nhập hàng"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/receipts/{receipt_id}/cancel": {
+      "post": {
+        "operationId": "operations_api_receipts_cancel_receipt",
+        "summary": "Huỷ phiếu nhập và các lô của phiếu (BR-05)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receipt_id",
+            "schema": {
+              "title": "Receipt Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ReceiptOwnerOut"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReceiptOut"
+                    }
+                  ],
+                  "title": "Response"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Nhập hàng"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ReceiptCancelIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "required": false
+        },
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/receipts/{receipt_id}/print": {
+      "get": {
+        "operationId": "operations_api_receipts_print_receipt",
+        "summary": "Dữ liệu in phiếu nhập và tem lô",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receipt_id",
+            "schema": {
+              "title": "Receipt Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ReceiptPrintOwnerOut"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReceiptPrintOut"
+                    }
+                  ],
+                  "title": "Response"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Nhập hàng"
+        ],
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/material-lots": {
+      "get": {
+        "operationId": "operations_api_material_lots_list_material_lots",
+        "summary": "Lô nguyên liệu (cũ nhất trước)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "IN_STOCK",
+                    "RESERVED",
+                    "USED",
+                    "SOLD",
+                    "CANCELLED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "material_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Material Id"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "grade_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Grade Id"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "stream",
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CONTROLLED",
+                    "GENERAL"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stream"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/MaterialLotOwnerOut"
+                      },
+                      {
+                        "$ref": "#/components/schemas/MaterialLotOut"
+                      }
+                    ]
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Kho"
+        ],
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/material-lots/by-code/{code}": {
+      "get": {
+        "operationId": "operations_api_material_lots_get_material_lot_by_code",
+        "summary": "Tra một lô theo mã quét",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/MaterialLotOwnerOut"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaterialLotOut"
+                    }
+                  ],
+                  "title": "Response"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Kho"
+        ],
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/issues": {
+      "get": {
+        "operationId": "operations_api_issues_list_issues",
+        "summary": "Danh sách phiếu xuất (mới nhất trước)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "DRY_CINNAMON",
+                    "PRODUCT"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Customer Id"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Page_IssueOwnerOut_"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Page_IssueOut_"
+                    }
+                  ],
+                  "title": "Response"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Xuất hàng"
+        ],
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "operations_api_issues_create_issue",
+        "summary": "Lập phiếu xuất quế khô: các lô đã quét chuyển sang đã bán",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/IssueOwnerOut"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IssueOut"
+                    }
+                  ],
+                  "title": "Response"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Xuất hàng"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/issues/{issue_id}": {
+      "get": {
+        "operationId": "operations_api_issues_get_issue",
+        "summary": "Một phiếu xuất",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "schema": {
+              "title": "Issue Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/IssueOwnerOut"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IssueOut"
+                    }
+                  ],
+                  "title": "Response"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Xuất hàng"
+        ],
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/issues/{issue_id}/cancel": {
+      "post": {
+        "operationId": "operations_api_issues_cancel_issue",
+        "summary": "Huỷ phiếu xuất, lô về kho (BR-06)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "schema": {
+              "title": "Issue Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/IssueOwnerOut"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IssueOut"
+                    }
+                  ],
+                  "title": "Response"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Xuất hàng"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/IssueCancelIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "required": false
+        },
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/issues/{issue_id}/print": {
+      "get": {
+        "operationId": "operations_api_issues_print_issue",
+        "summary": "Dữ liệu in phiếu xuất",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "schema": {
+              "title": "Issue Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/IssuePrintOwnerOut"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IssuePrintOut"
+                    }
+                  ],
+                  "title": "Response"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Xuất hàng"
+        ],
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/inventory/materials": {
+      "get": {
+        "operationId": "operations_api_inventory_get_material_stock",
+        "summary": "Tồn kho nguyên liệu theo hạng và luồng",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/MaterialStockOwnerOut"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaterialStockOut"
+                    }
+                  ],
+                  "title": "Response"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Kho"
+        ],
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/stocktakes": {
+      "post": {
+        "operationId": "operations_api_inventory_run_stocktake",
+        "summary": "Kiểm kê lô quế: so mã đã quét với lô trong kho (không sửa dữ liệu)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StocktakeOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Kho"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StocktakeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/site-pages": {
+      "get": {
+        "operationId": "website_api_pages_list_site_pages",
+        "summary": "Danh sách trang tĩnh",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_SitePageOut_"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Trang tĩnh"
+        ],
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "website_api_pages_create_site_page",
+        "summary": "Tạo trang tĩnh (DRAFT)",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePageOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Trang tĩnh"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SitePageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/site-pages/{page_id}": {
+      "get": {
+        "operationId": "website_api_pages_get_site_page",
+        "summary": "Chi tiết trang tĩnh",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "schema": {
+              "title": "Page Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePageOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Trang tĩnh"
+        ],
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "website_api_pages_update_site_page",
+        "summary": "Sửa trang tĩnh",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "schema": {
+              "title": "Page Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitePageOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Trang tĩnh"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SitePagePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "RoleAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -7608,6 +8720,2618 @@
           "widths"
         ],
         "title": "ImageOut",
+        "type": "object"
+      },
+      "Page_ReceiptOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[ReceiptOut]",
+        "type": "object"
+      },
+      "Page_ReceiptOwnerOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptOwnerOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[ReceiptOwnerOut]",
+        "type": "object"
+      },
+      "ReceiptLineOut": {
+        "description": "Một dòng phiếu = một lô.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "line_no": {
+            "title": "Line No",
+            "type": "integer"
+          },
+          "material_id": {
+            "title": "Material Id",
+            "type": "integer"
+          },
+          "material_name": {
+            "title": "Material Name",
+            "type": "string"
+          },
+          "grade_id": {
+            "title": "Grade Id",
+            "type": "integer"
+          },
+          "grade_name": {
+            "title": "Grade Name",
+            "type": "string"
+          },
+          "weight_kg": {
+            "title": "Weight Kg",
+            "type": "string"
+          },
+          "plot_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Id"
+          },
+          "stream": {
+            "title": "Stream",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "line_no",
+          "material_id",
+          "material_name",
+          "grade_id",
+          "grade_name",
+          "weight_kg",
+          "plot_id",
+          "stream",
+          "status"
+        ],
+        "title": "ReceiptLineOut",
+        "type": "object"
+      },
+      "ReceiptLineOwnerOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "line_no": {
+            "title": "Line No",
+            "type": "integer"
+          },
+          "material_id": {
+            "title": "Material Id",
+            "type": "integer"
+          },
+          "material_name": {
+            "title": "Material Name",
+            "type": "string"
+          },
+          "grade_id": {
+            "title": "Grade Id",
+            "type": "integer"
+          },
+          "grade_name": {
+            "title": "Grade Name",
+            "type": "string"
+          },
+          "weight_kg": {
+            "title": "Weight Kg",
+            "type": "string"
+          },
+          "plot_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Id"
+          },
+          "stream": {
+            "title": "Stream",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "unit_price": {
+            "title": "Unit Price",
+            "type": "integer"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "line_no",
+          "material_id",
+          "material_name",
+          "grade_id",
+          "grade_name",
+          "weight_kg",
+          "plot_id",
+          "stream",
+          "status",
+          "unit_price",
+          "amount"
+        ],
+        "title": "ReceiptLineOwnerOut",
+        "type": "object"
+      },
+      "ReceiptOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "receipt_date": {
+            "format": "date",
+            "title": "Receipt Date",
+            "type": "string"
+          },
+          "supplier_id": {
+            "title": "Supplier Id",
+            "type": "integer"
+          },
+          "supplier_code": {
+            "title": "Supplier Code",
+            "type": "string"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "supplier_area_name": {
+            "title": "Supplier Area Name",
+            "type": "string"
+          },
+          "plot_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Id"
+          },
+          "plot_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Code"
+          },
+          "total_kg": {
+            "title": "Total Kg",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "created_by_id": {
+            "title": "Created By Id",
+            "type": "integer"
+          },
+          "created_by_name": {
+            "title": "Created By Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "receipt_date",
+          "supplier_id",
+          "supplier_code",
+          "supplier_name",
+          "supplier_area_name",
+          "plot_id",
+          "plot_code",
+          "total_kg",
+          "note",
+          "status",
+          "cancel_reason",
+          "created_by_id",
+          "created_by_name",
+          "created_at",
+          "updated_at",
+          "lines"
+        ],
+        "title": "ReceiptOut",
+        "type": "object"
+      },
+      "ReceiptOwnerOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "receipt_date": {
+            "format": "date",
+            "title": "Receipt Date",
+            "type": "string"
+          },
+          "supplier_id": {
+            "title": "Supplier Id",
+            "type": "integer"
+          },
+          "supplier_code": {
+            "title": "Supplier Code",
+            "type": "string"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "supplier_area_name": {
+            "title": "Supplier Area Name",
+            "type": "string"
+          },
+          "plot_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Id"
+          },
+          "plot_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Code"
+          },
+          "total_kg": {
+            "title": "Total Kg",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "created_by_id": {
+            "title": "Created By Id",
+            "type": "integer"
+          },
+          "created_by_name": {
+            "title": "Created By Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLineOwnerOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "total_amount": {
+            "title": "Total Amount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "receipt_date",
+          "supplier_id",
+          "supplier_code",
+          "supplier_name",
+          "supplier_area_name",
+          "plot_id",
+          "plot_code",
+          "total_kg",
+          "note",
+          "status",
+          "cancel_reason",
+          "created_by_id",
+          "created_by_name",
+          "created_at",
+          "updated_at",
+          "lines",
+          "total_amount"
+        ],
+        "title": "ReceiptOwnerOut",
+        "type": "object"
+      },
+      "ReceiptSavedOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "receipt_date": {
+            "format": "date",
+            "title": "Receipt Date",
+            "type": "string"
+          },
+          "supplier_id": {
+            "title": "Supplier Id",
+            "type": "integer"
+          },
+          "supplier_code": {
+            "title": "Supplier Code",
+            "type": "string"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "supplier_area_name": {
+            "title": "Supplier Area Name",
+            "type": "string"
+          },
+          "plot_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Id"
+          },
+          "plot_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Code"
+          },
+          "total_kg": {
+            "title": "Total Kg",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "created_by_id": {
+            "title": "Created By Id",
+            "type": "integer"
+          },
+          "created_by_name": {
+            "title": "Created By Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/WarningOut"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "receipt_date",
+          "supplier_id",
+          "supplier_code",
+          "supplier_name",
+          "supplier_area_name",
+          "plot_id",
+          "plot_code",
+          "total_kg",
+          "note",
+          "status",
+          "cancel_reason",
+          "created_by_id",
+          "created_by_name",
+          "created_at",
+          "updated_at",
+          "lines",
+          "warnings"
+        ],
+        "title": "ReceiptSavedOut",
+        "type": "object"
+      },
+      "ReceiptSavedOwnerOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "receipt_date": {
+            "format": "date",
+            "title": "Receipt Date",
+            "type": "string"
+          },
+          "supplier_id": {
+            "title": "Supplier Id",
+            "type": "integer"
+          },
+          "supplier_code": {
+            "title": "Supplier Code",
+            "type": "string"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "supplier_area_name": {
+            "title": "Supplier Area Name",
+            "type": "string"
+          },
+          "plot_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Id"
+          },
+          "plot_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Code"
+          },
+          "total_kg": {
+            "title": "Total Kg",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "created_by_id": {
+            "title": "Created By Id",
+            "type": "integer"
+          },
+          "created_by_name": {
+            "title": "Created By Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLineOwnerOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "total_amount": {
+            "title": "Total Amount",
+            "type": "integer"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/WarningOut"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "receipt_date",
+          "supplier_id",
+          "supplier_code",
+          "supplier_name",
+          "supplier_area_name",
+          "plot_id",
+          "plot_code",
+          "total_kg",
+          "note",
+          "status",
+          "cancel_reason",
+          "created_by_id",
+          "created_by_name",
+          "created_at",
+          "updated_at",
+          "lines",
+          "total_amount",
+          "warnings"
+        ],
+        "title": "ReceiptSavedOwnerOut",
+        "type": "object"
+      },
+      "WarningOut": {
+        "description": "Cảnh báo không chặn, ví dụ `PRICE_DEVIATION` (BR-04).",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "line_no": {
+            "title": "Line No",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "line_no"
+        ],
+        "title": "WarningOut",
+        "type": "object"
+      },
+      "ReceiptIn": {
+        "properties": {
+          "supplier_id": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Supplier Id",
+            "type": "integer"
+          },
+          "plot_id": {
+            "anyOf": [
+              {
+                "maximum": 9223372036854775807,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLineIn"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "supplier_id",
+          "lines"
+        ],
+        "title": "ReceiptIn",
+        "type": "object"
+      },
+      "ReceiptLineIn": {
+        "properties": {
+          "material_id": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Material Id",
+            "type": "integer"
+          },
+          "grade_id": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Grade Id",
+            "type": "integer"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "maximum": 1000000000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price"
+          }
+        },
+        "required": [
+          "material_id",
+          "grade_id",
+          "weight_kg"
+        ],
+        "title": "ReceiptLineIn",
+        "type": "object"
+      },
+      "ReceiptLinePatch": {
+        "properties": {
+          "material_id": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Material Id",
+            "type": "integer"
+          },
+          "grade_id": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Grade Id",
+            "type": "integer"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "maximum": 1000000000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "maximum": 9223372036854775807,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          }
+        },
+        "required": [
+          "material_id",
+          "grade_id",
+          "weight_kg"
+        ],
+        "title": "ReceiptLinePatch",
+        "type": "object"
+      },
+      "ReceiptPatch": {
+        "description": "Chỉ đổi trường có trong body. `lines` là toàn bộ dòng còn lại: lô không được gửi bị huỷ.\n\nDòng cũ không gửi `unit_price` thì giữ giá cũ (đổi hạng thì lấy giá bảng của ngày phiếu).",
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "plot_id": {
+            "anyOf": [
+              {
+                "maximum": 9223372036854775807,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Id"
+          },
+          "lines": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ReceiptLinePatch"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lines"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "ReceiptPatch",
+        "type": "object"
+      },
+      "ReceiptCancelIn": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "ReceiptCancelIn",
+        "type": "object"
+      },
+      "LotLabelOut": {
+        "description": "Tem lô (TK 6.2): QR chứa `code`; `stream = GENERAL` thì in đậm «CHUNG». Không có giá.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "material_name": {
+            "title": "Material Name",
+            "type": "string"
+          },
+          "grade_name": {
+            "title": "Grade Name",
+            "type": "string"
+          },
+          "weight_kg": {
+            "title": "Weight Kg",
+            "type": "string"
+          },
+          "receipt_date": {
+            "format": "date",
+            "title": "Receipt Date",
+            "type": "string"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "stream": {
+            "title": "Stream",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "material_name",
+          "grade_name",
+          "weight_kg",
+          "receipt_date",
+          "supplier_name",
+          "stream"
+        ],
+        "title": "LotLabelOut",
+        "type": "object"
+      },
+      "ReceiptPrintOut": {
+        "description": "Một phiếu nhập và một tem cho mỗi dòng. `receipt.lines` chỉ gồm lô còn hiệu lực.",
+        "properties": {
+          "receipt": {
+            "$ref": "#/components/schemas/ReceiptOut"
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/LotLabelOut"
+            },
+            "title": "Labels",
+            "type": "array"
+          }
+        },
+        "required": [
+          "receipt",
+          "labels"
+        ],
+        "title": "ReceiptPrintOut",
+        "type": "object"
+      },
+      "ReceiptPrintOwnerOut": {
+        "properties": {
+          "receipt": {
+            "$ref": "#/components/schemas/ReceiptOwnerOut"
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/LotLabelOut"
+            },
+            "title": "Labels",
+            "type": "array"
+          }
+        },
+        "required": [
+          "receipt",
+          "labels"
+        ],
+        "title": "ReceiptPrintOwnerOut",
+        "type": "object"
+      },
+      "MaterialLotOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "receipt_id": {
+            "title": "Receipt Id",
+            "type": "integer"
+          },
+          "receipt_code": {
+            "title": "Receipt Code",
+            "type": "string"
+          },
+          "receipt_date": {
+            "format": "date",
+            "title": "Receipt Date",
+            "type": "string"
+          },
+          "supplier_id": {
+            "title": "Supplier Id",
+            "type": "integer"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "material_id": {
+            "title": "Material Id",
+            "type": "integer"
+          },
+          "material_name": {
+            "title": "Material Name",
+            "type": "string"
+          },
+          "grade_id": {
+            "title": "Grade Id",
+            "type": "integer"
+          },
+          "grade_name": {
+            "title": "Grade Name",
+            "type": "string"
+          },
+          "weight_kg": {
+            "title": "Weight Kg",
+            "type": "string"
+          },
+          "plot_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Id"
+          },
+          "stream": {
+            "title": "Stream",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "receipt_id",
+          "receipt_code",
+          "receipt_date",
+          "supplier_id",
+          "supplier_name",
+          "material_id",
+          "material_name",
+          "grade_id",
+          "grade_name",
+          "weight_kg",
+          "plot_id",
+          "stream",
+          "status"
+        ],
+        "title": "MaterialLotOut",
+        "type": "object"
+      },
+      "MaterialLotOwnerOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "receipt_id": {
+            "title": "Receipt Id",
+            "type": "integer"
+          },
+          "receipt_code": {
+            "title": "Receipt Code",
+            "type": "string"
+          },
+          "receipt_date": {
+            "format": "date",
+            "title": "Receipt Date",
+            "type": "string"
+          },
+          "supplier_id": {
+            "title": "Supplier Id",
+            "type": "integer"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          },
+          "material_id": {
+            "title": "Material Id",
+            "type": "integer"
+          },
+          "material_name": {
+            "title": "Material Name",
+            "type": "string"
+          },
+          "grade_id": {
+            "title": "Grade Id",
+            "type": "integer"
+          },
+          "grade_name": {
+            "title": "Grade Name",
+            "type": "string"
+          },
+          "weight_kg": {
+            "title": "Weight Kg",
+            "type": "string"
+          },
+          "plot_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot Id"
+          },
+          "stream": {
+            "title": "Stream",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "unit_price": {
+            "title": "Unit Price",
+            "type": "integer"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "receipt_id",
+          "receipt_code",
+          "receipt_date",
+          "supplier_id",
+          "supplier_name",
+          "material_id",
+          "material_name",
+          "grade_id",
+          "grade_name",
+          "weight_kg",
+          "plot_id",
+          "stream",
+          "status",
+          "unit_price",
+          "amount"
+        ],
+        "title": "MaterialLotOwnerOut",
+        "type": "object"
+      },
+      "IssueLineOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "line_no": {
+            "title": "Line No",
+            "type": "integer"
+          },
+          "material_id": {
+            "title": "Material Id",
+            "type": "integer"
+          },
+          "material_name": {
+            "title": "Material Name",
+            "type": "string"
+          },
+          "grade_id": {
+            "title": "Grade Id",
+            "type": "integer"
+          },
+          "grade_rank": {
+            "title": "Grade Rank",
+            "type": "integer"
+          },
+          "grade_name": {
+            "title": "Grade Name",
+            "type": "string"
+          },
+          "weight_kg": {
+            "title": "Weight Kg",
+            "type": "string"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/IssueLotOut"
+            },
+            "title": "Lots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "line_no",
+          "material_id",
+          "material_name",
+          "grade_id",
+          "grade_rank",
+          "grade_name",
+          "weight_kg",
+          "lots"
+        ],
+        "title": "IssueLineOut",
+        "type": "object"
+      },
+      "IssueLineOwnerOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "line_no": {
+            "title": "Line No",
+            "type": "integer"
+          },
+          "material_id": {
+            "title": "Material Id",
+            "type": "integer"
+          },
+          "material_name": {
+            "title": "Material Name",
+            "type": "string"
+          },
+          "grade_id": {
+            "title": "Grade Id",
+            "type": "integer"
+          },
+          "grade_rank": {
+            "title": "Grade Rank",
+            "type": "integer"
+          },
+          "grade_name": {
+            "title": "Grade Name",
+            "type": "string"
+          },
+          "weight_kg": {
+            "title": "Weight Kg",
+            "type": "string"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/IssueLotOut"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "unit_price": {
+            "title": "Unit Price",
+            "type": "integer"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "bought_weight_kg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bought Weight Kg"
+          },
+          "sell_ratio_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sell Ratio Pct"
+          }
+        },
+        "required": [
+          "id",
+          "line_no",
+          "material_id",
+          "material_name",
+          "grade_id",
+          "grade_rank",
+          "grade_name",
+          "weight_kg",
+          "lots",
+          "unit_price",
+          "amount",
+          "bought_weight_kg",
+          "sell_ratio_pct"
+        ],
+        "title": "IssueLineOwnerOut",
+        "type": "object"
+      },
+      "IssueLotOut": {
+        "description": "Lô đã xuất của một dòng; `weight_kg` là cân lúc mua.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "grade_id": {
+            "title": "Grade Id",
+            "type": "integer"
+          },
+          "grade_rank": {
+            "title": "Grade Rank",
+            "type": "integer"
+          },
+          "grade_name": {
+            "title": "Grade Name",
+            "type": "string"
+          },
+          "graded_from": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Graded From"
+          },
+          "weight_kg": {
+            "title": "Weight Kg",
+            "type": "string"
+          },
+          "stream": {
+            "title": "Stream",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "grade_id",
+          "grade_rank",
+          "grade_name",
+          "graded_from",
+          "weight_kg",
+          "stream"
+        ],
+        "title": "IssueLotOut",
+        "type": "object"
+      },
+      "IssueOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "issue_date": {
+            "format": "date",
+            "title": "Issue Date",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "customer_id": {
+            "title": "Customer Id",
+            "type": "integer"
+          },
+          "customer_code": {
+            "title": "Customer Code",
+            "type": "string"
+          },
+          "customer_name": {
+            "title": "Customer Name",
+            "type": "string"
+          },
+          "customer_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Phone"
+          },
+          "customer_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Address"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "total_kg": {
+            "title": "Total Kg",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "created_by_id": {
+            "title": "Created By Id",
+            "type": "integer"
+          },
+          "created_by_name": {
+            "title": "Created By Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/IssueLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "issue_date",
+          "kind",
+          "customer_id",
+          "customer_code",
+          "customer_name",
+          "customer_phone",
+          "customer_address",
+          "channel",
+          "total_kg",
+          "status",
+          "cancel_reason",
+          "created_by_id",
+          "created_by_name",
+          "created_at",
+          "updated_at",
+          "lines"
+        ],
+        "title": "IssueOut",
+        "type": "object"
+      },
+      "IssueOwnerOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "issue_date": {
+            "format": "date",
+            "title": "Issue Date",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "customer_id": {
+            "title": "Customer Id",
+            "type": "integer"
+          },
+          "customer_code": {
+            "title": "Customer Code",
+            "type": "string"
+          },
+          "customer_name": {
+            "title": "Customer Name",
+            "type": "string"
+          },
+          "customer_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Phone"
+          },
+          "customer_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Address"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "total_kg": {
+            "title": "Total Kg",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "created_by_id": {
+            "title": "Created By Id",
+            "type": "integer"
+          },
+          "created_by_name": {
+            "title": "Created By Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/IssueLineOwnerOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "total_amount": {
+            "title": "Total Amount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "issue_date",
+          "kind",
+          "customer_id",
+          "customer_code",
+          "customer_name",
+          "customer_phone",
+          "customer_address",
+          "channel",
+          "total_kg",
+          "status",
+          "cancel_reason",
+          "created_by_id",
+          "created_by_name",
+          "created_at",
+          "updated_at",
+          "lines",
+          "total_amount"
+        ],
+        "title": "IssueOwnerOut",
+        "type": "object"
+      },
+      "Page_IssueOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IssueOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[IssueOut]",
+        "type": "object"
+      },
+      "Page_IssueOwnerOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IssueOwnerOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[IssueOwnerOut]",
+        "type": "object"
+      },
+      "IssueIn": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "DRY_CINNAMON",
+              "PRODUCT"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "customer_id": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Customer Id",
+            "type": "integer"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "enum": [
+                  "DIRECT",
+                  "WEBSITE",
+                  "SHOPEE",
+                  "TIKTOK",
+                  "LAZADA",
+                  "FACEBOOK_ZALO",
+                  "AGENT",
+                  "CORPORATE",
+                  "EXPORTER",
+                  "OTHER"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/IssueLineIn"
+            },
+            "maxItems": 100,
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "customer_id"
+        ],
+        "title": "IssueIn",
+        "type": "object"
+      },
+      "IssueLineIn": {
+        "properties": {
+          "material_id": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Material Id",
+            "type": "integer"
+          },
+          "grade_id": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Grade Id",
+            "type": "integer"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "maximum": 1000000000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price"
+          },
+          "lot_codes": {
+            "items": {
+              "maxLength": 32,
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Lot Codes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "material_id",
+          "grade_id",
+          "weight_kg",
+          "lot_codes"
+        ],
+        "title": "IssueLineIn",
+        "type": "object"
+      },
+      "IssueCancelIn": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "IssueCancelIn",
+        "type": "object"
+      },
+      "IssuePrintOut": {
+        "properties": {
+          "issue": {
+            "$ref": "#/components/schemas/IssueOut"
+          }
+        },
+        "required": [
+          "issue"
+        ],
+        "title": "IssuePrintOut",
+        "type": "object"
+      },
+      "IssuePrintOwnerOut": {
+        "properties": {
+          "issue": {
+            "$ref": "#/components/schemas/IssueOwnerOut"
+          }
+        },
+        "required": [
+          "issue"
+        ],
+        "title": "IssuePrintOwnerOut",
+        "type": "object"
+      },
+      "MaterialStockOut": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StockRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "reserved": {
+            "$ref": "#/components/schemas/ReservedOut"
+          }
+        },
+        "required": [
+          "rows",
+          "reserved"
+        ],
+        "title": "MaterialStockOut",
+        "type": "object"
+      },
+      "MaterialStockOwnerOut": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StockRowOwnerOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "reserved": {
+            "$ref": "#/components/schemas/ReservedOut"
+          }
+        },
+        "required": [
+          "rows",
+          "reserved"
+        ],
+        "title": "MaterialStockOwnerOut",
+        "type": "object"
+      },
+      "ReservedOut": {
+        "description": "Lô đang nằm trong lệnh sản xuất (GĐ2), không tính vào `rows`.",
+        "properties": {
+          "lot_count": {
+            "title": "Lot Count",
+            "type": "integer"
+          },
+          "weight_kg": {
+            "title": "Weight Kg",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lot_count",
+          "weight_kg"
+        ],
+        "title": "ReservedOut",
+        "type": "object"
+      },
+      "StockCellOut": {
+        "description": "Tồn của một luồng: lô IN_STOCK, kg theo cân lúc mua. Ô trống: 0 lô, ngày null.",
+        "properties": {
+          "lot_count": {
+            "title": "Lot Count",
+            "type": "integer"
+          },
+          "weight_kg": {
+            "title": "Weight Kg",
+            "type": "string"
+          },
+          "oldest_receipt_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Receipt Date"
+          }
+        },
+        "required": [
+          "lot_count",
+          "weight_kg",
+          "oldest_receipt_date"
+        ],
+        "title": "StockCellOut",
+        "type": "object"
+      },
+      "StockCellOwnerOut": {
+        "properties": {
+          "lot_count": {
+            "title": "Lot Count",
+            "type": "integer"
+          },
+          "weight_kg": {
+            "title": "Weight Kg",
+            "type": "string"
+          },
+          "oldest_receipt_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Receipt Date"
+          },
+          "total_amount": {
+            "title": "Total Amount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lot_count",
+          "weight_kg",
+          "oldest_receipt_date",
+          "total_amount"
+        ],
+        "title": "StockCellOwnerOut",
+        "type": "object"
+      },
+      "StockRowOut": {
+        "description": "Một nguyên liệu và một hạng. Số ở cấp dòng là cả hai luồng.",
+        "properties": {
+          "material_id": {
+            "title": "Material Id",
+            "type": "integer"
+          },
+          "material_name": {
+            "title": "Material Name",
+            "type": "string"
+          },
+          "grade_id": {
+            "title": "Grade Id",
+            "type": "integer"
+          },
+          "grade_name": {
+            "title": "Grade Name",
+            "type": "string"
+          },
+          "lot_count": {
+            "title": "Lot Count",
+            "type": "integer"
+          },
+          "weight_kg": {
+            "title": "Weight Kg",
+            "type": "string"
+          },
+          "oldest_receipt_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Receipt Date"
+          },
+          "controlled": {
+            "$ref": "#/components/schemas/StockCellOut"
+          },
+          "general": {
+            "$ref": "#/components/schemas/StockCellOut"
+          }
+        },
+        "required": [
+          "material_id",
+          "material_name",
+          "grade_id",
+          "grade_name",
+          "lot_count",
+          "weight_kg",
+          "oldest_receipt_date",
+          "controlled",
+          "general"
+        ],
+        "title": "StockRowOut",
+        "type": "object"
+      },
+      "StockRowOwnerOut": {
+        "properties": {
+          "material_id": {
+            "title": "Material Id",
+            "type": "integer"
+          },
+          "material_name": {
+            "title": "Material Name",
+            "type": "string"
+          },
+          "grade_id": {
+            "title": "Grade Id",
+            "type": "integer"
+          },
+          "grade_name": {
+            "title": "Grade Name",
+            "type": "string"
+          },
+          "lot_count": {
+            "title": "Lot Count",
+            "type": "integer"
+          },
+          "weight_kg": {
+            "title": "Weight Kg",
+            "type": "string"
+          },
+          "oldest_receipt_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Receipt Date"
+          },
+          "controlled": {
+            "$ref": "#/components/schemas/StockCellOwnerOut"
+          },
+          "general": {
+            "$ref": "#/components/schemas/StockCellOwnerOut"
+          },
+          "total_amount": {
+            "title": "Total Amount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "material_id",
+          "material_name",
+          "grade_id",
+          "grade_name",
+          "lot_count",
+          "weight_kg",
+          "oldest_receipt_date",
+          "controlled",
+          "general",
+          "total_amount"
+        ],
+        "title": "StockRowOwnerOut",
+        "type": "object"
+      },
+      "MissingLotOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "material": {
+            "title": "Material",
+            "type": "string"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "string"
+          },
+          "weight_kg": {
+            "title": "Weight Kg",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "material",
+          "grade",
+          "weight_kg"
+        ],
+        "title": "MissingLotOut",
+        "type": "object"
+      },
+      "StocktakeOut": {
+        "properties": {
+          "matched": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Matched",
+            "type": "array"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/MissingLotOut"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "unexpected": {
+            "items": {
+              "$ref": "#/components/schemas/UnexpectedOut"
+            },
+            "title": "Unexpected",
+            "type": "array"
+          }
+        },
+        "required": [
+          "matched",
+          "missing",
+          "unexpected"
+        ],
+        "title": "StocktakeOut",
+        "type": "object"
+      },
+      "UnexpectedOut": {
+        "description": "`reason`: NOT_FOUND là mã không tồn tại; còn lại là trạng thái của lô không còn trong kho.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "NOT_FOUND",
+              "RESERVED",
+              "USED",
+              "SOLD",
+              "CANCELLED"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason"
+        ],
+        "title": "UnexpectedOut",
+        "type": "object"
+      },
+      "StocktakeIn": {
+        "properties": {
+          "scanned_codes": {
+            "items": {
+              "maxLength": 100,
+              "type": "string"
+            },
+            "maxItems": 5000,
+            "title": "Scanned Codes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scanned_codes"
+        ],
+        "title": "StocktakeIn",
+        "type": "object"
+      },
+      "Page_SitePageOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SitePageOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[SitePageOut]",
+        "type": "object"
+      },
+      "SitePageOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "body_md": {
+            "title": "Body Md",
+            "type": "string"
+          },
+          "seo_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Title"
+          },
+          "seo_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Description"
+          },
+          "og_image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Og Image Url"
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "PUBLISHED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "body_md",
+          "seo_title",
+          "seo_description",
+          "og_image_url",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SitePageOut",
+        "type": "object"
+      },
+      "SitePageIn": {
+        "properties": {
+          "slug": {
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "body_md": {
+            "maxLength": 50000,
+            "pattern": "\\S",
+            "title": "Body Md",
+            "type": "string"
+          },
+          "seo_title": {
+            "anyOf": [
+              {
+                "maxLength": 70,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Title"
+          },
+          "seo_description": {
+            "anyOf": [
+              {
+                "maxLength": 170,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Description"
+          },
+          "og_image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Og Image Url"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "body_md"
+        ],
+        "title": "SitePageIn",
+        "type": "object"
+      },
+      "SitePagePatch": {
+        "description": "Chỉ đổi trường có trong body. Trường SEO, ảnh gửi `null` là xoá giá trị.",
+        "properties": {
+          "slug": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "body_md": {
+            "anyOf": [
+              {
+                "maxLength": 50000,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Md"
+          },
+          "seo_title": {
+            "anyOf": [
+              {
+                "maxLength": 70,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Title"
+          },
+          "seo_description": {
+            "anyOf": [
+              {
+                "maxLength": 170,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Description"
+          },
+          "og_image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Og Image Url"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "DRAFT",
+                  "PUBLISHED",
+                  "INACTIVE"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "title": "SitePagePatch",
         "type": "object"
       }
     },

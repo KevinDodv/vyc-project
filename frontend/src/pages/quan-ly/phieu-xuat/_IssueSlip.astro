@@ -1,0 +1,119 @@
+---
+/** Tờ phiếu xuất để in, khổ A5 (bảng) hoặc giấy nhiệt 80 mm. Tờ này đưa cho người mua: không in
+ *  cân lúc mua, tỷ lệ, luồng hàng. Tiền chỉ in khi API trả (chủ, hoặc người đang lập phiếu). */
+import { channelLabel } from "../../../lib/admin/ops/issue-list/rows";
+import type { Issue } from "../../../lib/admin/ops/issue-list/types";
+import { formatDate, formatKg, formatVnd } from "../../../lib/admin/ops/shared/format";
+
+interface Props {
+  issue: Issue;
+  paper: "A5" | "THERMAL_80";
+}
+
+const { issue, paper } = Astro.props;
+const total = "total_amount" in issue ? formatVnd(issue.total_amount) : null;
+const lines = issue.lines.map((line) => ({
+  no: line.line_no,
+  material: line.material_name,
+  grade: line.grade_name,
+  weight: formatKg(line.weight_kg),
+  lots: line.lots.map((lot) => lot.code).join(", "),
+  price: "unit_price" in line ? formatVnd(line.unit_price as number) : null,
+  amount: "amount" in line ? formatVnd(line.amount as number) : null,
+}));
+const cell = "border-b border-neutral-400 px-1 py-1 align-top";
+const num = `${cell} text-right whitespace-nowrap`;
+---
+<article class="flex flex-col gap-2" data-issue-slip={issue.code}>
+  <header class="text-center">
+    <p class="font-bold">Quế Văn Yên</p>
+    <h1 class="text-lg font-bold">PHIẾU XUẤT QUẾ KHÔ</h1>
+    <p class="font-mono font-bold">{issue.code}</p>
+  </header>
+  <dl class="grid grid-cols-[auto_1fr] gap-x-3">
+    <dt>Ngày</dt>
+    <dd>{formatDate(issue.issue_date)}</dd>
+    <dt>Khách</dt>
+    <dd><strong>{issue.customer_name}</strong></dd>
+    {issue.customer_phone && <dt>Điện thoại</dt>}
+    {issue.customer_phone && <dd>{issue.customer_phone}</dd>}
+    {issue.customer_address && <dt>Địa chỉ</dt>}
+    {issue.customer_address && <dd>{issue.customer_address}</dd>}
+    <dt>Kênh</dt>
+    <dd>{channelLabel(issue.channel)}</dd>
+  </dl>
+
+  {paper === "A5" ? (
+    <table class="w-full border-collapse text-[0.9em]">
+      <thead>
+        <tr>
+          <th class={`${cell} text-left`}>#</th>
+          <th class={`${cell} text-left`}>Hàng và mã lô</th>
+          <th class={num}>Số cân (kg)</th>
+          {total && <th class={num} data-money>Đơn giá</th>}
+          {total && <th class={num} data-money>Thành tiền</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {lines.map((line) => (
+          <tr data-slip-line={line.no}>
+            <td class={cell}>{line.no}</td>
+            <td class={cell}>
+              {line.material} · {line.grade}
+              <span class="block font-mono text-[0.85em]" data-slip-lots>{line.lots}</span>
+            </td>
+            <td class={num}>{line.weight}</td>
+            {total && <td class={num} data-money>{line.price}</td>}
+            {total && <td class={num} data-money>{line.amount}</td>}
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr class="font-bold">
+          <td class={cell} colspan="2">Tổng</td>
+          <td class={num} data-total-kg>{formatKg(issue.total_kg)}</td>
+          {total && <td class={cell} data-money></td>}
+          {total && <td class={num} data-money data-total-amount>{total}</td>}
+        </tr>
+      </tfoot>
+    </table>
+  ) : (
+    <div>
+      <ol>
+        {lines.map((line) => (
+          <li class="border-b border-neutral-400 py-1" data-slip-line={line.no}>
+            <p class="flex flex-wrap justify-between gap-x-2">
+              <span>{line.no}. {line.material} · {line.grade}</span>
+              <span>{line.weight} kg</span>
+            </p>
+            <p class="font-mono text-[0.85em] break-words" data-slip-lots>{line.lots}</p>
+            {total && (
+              <p class="text-right" data-money>{line.price}/kg = {line.amount}</p>
+            )}
+          </li>
+        ))}
+      </ol>
+      <p class="mt-1 flex justify-between font-bold">
+        <span>Tổng số cân</span>
+        <span data-total-kg>{formatKg(issue.total_kg)} kg</span>
+      </p>
+      {total && (
+        <p class="flex justify-between font-bold" data-money>
+          <span>Tổng tiền</span>
+          <span data-total-amount>{total}</span>
+        </p>
+      )}
+    </div>
+  )}
+
+  <div class="mt-4 grid grid-cols-2 text-center">
+    <div>
+      <p class="font-semibold">Người nhận</p>
+      <p class="text-[0.8em]">(ký, ghi rõ họ tên)</p>
+    </div>
+    <div class="flex flex-col justify-between gap-12">
+      <p class="font-semibold">Người lập phiếu</p>
+      <p>{issue.created_by_name}</p>
+    </div>
+  </div>
+</article>

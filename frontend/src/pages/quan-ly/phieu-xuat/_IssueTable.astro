@@ -1,0 +1,89 @@
+---
+// Bảng phiếu và phân trang. WORKSHOP không có cột «Tổng tiền» (không dựng, không phải «—»).
+import { type ListFilter, pageHref } from "../../../lib/admin/ops/issue-list/query";
+import { toRow } from "../../../lib/admin/ops/issue-list/rows";
+import type { IssuePage, User } from "../../../lib/admin/ops/issue-list/types";
+
+interface Props {
+  page: IssuePage;
+  filter: ListFilter;
+  user: User;
+}
+
+const { page, filter, user } = Astro.props;
+const owner = user.role === "OWNER";
+const rows = page.items.map(toRow);
+const pages = Math.max(1, Math.ceil(page.total / page.page_size));
+const actionClass = "btn btn-outline min-h-12 min-w-16";
+---
+{rows.length === 0 ? (
+  <p class="alert" data-empty>
+    {page.total === 0 ? "Không có phiếu xuất nào khớp bộ lọc." : "Trang này không có phiếu nào."}
+  </p>
+) : (
+  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+    <table class="table">
+      <caption class="sr-only">Danh sách phiếu xuất quế khô</caption>
+      <thead>
+        <tr>
+          <th scope="col">Mã phiếu</th>
+          <th scope="col">Ngày</th>
+          <th scope="col">Khách</th>
+          <th scope="col">Kênh</th>
+          <th scope="col" class="text-right">Tổng kg</th>
+          {owner && <th scope="col" class="text-right" data-money>Tổng tiền</th>}
+          <th scope="col">Người lập</th>
+          <th scope="col">Trạng thái</th>
+          <th scope="col"><span class="sr-only">Việc làm</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr data-issue={row.code} class:list={[row.cancelled && "bg-base-200"]}>
+            <th scope="row" class="font-mono font-normal whitespace-nowrap">{row.code}</th>
+            <td class="whitespace-nowrap">{row.date}</td>
+            <td>{row.customerName}</td>
+            <td>{row.channel}</td>
+            <td class:list={["text-right whitespace-nowrap", row.cancelled && "line-through"]}>{row.totalKg}</td>
+            {owner && (
+              <td class:list={["text-right whitespace-nowrap", row.cancelled && "line-through"]} data-money>{row.totalAmount}</td>
+            )}
+            <td>{row.createdBy}</td>
+            <td data-status>
+              <div class="flex flex-col items-start gap-1">
+                {row.cancelled ? (
+                  <span class="badge badge-error badge-soft whitespace-nowrap">Đã hủy</span>
+                ) : (
+                  <span class="badge badge-success badge-soft whitespace-nowrap">Đã lưu</span>
+                )}
+                {row.cancelReason && <span class="text-sm opacity-70">Lý do: {row.cancelReason}</span>}
+              </div>
+            </td>
+            <td data-actions>
+              <div class="flex justify-end gap-2">
+                <a href={row.detailHref} class={actionClass} aria-label={`Xem phiếu ${row.code}`}>Xem</a>
+                {row.printHref && (
+                  <a href={row.printHref} class={actionClass} aria-label={`In phiếu ${row.code}`}>In</a>
+                )}
+              </div>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}
+<div class="flex flex-wrap items-center justify-between gap-2">
+  <p class="text-sm opacity-70" data-total>{page.total} phiếu</p>
+  {pages > 1 && (
+    <nav class="join" aria-label="Phân trang">
+      {filter.page > 1 && (
+        <a class="btn join-item" href={pageHref(filter, Math.min(filter.page - 1, pages))}>← Trang trước</a>
+      )}
+      <span class="btn btn-disabled join-item">Trang {filter.page}/{pages}</span>
+      {filter.page < pages && (
+        <a class="btn join-item" href={pageHref(filter, filter.page + 1)}>Trang sau →</a>
+      )}
+    </nav>
+  )}
+</div>

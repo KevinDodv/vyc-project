@@ -1,6 +1,6 @@
 import { ApiRequestError, api } from "./api";
 import { LOGIN_PATH } from "./next";
-import { type ProductResult, readProductForm, STATUS_LABEL } from "./product-form";
+import { type ProductResult, readProductForm, readRetailPrice, STATUS_LABEL } from "./product-form";
 
 const form = document.querySelector<HTMLFormElement>("#product-form");
 const errorBox = document.querySelector<HTMLElement>("#product-error");
@@ -10,6 +10,8 @@ const resultStatus = document.querySelector<HTMLElement>("#product-result-status
 const resultLink = document.querySelector<HTMLElement>("#product-result-link");
 const resultHref = document.querySelector<HTMLAnchorElement>("#product-result-href");
 const publishButton = document.querySelector<HTMLButtonElement>("#product-publish");
+const priceInput = document.querySelector<HTMLInputElement>("#product-retail-price");
+const priceError = document.querySelector<HTMLElement>("#product-retail-price-error");
 
 let current: ProductResult | null = null;
 
@@ -17,6 +19,16 @@ function showError(message: string): void {
   if (!errorBox) return;
   errorBox.textContent = message;
   errorBox.hidden = false;
+}
+
+/** Lỗi ngay dưới ô giá; chuỗi rỗng thì xoá lỗi. */
+function showPriceError(message: string): void {
+  if (!priceInput || !priceError) return;
+  priceError.textContent = message;
+  priceError.hidden = message === "";
+  priceInput.classList.toggle("input-error", message !== "");
+  if (message) priceInput.setAttribute("aria-invalid", "true");
+  else priceInput.removeAttribute("aria-invalid");
 }
 
 function handleError(error: unknown): void {
@@ -52,6 +64,12 @@ if (form) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (errorBox) errorBox.hidden = true;
+    const price = readRetailPrice(priceInput?.value ?? "");
+    showPriceError(price.ok ? "" : price.message);
+    if (!price.ok) {
+      priceInput?.focus();
+      return;
+    }
     const body = readProductForm(new FormData(form));
     if (typeof body === "string") {
       showError(body);
@@ -67,6 +85,8 @@ if (form) {
     }
   });
 }
+
+priceInput?.addEventListener("input", () => showPriceError(""));
 
 publishButton?.addEventListener("click", async () => {
   if (!current) return;

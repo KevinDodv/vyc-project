@@ -1,0 +1,20 @@
+---
+// Khung của form phiếu nhập: dữ liệu nạp ở máy chủ nằm trong data-boot, giao diện do
+// lib/admin/ops/receipt-form dựng ở trình duyệt.
+import type { Boot } from "../../../lib/admin/ops/receipt-form/types";
+
+interface Props {
+  boot: Boot;
+}
+const { boot } = Astro.props;
+---
+<div data-receipt-form data-boot={JSON.stringify(boot)}>
+  <p>Đang mở phiếu…</p>
+  <noscript><p class="alert alert-error">Màn này cần bật JavaScript.</p></noscript>
+</div>
+<script>
+  import { bindReceiptForm } from "../../../lib/admin/ops/receipt-form/controller";
+
+  const root = document.querySelector<HTMLElement>("[data-receipt-form]");
+  if (root?.dataset.boot) bindReceiptForm(root, JSON.parse(root.dataset.boot));
+</script>

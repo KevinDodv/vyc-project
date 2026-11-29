@@ -44,6 +44,12 @@ const {
 const editable = canEditCatalog(role);
 const canDeactivate = editable && method === "PATCH" && status !== undefined;
 const reactivate = status === "INACTIVE";
+// Câu nhắc chỉ đúng khi form thật sự có nút «Ngừng dùng» (không phải «Dùng lại», không phải form tạo mới).
+const note = !editable
+  ? "Chỉ chủ doanh nghiệp sửa được danh mục; bạn chỉ xem."
+  : canDeactivate && !reactivate
+    ? "Không có nút Xóa: dùng «Ngừng dùng»."
+    : null;
 const textValue = (field: FieldDef): string =>
   field.value === null || field.value === undefined || typeof field.value === "boolean"
     ? ""
@@ -53,6 +59,7 @@ const textValue = (field: FieldDef): string =>
   <form
     id={id}
     class="card-body gap-4"
+    method="post"
     novalidate
     aria-labelledby={`${id}-title`}
     data-catalog-form
@@ -123,9 +130,7 @@ const textValue = (field: FieldDef): string =>
 
     <slot />
 
-    <p class="text-sm opacity-70">
-      {editable ? "Không có nút Xóa: dùng «Ngừng dùng»." : "Chỉ chủ doanh nghiệp sửa được danh mục; bạn chỉ xem."}
-    </p>
+    {note && <p class="text-sm opacity-70">{note}</p>}
 
     <div class="card-actions items-center justify-end gap-2">
       {canDeactivate && (

@@ -128,6 +128,38 @@
           "Công khai"
         ]
       }
+    },
+    "/api/public/pages/{slug}": {
+      "get": {
+        "operationId": "website_api_public_get_page",
+        "summary": "Một trang tĩnh theo slug",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPageDetailOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Công khai"
+        ]
+      }
     }
   },
   "components": {
@@ -385,6 +417,60 @@
           "updated_at"
         ],
         "title": "PublicPageOut",
+        "type": "object"
+      },
+      "PublicPageDetailOut": {
+        "description": "Nội dung một trang tĩnh. `body_html` đã render và làm sạch ở backend.",
+        "properties": {
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "seo_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Title"
+          },
+          "seo_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seo Description"
+          },
+          "body_html": {
+            "title": "Body Html",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "seo_title",
+          "seo_description",
+          "body_html",
+          "updated_at"
+        ],
+        "title": "PublicPageDetailOut",
         "type": "object"
       }
     }

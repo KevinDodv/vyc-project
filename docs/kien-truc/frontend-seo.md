@@ -307,7 +307,7 @@ type ImageRef = {
   key: string;       // "3f/3fa9…" (2 ký tự đầu / sha256)
   w: number;         // kích thước bản lớn nhất, để đặt width/height chống CLS
   h: number;
-  widths: number[];  // các bề rộng có thật, trong [480, 960, 1440]; ảnh nhỏ thì thiếu bề rộng lớn
+  widths: number[];  // các bề rộng có thật, trong [480, 960, 1440]; ảnh hẹp hơn 480 px: chỉ bề rộng gốc
 };
 ```
 
@@ -319,7 +319,7 @@ export function srcset(img: ImageRef, ext: "avif" | "webp"): string;
 export function heightFor(img: ImageRef, w: number): number; // giữ tỉ lệ w/h
 ```
 
-Ảnh OG 1200×630 (JPEG) do backend sinh cho ảnh đầu của sản phẩm (backend.md 6.5). `ImageRef` không có đường dẫn tới bản này; `PublicProductOut` trả riêng trường `og_image: string | null` (backend.md 8, mục 11 G5). Trống thì `og:image` dùng `url` của ảnh đầu.
+Ảnh OG 1200×630 (JPEG) do backend sinh lúc upload cho mọi ảnh (backend.md 6.5); `og_image` là bản của ảnh đầu. `ImageRef` không có đường dẫn tới bản này; `PublicProductOut` trả riêng trường `og_image: string | null` (backend.md 8, mục 11 G5). Trống thì `og:image` dùng `url` của ảnh đầu.
 
 Component `components/site/Picture.astro`:
 

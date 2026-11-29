@@ -3,6 +3,7 @@
  *  /api/v1/products. TypeScript thuần. */
 
 import { api } from "../../../scripts/admin/api";
+import { formatPrice, parsePrice } from "../catalog-ph1a/prices";
 import { clearErrors, GENERIC_ERROR, parseApiError, showErrors } from "../form";
 import { buildProductBody, diffBody, type ProductInput, type ProductMode } from "./product";
 import { bindProductImages, readImageRows } from "./product-images";
@@ -32,7 +33,22 @@ function checked(form: HTMLFormElement, name: string): boolean {
   return control(form, name)?.checked ?? false;
 }
 
-/** Đọc form thành giá trị thô. */
+/** «1.250.000» → «1250000», rỗng → «». Gõ sai thì giữ nguyên để `buildProductBody` báo lỗi dưới ô. */
+function readPrice(raw: string): string {
+  const parsed = parsePrice(raw);
+  return parsed.ok ? String(parsed.value ?? "") : raw;
+}
+
+/** Rời ô giá thì thêm chấm nghìn; gõ sai thì để nguyên cho người dùng sửa. */
+function bindPriceFormat(form: HTMLFormElement): void {
+  const field = control(form, "retail_price");
+  field?.addEventListener("change", () => {
+    const parsed = parsePrice(field.value);
+    if (parsed.ok) field.value = formatPrice(parsed.value);
+  });
+}
+
+/** Đọc form thành giá trị thô; riêng giá bán lẻ bỏ dấu ngăn nghìn. */
 export function readProductInput(form: HTMLFormElement): ProductInput {
   const links = Array.from(form.querySelectorAll<HTMLElement>("[data-buylink-row]")).map((row) => ({
     channel: row.querySelector<HTMLSelectElement>("select")?.value ?? "",
@@ -47,7 +63,7 @@ export function readProductInput(form: HTMLFormElement): ProductInput {
     recipe_code: value(form, "recipe_code"),
     shelf_life_months: value(form, "shelf_life_months"),
     requires_retention_sample: checked(form, "requires_retention_sample"),
-    retail_price: value(form, "retail_price"),
+    retail_price: readPrice(value(form, "retail_price")),
     featured_rank: value(form, "featured_rank"),
     serial_tracked: checked(form, "serial_tracked"),
     slug: value(form, "slug"),
@@ -213,6 +229,7 @@ export function bindProductForm(
   bindRemovals(form);
   bindBuyLinks(form);
   bindProductImages(form);
+  bindPriceFormat(form);
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();

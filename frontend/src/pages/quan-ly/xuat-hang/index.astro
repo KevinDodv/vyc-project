@@ -1,0 +1,32 @@
+---
+import BackHome from "../../../components/admin/ops/BackHome.astro";
+import Admin from "../../../layouts/Admin.astro";
+
+export const prerender = false;
+---
+<Admin title="Xuất hàng">
+  <BackHome />
+  <h1 class="mb-4 text-2xl font-bold">Xuất hàng</h1>
+  <ul class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5" data-issue-menu>
+    <li class="flex">
+      <a
+        href="/quan-ly/xuat-hang/que-kho"
+        class="flex min-h-48 w-full flex-col items-center justify-center gap-2 rounded-box border-2 border-secondary bg-secondary p-4 text-center text-secondary-content shadow-sm"
+      >
+        <span class="text-5xl" aria-hidden="true">🪵</span>
+        <span class="text-2xl font-bold">Quế khô</span>
+        <span>Bán theo loại và số cân</span>
+      </a>
+    </li>
+    <li class="flex">
+      <div
+        class="flex min-h-48 w-full flex-col items-center justify-center gap-2 rounded-box border-2 border-dashed border-base-300 bg-base-200 p-4 text-center opacity-70"
+        aria-disabled="true"
+      >
+        <span class="text-5xl" aria-hidden="true">🧴</span>
+        <span class="text-2xl font-bold">Đơn hàng thành phẩm</span>
+        <span>Có ở giai đoạn 2</span>
+      </div>
+    </li>
+  </ul>
+</Admin>

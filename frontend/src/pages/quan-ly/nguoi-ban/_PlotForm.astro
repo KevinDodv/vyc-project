@@ -27,6 +27,7 @@ const title = plot ? `Sửa đồi ${plot.code}` : "Thêm đồi quế";
 <form
   id={`${prefix}-form`}
   class="flex flex-col gap-4"
+  method="post"
   novalidate
   aria-labelledby={`${prefix}-title`}
   data-plot-form

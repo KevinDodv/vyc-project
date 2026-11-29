@@ -1,3 +1,10 @@
+import {
+  formatPrice,
+  MAX_PRICE,
+  type ParsedPrice,
+  parsePrice,
+} from "../../lib/admin/catalog-ph1a/prices";
+
 /** Luồng mẫu: POST /api/v1/products (DRAFT) rồi PATCH /api/v1/products/{id} {status: "PUBLISHED"}.
  *  Kiểu tay vì openapi/v1.json chưa có; khi có thì sinh lại bằng `pnpm gen:api` và thay bằng kiểu sinh. */
 export type ProductCreateBody = {
@@ -26,6 +33,14 @@ export const STATUS_LABEL: Record<ProductStatus, string> = {
   HIDDEN: "Đang ẩn",
 };
 
+export const RETAIL_PRICE_ERROR = `Giá bán lẻ là số nguyên (đồng) từ 0 đến ${formatPrice(MAX_PRICE)}, ví dụ 250.000`;
+
+/** Đọc ô giá bán lẻ: «250.000» → 250000, rỗng → null. Sai định dạng hoặc quá trần thì không đoán. */
+export function readRetailPrice(raw: string): ParsedPrice {
+  const parsed = parsePrice(raw);
+  return parsed.ok ? parsed : { ok: false, message: RETAIL_PRICE_ERROR };
+}
+
 /** Lấy giá trị form thành thân request. Trường số để trống thì bỏ; trả chuỗi lỗi nếu nhập sai. */
 export function readProductForm(data: FormData): ProductCreateBody | string {
   const text = (key: string) => String(data.get(key) ?? "").trim();
@@ -45,12 +60,9 @@ export function readProductForm(data: FormData): ProductCreateBody | string {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(body.slug)) {
     return "Slug chỉ gồm chữ thường không dấu, số và dấu gạch nối";
   }
-  const price = text("retail_price");
-  if (price) {
-    const value = Number(price);
-    if (!Number.isInteger(value) || value < 0) return "Giá bán lẻ phải là số nguyên không âm";
-    body.retail_price = value;
-  }
+  const price = readRetailPrice(text("retail_price"));
+  if (!price.ok) return price.message;
+  if (price.value !== null) body.retail_price = price.value;
   const desc = text("short_desc");
   if (desc) body.short_desc = desc;
   return body;

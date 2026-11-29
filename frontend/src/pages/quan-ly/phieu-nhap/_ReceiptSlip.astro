@@ -1,0 +1,114 @@
+---
+/** Tờ phiếu nhập để in, khổ A5 (bảng) hoặc giấy nhiệt 80 mm (mỗi dòng hai hàng chữ).
+ *  Tiền chỉ hiện khi API trả: chủ doanh nghiệp, hoặc người đang lập phiếu (backend.md 4.3). */
+import type { ReceiptOut, ReceiptOwnerOut } from "../../../lib/admin/ops/receipt-list/types";
+import { formatDate, formatKg, formatVnd } from "../../../lib/admin/ops/shared/format";
+
+interface Props {
+  receipt: ReceiptOut | ReceiptOwnerOut;
+  paper: "A5" | "THERMAL_80";
+}
+
+const { receipt, paper } = Astro.props;
+const money = "total_amount" in receipt ? receipt : null;
+const lines = receipt.lines.map((line, index) => ({
+  no: index + 1,
+  code: line.code,
+  material: line.material_name,
+  grade: line.grade_name,
+  weight: formatKg(line.weight_kg),
+  price: "unit_price" in line ? formatVnd(line.unit_price as number) : null,
+  amount: "amount" in line ? formatVnd(line.amount as number) : null,
+  general: line.stream === "GENERAL",
+}));
+const cell = "border-b border-neutral-400 px-1 py-1 align-top";
+const num = `${cell} text-right whitespace-nowrap`;
+---
+<article class="flex flex-col gap-2" data-receipt-slip={receipt.code}>
+  <header class="flex flex-wrap items-baseline justify-between gap-x-3">
+    <h1 class="text-lg font-bold">PHIẾU NHẬP QUẾ</h1>
+    <p class="font-mono font-bold">{receipt.code}</p>
+  </header>
+  <dl class="grid grid-cols-[auto_1fr] gap-x-3">
+    <dt>Ngày</dt>
+    <dd>{formatDate(receipt.receipt_date)}</dd>
+    <dt>Người bán</dt>
+    <dd><strong>{receipt.supplier_name}</strong> ({receipt.supplier_code}), {receipt.supplier_area_name}</dd>
+    {receipt.plot_code && (
+      <dt>Đồi quế</dt>
+      <dd>{receipt.plot_code}</dd>
+    )}
+    <dt>Người lập</dt>
+    <dd>{receipt.created_by_name}</dd>
+  </dl>
+
+  {paper === "A5" ? (
+    <table class="w-full border-collapse text-[0.9em]">
+      <thead>
+        <tr>
+          <th class={`${cell} text-left`}>#</th>
+          <th class={`${cell} text-left`}>Nguyên liệu</th>
+          <th class={`${cell} text-left`}>Loại</th>
+          <th class={num}>Số cân (kg)</th>
+          {money && <th class={num} data-money>Đơn giá</th>}
+          {money && <th class={num} data-money>Thành tiền</th>}
+          <th class={`${cell} text-left`}>Mã lô</th>
+        </tr>
+      </thead>
+      <tbody>
+        {lines.map((line) => (
+          <tr data-slip-line={line.code}>
+            <td class={cell}>{line.no}</td>
+            <td class={cell}>{line.material}</td>
+            <td class={cell}>{line.grade}</td>
+            <td class={num}>{line.weight}</td>
+            {money && <td class={num} data-money>{line.price}</td>}
+            {money && <td class={num} data-money>{line.amount}</td>}
+            <td class={`${cell} whitespace-nowrap`}>
+              <span class="font-mono">{line.code}</span>
+              {line.general && <strong class="block">CHUNG</strong>}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr class="font-bold">
+          <td class={cell} colspan="3">Tổng</td>
+          <td class={num} data-total-kg>{formatKg(receipt.total_kg)}</td>
+          {money && <td class={cell} data-money></td>}
+          {money && <td class={num} data-money data-total-amount>{formatVnd(money.total_amount)}</td>}
+          <td class={cell}></td>
+        </tr>
+      </tfoot>
+    </table>
+  ) : (
+    <div>
+      <ol>
+        {lines.map((line) => (
+          <li class="border-b border-neutral-400 py-1" data-slip-line={line.code}>
+            <p>{line.no}. {line.material} · {line.grade}{line.general && <strong> · CHUNG</strong>}</p>
+            <p class="flex flex-wrap justify-between gap-x-2">
+              <span class="font-mono">{line.code}</span>
+              <span>{line.weight} kg</span>
+            </p>
+            {money && (
+              <p class="text-right" data-money>{line.price}/kg = {line.amount}</p>
+            )}
+          </li>
+        ))}
+      </ol>
+      <p class="mt-1 flex justify-between font-bold">
+        <span>Tổng số cân</span>
+        <span data-total-kg>{formatKg(receipt.total_kg)} kg</span>
+      </p>
+      {money && (
+        <p class="flex justify-between font-bold" data-money>
+          <span>Tổng tiền</span>
+          <span data-total-amount>{formatVnd(money.total_amount)}</span>
+        </p>
+      )}
+    </div>
+  )}
+
+  {receipt.note && <p class="whitespace-pre-line">Ghi chú: {receipt.note}</p>}
+</article>

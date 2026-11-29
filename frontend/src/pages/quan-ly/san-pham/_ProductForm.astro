@@ -2,6 +2,7 @@
 // Form sản phẩm đầy đủ (TK mục 5, dòng Sản phẩm): tab «Thông tin» và tab «Website».
 // Tên file bắt đầu bằng «_» nên Astro không coi là trang. Hành vi nằm ở lib/admin/catalog-products/product-edit.ts.
 import CatalogField from "../../../components/admin/catalog/CatalogField.astro";
+import { formatPrice } from "../../../lib/admin/catalog-ph1a/prices";
 import {
   BUY_CHANNELS,
   type GoodsType,
@@ -53,6 +54,7 @@ const publicHref =
 <form
   id="product-edit"
   class="card border border-base-300 bg-base-100"
+  method="post"
   novalidate
   aria-labelledby="product-edit-title"
   data-product-form
@@ -106,7 +108,7 @@ const publicHref =
         <input id="f-shelf_life_months" name="shelf_life_months" class="input w-full" type="number" min="1" max="240" step="1" value={v.shelf_life_months} data-label="Hạn dùng (tháng)" aria-describedby="f-shelf_life_months-hint f-shelf_life_months-error" />
       </CatalogField>
       <CatalogField name="retail_price" label="Giá bán lẻ (đồng)" hint="Để trống nếu chưa niêm yết giá. Xưởng không thấy giá này.">
-        <input id="f-retail_price" name="retail_price" class="input w-full" type="number" min="0" step="1" value={v.retail_price} data-label="Giá bán lẻ" aria-describedby="f-retail_price-hint f-retail_price-error" />
+        <input id="f-retail_price" name="retail_price" class="input w-full" type="text" inputmode="numeric" value={formatPrice(product?.retail_price)} placeholder="250.000" data-label="Giá bán lẻ" aria-describedby="f-retail_price-hint f-retail_price-error" />
       </CatalogField>
       <CatalogField name="requires_retention_sample" label="Bắt buộc lưu mẫu" hint="Lô thành phẩm của sản phẩm này sẽ vào danh sách «Lô chưa lưu mẫu» (BR-29).">
         <input id="f-requires_retention_sample" name="requires_retention_sample" type="checkbox" class="checkbox" checked={v.requires_retention_sample} data-label="Bắt buộc lưu mẫu" aria-describedby="f-requires_retention_sample-hint f-requires_retention_sample-error" />

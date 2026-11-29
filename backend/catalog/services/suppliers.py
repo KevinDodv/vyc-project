@@ -21,7 +21,7 @@ from typing import Any, NoReturn
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Count, Q, QuerySet
+from django.db.models import Case, Count, F, Max, Q, QuerySet, When
 
 from catalog.models import (
     ActiveStatus,
@@ -209,7 +209,7 @@ def list_suppliers(
     stream: str | None = None,
     area_id: int | None = None,
 ) -> QuerySet[Supplier]:
-    """`recent=N`: N người bán đang dùng được cập nhật gần nhất (lưới nút trên phiếu nhập)."""
+    """`recent=N`: N người bán đang dùng có phiếu nhập gần nhất (lưới nút trên phiếu nhập)."""
     qs = supplier_queryset()
     if status:
         qs = qs.filter(status=status)
@@ -230,13 +230,24 @@ def list_suppliers(
         ]
         qs = qs.filter(pk__in=ids)
     if recent is not None:
-        recent_ids = list(
-            qs.filter(status=ActiveStatus.ACTIVE)
-            .order_by("-updated_at", "-pk")
-            .values_list("pk", flat=True)[:recent]
-        )
-        return qs.filter(pk__in=recent_ids).order_by("-updated_at", "-pk")
+        return _recent_suppliers(qs, recent)
     return qs.order_by("name", "pk")
+
+
+def _recent_suppliers(qs: QuerySet[Supplier], limit: int) -> QuerySet[Supplier]:
+    """Theo lúc lập phiếu nhập chưa huỷ mới nhất; chưa có phiếu thì xếp sau, theo `updated_at`."""
+    # `catalog` không import `operations`: đi qua quan hệ ngược `receipts`, trạng thái ghi chuỗi.
+    # Xếp trên query riêng vì join thêm `receipts` vào `qs` sẽ làm sai `plots_count`.
+    ids = list(
+        Supplier.objects.filter(pk__in=qs.filter(status=ActiveStatus.ACTIVE).values("pk"))
+        .annotate(last_receipt=Max("receipts__created_at", filter=Q(receipts__status="SAVED")))
+        .order_by(F("last_receipt").desc(nulls_last=True), "-updated_at", "-pk")
+        .values_list("pk", flat=True)[:limit]
+    )
+    if not ids:
+        return qs.none()
+    position = Case(*(When(pk=pk, then=index) for index, pk in enumerate(ids)))
+    return qs.filter(pk__in=ids).order_by(position)
 
 
 def _duplicate_notices(supplier: Supplier) -> list[Notice]:

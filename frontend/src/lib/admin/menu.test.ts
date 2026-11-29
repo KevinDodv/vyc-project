@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { isOwnerOnly } from "../../middleware";
 import {
   CATALOG_MENU,
   isActivePath,
   isCatalogPath,
+  OPS_MENU,
   ROLE_LABEL,
   userLabel,
   visibleMenu,
+  WORKSHOP_LINKS,
+  WORKSHOP_TILES,
 } from "./menu";
 
 const ROUTES = [
@@ -103,5 +107,36 @@ describe("userLabel (#915)", () => {
       name: ROLE_LABEL.OWNER,
       roleBadge: null,
     });
+  });
+});
+
+describe("OPS_MENU (nhập, xuất, tồn kho)", () => {
+  const routes = ["nhap-hang", "phieu-nhap", "xuat-hang", "phieu-xuat", "ton-kho", "kiem-ke"].map(
+    (slug) => `/quan-ly/${slug}`,
+  );
+
+  it("đủ 6 màn GĐ1, không lẫn vào menu Danh mục", () => {
+    expect(OPS_MENU.map((item) => item.href)).toEqual(routes);
+    for (const href of routes) expect(isCatalogPath(href)).toBe(false);
+  });
+
+  it("cả hai vai vào được: middleware không chặn trang chính lẫn trang con", () => {
+    for (const href of routes) {
+      for (const path of [href, `${href}/1`, `${href}/1/in`]) {
+        expect(isOwnerOnly(path.split("/").filter(Boolean))).toBe(false);
+      }
+    }
+    expect(OPS_MENU.every((item) => !item.ownerOnly)).toBe(true);
+  });
+
+  it("trang chủ xưởng: 3 nút lớn đúng thứ tự, nút nhỏ chỉ trỏ vào màn GĐ1", () => {
+    expect(WORKSHOP_TILES.map((tile) => tile.label)).toEqual([
+      "Nhập hàng",
+      "Xuất hàng",
+      "Xem tồn kho",
+    ]);
+    for (const entry of [...WORKSHOP_TILES, ...WORKSHOP_LINKS]) {
+      expect(routes).toContain(entry.href);
+    }
   });
 });

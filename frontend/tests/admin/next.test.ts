@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sanitizeNext } from "../../src/scripts/admin/next";
-import { readProductForm } from "../../src/scripts/admin/product-form";
+import { RETAIL_PRICE_ERROR, readProductForm } from "../../src/scripts/admin/product-form";
 
 describe("sanitizeNext", () => {
   it.each([
@@ -64,8 +64,23 @@ describe("readProductForm", () => {
     expect(readProductForm(formOf({ ...VALID, retail_price: "150000" }))).toMatchObject({
       retail_price: 150000,
     });
-    expect(typeof readProductForm(formOf({ ...VALID, retail_price: "1.5" }))).toBe("string");
   });
+  it.each([
+    ["250.000", 250000],
+    ["1.250.000", 1250000],
+    [" 250 000 ", 250000],
+    ["0", 0],
+  ])("giá %j → %i", (retail_price, expected) => {
+    expect(readProductForm(formOf({ ...VALID, retail_price }))).toMatchObject({
+      retail_price: expected,
+    });
+  });
+  it.each(["1.5", "250,5", "25.00", "-1", "1e5", "250k", "1.000.000.001"])(
+    "giá sai %j thì báo lỗi",
+    (retail_price) => {
+      expect(readProductForm(formOf({ ...VALID, retail_price }))).toBe(RETAIL_PRICE_ERROR);
+    },
+  );
   it("slug sai thì báo lỗi", () => {
     expect(typeof readProductForm(formOf({ ...VALID, slug: "Tinh Dầu" }))).toBe("string");
   });

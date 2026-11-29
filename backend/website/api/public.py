@@ -11,7 +11,7 @@ from ninja import Query, Router
 
 from core.throttle import throttle
 from website import services
-from website.api.schemas.public import PublicPageOut, PublicProductOut
+from website.api.schemas.public import PublicPageDetailOut, PublicPageOut, PublicProductOut
 
 router = Router(tags=["Công khai"])
 
@@ -43,3 +43,12 @@ def get_product(request: HttpRequest, slug: str) -> dict[str, Any]:
 @throttle("content", limit=CONTENT_LIMIT)
 def list_pages(request: HttpRequest) -> list[dict[str, Any]]:
     return services.list_public_pages()
+
+
+@router.get("/pages/{slug}", response=PublicPageDetailOut, summary="Một trang tĩnh theo slug")
+@throttle("content", limit=CONTENT_LIMIT)
+def get_page(request: HttpRequest, slug: str) -> dict[str, Any]:
+    page = services.get_public_page(slug)
+    if page is None:
+        raise Http404
+    return page

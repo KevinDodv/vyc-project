@@ -1,0 +1,113 @@
+---
+import BackHome from "../../../components/admin/ops/BackHome.astro";
+import Admin from "../../../layouts/Admin.astro";
+import { loginUrl } from "../../../lib/admin/catalog-ph1a/server";
+import { loadIssueForm } from "../../../lib/admin/ops/issue-form/load";
+import { CHANNEL_LABEL } from "../../../lib/admin/ops/issue-form/model";
+import { safeJson } from "../../../lib/safe-json";
+
+export const prerender = false;
+
+const owner = Astro.locals.user?.role === "OWNER";
+const result = await loadIssueForm(Astro.request);
+if (result.kind === "unauthorized") return Astro.redirect(loginUrl(Astro.url));
+if (result.kind !== "ok") Astro.response.status = 503;
+const input = "input input-lg w-full";
+const step = "rounded-box border border-base-300 bg-base-100 p-4";
+---
+<Admin title="Xuất bán quế khô">
+  <BackHome />
+  <h1 class="mb-4 text-2xl font-bold">Xuất bán quế khô</h1>
+  {result.kind !== "ok" ? (
+    <p role="alert" class="alert alert-error">Chưa tải được dữ liệu lập phiếu, bạn tải lại trang sau ít phút.</p>
+  ) : (
+    <div class="flex flex-col gap-4" data-issue-form>
+      <script type="application/json" data-page-data set:html={safeJson({ ...result.data, owner })}></script>
+
+      <section class={step} aria-labelledby="step-buyer">
+        <h2 id="step-buyer" class="mb-3 text-lg font-bold">1. Chọn người mua</h2>
+        <div data-buyer-picker>
+          <input type="search" class={input} placeholder="Tìm theo tên hoặc số điện thoại" aria-label="Tìm người mua" autocomplete="off" data-buyer-search />
+          {result.data.buyers.length === 0 && (
+            <p class="mt-3">Chưa có khách hàng nào. Chủ doanh nghiệp thêm ở «Danh mục → Khách &amp; kênh bán».</p>
+          )}
+          <div class="mt-3 flex max-h-72 flex-wrap gap-3 overflow-y-auto" data-buyer-list></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3" data-buyer-chosen hidden>
+          <p class="text-xl font-bold" data-buyer-name></p>
+          <label class="flex items-center gap-2">
+            Kênh bán
+            <select class="select" data-channel>
+              {Object.entries(CHANNEL_LABEL).map(([value, label]) => <option value={value}>{label}</option>)}
+            </select>
+          </label>
+          <button type="button" class="btn btn-outline" data-buyer-change>Đổi người mua</button>
+        </div>
+      </section>
+
+      <section class={step} aria-labelledby="step-line">
+        <h2 id="step-line" class="mb-3 text-lg font-bold">2. Dòng hàng: nguyên liệu → loại bán → quét tem lô → số cân lúc bán</h2>
+        <p class="mb-1 font-semibold">Nguyên liệu</p>
+        <div class="flex flex-wrap gap-3" role="group" aria-label="Nguyên liệu" data-materials></div>
+        <p class="mt-3 mb-1 font-semibold">Loại bán</p>
+        <div class="flex flex-wrap gap-3" role="group" aria-label="Loại bán" data-grades></div>
+
+        <label class="mt-4 block">
+          <span class="font-semibold">Quét tem lô (hoặc bấm chọn lô bên dưới)</span>
+          <input type="text" class={`${input} mt-1 font-mono`} placeholder="Quét tem NL-…" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" data-scan />
+        </label>
+        <p class="mt-1 min-h-6 text-success" role="status" data-scan-ok></p>
+        <p class="text-lg font-bold text-error" role="alert" data-scan-error hidden></p>
+
+        <details class="mt-2" open>
+          <summary class="cursor-pointer">Chọn trong danh sách lô tồn (lô cũ nhất lên đầu)</summary>
+          <p class="mt-2 opacity-70" role="status" data-stock-note></p>
+          <div class="mt-2 flex max-h-80 flex-wrap gap-3 overflow-y-auto" data-stock></div>
+        </details>
+        <ul class="mt-3 flex flex-col gap-2" aria-label="Lô của dòng đang soạn" data-picked></ul>
+
+        <div class="mt-3 flex flex-wrap items-end gap-3">
+          <label class="min-w-48 flex-1">
+            <span class="font-semibold">Số cân lúc bán (kg)</span>
+            <input type="text" inputmode="decimal" class={`${input} mt-1 text-right`} autocomplete="off" data-weight />
+          </label>
+          <label class="min-w-48 flex-1">
+            <span class="font-semibold">Đơn giá bán (đ/kg)</span>
+            <input type="text" inputmode="numeric" class={`${input} mt-1 text-right`} autocomplete="off" data-price />
+          </label>
+          <button type="button" class="btn btn-primary btn-lg" data-add-line>+ Thêm dòng</button>
+        </div>
+        <p class="mt-1 min-h-6 text-sm" data-weight-read></p>
+        <p class="font-semibold" data-draft-ratio hidden></p>
+        <p class="font-bold text-error" role="alert" data-line-error hidden></p>
+
+        <div class="mt-3 overflow-x-auto">
+          <table class="table" aria-label="Các dòng của phiếu">
+            <thead>
+              <tr>
+                <th>#</th><th>Hàng</th><th>Các lô</th>
+                <th class="text-right">Kg bán</th><th class="text-right">Đơn giá</th><th class="text-right">Thành tiền</th>
+                <th><span class="sr-only">Bỏ dòng</span></th>
+              </tr>
+            </thead>
+            <tbody data-lines></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-4 border-t-2 border-primary bg-base-100 py-3">
+        <dl class="flex gap-6">
+          <div><dt class="text-sm opacity-70">Tổng kg bán</dt><dd class="text-3xl font-bold" data-total-kg></dd></div>
+          <div><dt class="text-sm opacity-70">Tổng tiền</dt><dd class="text-3xl font-bold" data-total-amount></dd></div>
+        </dl>
+        <button type="button" class="btn btn-primary btn-lg" data-save disabled>Lưu và in</button>
+        <p class="w-full font-bold text-error" role="alert" data-save-error hidden></p>
+      </div>
+    </div>
+  )}
+  <script>
+    import { bindIssueForm } from "../../../lib/admin/ops/issue-form/dom";
+    const root = document.querySelector<HTMLElement>("[data-issue-form]");
+    if (root) bindIssueForm(root);
+  </script>
+</Admin>

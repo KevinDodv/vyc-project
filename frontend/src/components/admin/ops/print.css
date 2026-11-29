@@ -1,0 +1,97 @@
+/* Trang in (PrintShell.astro). Khổ tem đổi theo cài đặt nên @page của tem do print-shell.ts thêm. */
+
+@page vyc-a5 {
+  size: A5;
+  margin: 8mm;
+}
+
+.print-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  border-bottom: 1px solid var(--color-base-300);
+}
+
+.print-sheet {
+  margin: 1rem auto;
+  background: #fff;
+  color: #000;
+}
+
+.print-a5 {
+  page: vyc-a5;
+  box-sizing: border-box;
+  width: 148mm;
+  padding: 8mm;
+  border: 1px solid var(--color-base-300);
+  font-size: 11pt;
+}
+
+/* Giấy cuộn: không đặt chiều dài trang, để trình điều khiển máy in quyết định. */
+.print-thermal {
+  box-sizing: border-box;
+  width: 80mm;
+  padding: 4mm;
+  border: 1px solid var(--color-base-300);
+  font-size: 10pt;
+}
+
+.print-labels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  background: transparent;
+}
+
+.print-labels .lot-label > svg {
+  display: block;
+  background: #fff;
+  outline: 1px solid #222;
+}
+
+@media print {
+  html,
+  .print-body {
+    margin: 0;
+    background: #fff;
+  }
+
+  .print-body .no-print {
+    display: none;
+  }
+
+  .print-sheet {
+    margin: 0;
+    border: 0;
+  }
+
+  /* Lề của phiếu A5 nằm ở @page. */
+  .print-a5 {
+    width: auto;
+    padding: 0;
+  }
+
+  .print-thermal {
+    padding: 0 4mm;
+  }
+
+  .print-labels {
+    display: block;
+  }
+
+  .print-labels .lot-label {
+    break-inside: avoid;
+  }
+
+  .print-labels .lot-label:not(:last-child) {
+    break-after: page;
+  }
+
+  .print-labels .lot-label > svg {
+    outline: 0;
+  }
+}

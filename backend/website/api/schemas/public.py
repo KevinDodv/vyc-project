@@ -53,3 +53,14 @@ class PublicPageOut(Schema):
     slug: str
     title: str
     updated_at: datetime
+
+
+class PublicPageDetailOut(Schema):
+    """Nội dung một trang tĩnh. `body_html` đã render và làm sạch ở backend."""
+
+    slug: str
+    title: str
+    seo_title: str | None
+    seo_description: str | None
+    body_html: str
+    updated_at: datetime

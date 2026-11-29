@@ -1,0 +1,39 @@
+---
+import BackHome from "../../../../components/admin/ops/BackHome.astro";
+import Admin from "../../../../layouts/Admin.astro";
+import { parseId } from "../../../../lib/admin/catalog-suppliers/server";
+import { loadEditReceipt } from "../../../../lib/admin/ops/receipt-form/load";
+import { LOGIN_PATH } from "../../../../scripts/admin/next";
+import ReceiptForm from "../_ReceiptForm.astro";
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect(LOGIN_PATH);
+const id = parseId(Astro.params.id);
+const result = id === null ? null : await loadEditReceipt(Astro.request, user, id);
+if (result?.kind === "unauthorized") {
+  return Astro.redirect(`${LOGIN_PATH}?next=${encodeURIComponent(Astro.url.pathname)}`);
+}
+if (!result || result.kind === "not_found") Astro.response.status = 404;
+else if (result.kind === "unavailable") Astro.response.status = 503;
+const code =
+  result?.kind === "ok" ? result.boot.receipt?.code : result?.kind === "locked" ? result.code : "";
+const title = code ? `Sửa phiếu ${code}` : "Sửa phiếu nhập";
+---
+<Admin title={title}>
+  <BackHome />
+  <h1 class="mb-4 text-2xl font-bold">{title}</h1>
+  {result?.kind === "ok" ? (
+    <ReceiptForm boot={result.boot} />
+  ) : result?.kind === "locked" ? (
+    <div class="flex flex-col items-start gap-3">
+      <p role="alert" class="alert alert-warning alert-soft" data-locked>{result.message}</p>
+      <a href="/quan-ly/phieu-nhap" class="btn btn-outline">Về danh sách phiếu nhập</a>
+    </div>
+  ) : !result || result.kind === "not_found" ? (
+    <p role="alert" class="alert alert-error">Không có phiếu nhập này.</p>
+  ) : (
+    <p role="alert" class="alert alert-error">Chưa tải được phiếu, bạn tải lại trang sau ít phút.</p>
+  )}
+</Admin>

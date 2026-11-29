@@ -1,6 +1,6 @@
 ---
 import "../components/admin/admin.css";
-import { isActivePath, isCatalogPath, userLabel, visibleMenu } from "../lib/admin/menu";
+import { isActivePath, isCatalogPath, OPS_MENU, userLabel, visibleMenu } from "../lib/admin/menu";
 
 interface Props {
   title: string;
@@ -9,7 +9,20 @@ interface Props {
 const { title } = Astro.props;
 const user = Astro.locals.user;
 const pathname = Astro.url.pathname;
-const catalogMenu = visibleMenu(user?.role);
+const menus = [
+  {
+    key: "ops",
+    label: "Kho hàng",
+    items: OPS_MENU,
+    active: OPS_MENU.some((item) => isActivePath(item.href, pathname)),
+  },
+  {
+    key: "catalog",
+    label: "Danh mục",
+    items: visibleMenu(user?.role),
+    active: isCatalogPath(pathname),
+  },
+];
 const who = user ? userLabel(user) : null;
 ---
 <!doctype html>
@@ -27,13 +40,11 @@ const who = user ? userLabel(user) : null;
         {user && who && (
           <div class="flex flex-wrap items-center gap-3">
             <nav aria-label="Menu quản lý" class="flex items-center gap-2">
-              {catalogMenu.length > 0 && (
-                <details class="dropdown dropdown-end" data-menu="catalog">
-                  <summary
-                    class:list={["btn btn-sm btn-ghost", isCatalogPath(pathname) && "text-primary"]}
-                  >Danh mục</summary>
+              {menus.map((menu) => (
+                <details class="dropdown sm:dropdown-end" data-menu={menu.key} name="admin-menu">
+                  <summary class:list={["btn btn-sm btn-ghost", menu.active && "text-primary"]}>{menu.label}</summary>
                   <ul class="menu dropdown-content z-10 mt-1 w-64 rounded-box border border-base-300 bg-base-100 p-2 shadow">
-                    {catalogMenu.map((item) => (
+                    {menu.items.map((item) => (
                       <li>
                         <a
                           href={item.href}
@@ -44,7 +55,7 @@ const who = user ? userLabel(user) : null;
                     ))}
                   </ul>
                 </details>
-              )}
+              ))}
             </nav>
             <span class="text-sm" data-user>
               {who.name}

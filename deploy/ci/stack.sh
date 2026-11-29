@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Dựng/dọn stack CI (compose.ci.yml) và nạp dữ liệu seed cho job `lighthouse`.
-#   deploy/ci/stack.sh up      build image, chạy stack, tạo OWNER và seed, in sẵn thông tin đăng nhập vào $GITHUB_ENV
+#   deploy/ci/stack.sh up      build image, chạy stack, tạo OWNER, WORKSHOP và seed, ghi thông tin đăng nhập vào $GITHUB_ENV
 #   deploy/ci/stack.sh logs    in log các container (khi job đỏ)
 #   deploy/ci/stack.sh down    dừng và xoá volume (chỉ project vyc-ci)
 set -euo pipefail
@@ -18,11 +18,17 @@ case "${1:-}" in
     echo "::add-mask::$password"
     OWNER_PASSWORD="$password" "${COMPOSE[@]}" exec -T -e OWNER_PASSWORD backend \
       python manage.py create_owner --username e2e-owner
+    workshop_password="Ci-$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 20)"
+    echo "::add-mask::$workshop_password"
+    WORKSHOP_PASSWORD="$workshop_password" "${COMPOSE[@]}" exec -T -e WORKSHOP_PASSWORD backend \
+      python manage.py shell < "$ROOT/deploy/ci/create_workshop.py"
     "${COMPOSE[@]}" exec -T backend python manage.py shell < "$ROOT/deploy/ci/seed_catalog.py"
     if [ -n "${GITHUB_ENV:-}" ]; then
       {
         echo "E2E_OWNER_USERNAME=e2e-owner"
         echo "E2E_OWNER_PASSWORD=$password"
+        echo "E2E_WORKSHOP_USERNAME=e2e-xuong"
+        echo "E2E_WORKSHOP_PASSWORD=$workshop_password"
       } >> "$GITHUB_ENV"
     fi
     ;;

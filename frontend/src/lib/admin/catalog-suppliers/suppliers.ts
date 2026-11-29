@@ -138,6 +138,17 @@ export function areaOptionsFor(kind: string, areas: readonly AreaChoice[]): Fiel
     .map((a) => ({ value: a.id, label: a.label }));
 }
 
+/** Lựa chọn địa bàn của form người bán. `areas` chỉ gồm địa bàn đang dùng; người bán đang sửa trỏ tới
+ *  địa bàn không còn trong đó thì thêm riêng địa bàn ấy để ô vẫn hiện tên và lưu được (backend chỉ kiểm
+ *  `area_id` khi nó đổi). Không có `level` vì SupplierOut không trả cấp địa bàn. */
+export function formAreaChoices(
+  areas: readonly AreaChoice[],
+  current?: Pick<SupplierOut, "area_id" | "area_name">,
+): Array<{ id: number; level?: AreaChoice["level"]; label: string }> {
+  if (!current || areas.some((a) => a.id === current.area_id)) return [...areas];
+  return [...areas, { id: current.area_id, label: `${current.area_name} (ngừng dùng)` }];
+}
+
 /** Địa bàn của đồi: chỉ cấp thôn. */
 export function villageOptions(areas: readonly AreaChoice[]): FieldOption[] {
   return areas.filter((a) => a.level === "VILLAGE").map((a) => ({ value: a.id, label: a.label }));
