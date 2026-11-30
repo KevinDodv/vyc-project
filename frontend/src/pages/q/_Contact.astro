@@ -9,7 +9,7 @@ const tel = digits.length >= 8 ? `tel:${digits}` : null;
   Liên hệ {BUSINESS.name}:{" "}
   {
     tel ? (
-      <a href={tel} class="link font-bold">
+      <a href={tel} class="link inline-flex min-h-11 items-center font-bold">
         {BUSINESS.phone}
       </a>
     ) : (

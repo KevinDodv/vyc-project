@@ -8,6 +8,6 @@ export const prerender = false;
 Astro.response.status = 404;
 Astro.response.headers.set("Cache-Control", CACHE_PRIVATE);
 ---
-<SiteLayout title="Không tìm thấy trang" description="Trang bạn tìm không tồn tại." path="/" noindex>
+<SiteLayout title="Không tìm thấy trang" description="Trang bạn tìm không tồn tại." path="/" noindex fullBleed>
   <ErrorState heading="Không tìm thấy trang" message="Đường dẫn chưa đúng hoặc trang đã được chuyển đi." />
 </SiteLayout>

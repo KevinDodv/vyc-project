@@ -1,6 +1,6 @@
 ---
-import Breadcrumb from "../components/site/Breadcrumb.astro";
 import ErrorState from "../components/site/ErrorState.astro";
+import PageHero from "../components/site/ui/PageHero.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { callApi, publicApi } from "../lib/api/server";
 import { CACHE_PRIVATE, CACHE_PUBLIC } from "../lib/cache";
@@ -43,12 +43,12 @@ const crumbs: Crumb[] = page
       path={path}
       ogImage={page.og_image_url}
       jsonLd={[breadcrumbJsonLd(crumbs)]}
+      fullBleed
     >
-      <Breadcrumb items={crumbs} />
-      <article class="max-w-3xl">
-        <h1 class="text-3xl font-bold">{page.title}</h1>
+      <PageHero crumbs={crumbs} title={page.title} />
+      <article class="mx-auto w-full max-w-page px-gutter py-section">
         {/* body_html đã render từ Markdown và làm sạch ở backend (core/markdown.py). */}
-        <div class="prose-vyc [&_h2]:text-2xl [&_h3]:text-xl" set:html={page.body_html} />
+        <div class="prose-vyc max-w-[42rem] [&_pre]:overflow-x-auto" set:html={page.body_html} />
       </article>
     </SiteLayout>
   ) : (
@@ -57,6 +57,7 @@ const crumbs: Crumb[] = page
       description="Hệ thống đang bận. Bạn vui lòng thử lại sau ít phút."
       path={path}
       noindex
+      fullBleed
     >
       <ErrorState
         heading="Tạm thời chưa xem được trang này"

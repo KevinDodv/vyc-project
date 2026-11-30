@@ -1,0 +1,15 @@
+---
+// Dòng vàng khi mã bị quét quá ngưỡng (TK 8.4).
+import Contact from "./_Contact.astro";
+
+interface Props {
+  message: string;
+  /** Khung thu hồi đã có số liên hệ nên không lặp lại. */
+  contact?: boolean;
+}
+const { message, contact = false } = Astro.props;
+---
+<div role="alert" class="mt-3 border border-warn-line bg-warn-bg px-4 py-3.5 text-sm break-words text-warn-ink">
+  <p>{message}</p>
+  {contact && <Contact />}
+</div>
