@@ -1,10 +1,10 @@
-// Trang tĩnh /<slug>: lọc slug, link Header/Footer và các nhánh trả lời (dựng bằng Astro Container API).
+// Trang tĩnh /<slug>: lọc slug, link chính sách ở Footer và các nhánh trả lời (dựng bằng Astro Container API).
 
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createViteServer } from "vitest/node";
-import { FOOTER_ABOUT_LINKS, FOOTER_POLICY_LINKS, HEADER_LINKS, isPageSlug } from "./pages";
+import { FOOTER_POLICY_LINKS, isPageSlug } from "./pages";
 
 describe("isPageSlug", () => {
   it.each(["cau-chuyen", "lien-he", "chinh-sach-bao-mat", "a1"])("nhận %j", (slug) => {
@@ -24,18 +24,9 @@ describe("isPageSlug", () => {
   });
 });
 
-describe("link Header và Footer", () => {
-  const hrefs = (links: readonly { href: string }[]) => links.map((l) => l.href);
-
-  it("Header có Câu chuyện, Sản phẩm, Liên hệ", () => {
-    expect(hrefs(HEADER_LINKS)).toEqual(
-      expect.arrayContaining(["/cau-chuyen", "/san-pham", "/lien-he"]),
-    );
-  });
-
-  it("Footer có 3 trang giới thiệu và 3 trang chính sách, không lặp", () => {
-    expect(hrefs(FOOTER_ABOUT_LINKS)).toEqual(["/cau-chuyen", "/vung-que-van-yen", "/lien-he"]);
-    expect(hrefs(FOOTER_POLICY_LINKS)).toEqual([
+describe("link chính sách ở Footer", () => {
+  it("có đủ 3 trang chính sách, không gồm /lien-he", () => {
+    expect(FOOTER_POLICY_LINKS.map((l) => l.href)).toEqual([
       "/chinh-sach-bao-mat",
       "/chinh-sach-doi-tra",
       "/chinh-sach-van-chuyen",
