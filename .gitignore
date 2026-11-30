@@ -55,4 +55,5 @@ desktop.ini
 # --- Trạng thái đội ProTeam (ảnh minh chứng, dữ liệu task) ---
 .proteam/evidence/
 .proteam/tasks/
+.proteam/tmp-*/
 .lighthouseci/
