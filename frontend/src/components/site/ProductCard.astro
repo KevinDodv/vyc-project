@@ -1,7 +1,9 @@
 ---
+// Thẻ sản phẩm theo bản HTML của sếp (dac-ta-giao-dien.md mục c), dùng ở trang chủ, danh sách và chi tiết.
 import { formatVnd } from "../../lib/format";
 import { offerOf, type PublicProductOut } from "../../lib/seo";
 import Picture from "./Picture.astro";
+import ImagePlaceholder from "./ui/ImagePlaceholder.astro";
 
 interface Props {
   product: PublicProductOut;
@@ -11,17 +13,29 @@ const { product, priority = false } = Astro.props;
 const offer = offerOf(product);
 const image = product.images[0];
 ---
-<a href={`/san-pham/${encodeURIComponent(product.slug)}`} class="card bg-base-100 border border-base-300">
+<article class="relative flex h-full min-w-0 flex-col border border-base-300 bg-surface transition duration-250 hover:-translate-y-1 hover:shadow-card-hover has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary">
+  {/* Khung 4:5 giữ chỗ cả khi sản phẩm chưa có ảnh, để các thẻ cao bằng nhau. */}
   {
-    image && (
-      <figure>
-        <Picture image={image} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" priority={priority} class="w-full object-cover" />
+    image ? (
+      <figure class="aspect-4/5 overflow-hidden border-b border-base-300 bg-base-200">
+        <Picture image={image} sizes="(min-width: 1200px) 360px, (min-width: 940px) 33vw, (min-width: 620px) 50vw, 100vw" priority={priority} class="block size-full object-cover" />
       </figure>
+    ) : (
+      <ImagePlaceholder class="aspect-4/5 border-0 border-b" />
     )
   }
-  <div class="card-body">
-    <h3 class="card-title text-base">{product.name}</h3>
-    <p class="text-sm opacity-70">{product.spec}</p>
-    <p class="font-bold text-primary">{offer ? formatVnd(offer.price) : "Liên hệ"}</p>
+  <div class="flex flex-1 flex-col gap-2 p-[1.375rem] pb-6">
+    {product.goods_type_name && <p class="text-[0.8125rem] text-primary">{product.goods_type_name}</p>}
+    <h3 class="font-display text-h3 font-medium break-words">
+      {/* Link phủ cả thẻ; tên sản phẩm là tên đọc được của link. Viền focus vẽ ở thẻ. */}
+      <a href={`/san-pham/${encodeURIComponent(product.slug)}`} class="after:absolute after:inset-0 focus-visible:outline-none">{product.name}</a>
+    </h3>
+    {product.short_description && <p class="line-clamp-3 text-[0.9375rem] break-words text-muted">{product.short_description}</p>}
+    <div class="mt-auto flex flex-wrap items-baseline justify-between gap-2 border-t border-base-300 pt-3.5">
+      <span class:list={["text-lg leading-none font-medium whitespace-nowrap", !offer && "text-muted"]}>
+        {offer ? formatVnd(offer.price) : "Liên hệ"}
+      </span>
+      {product.spec && <span class="max-w-full rounded-full border border-accent px-2.5 py-1 text-xs break-words text-secondary">{product.spec}</span>}
+    </div>
   </div>
-</a>
+</article>

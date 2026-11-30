@@ -1,0 +1,50 @@
+---
+import ImagePlaceholder from "../ui/ImagePlaceholder.astro";
+import SectionHeading from "./SectionHeading.astro";
+
+const COMMUNES = [
+  "Châu Quế",
+  "Đông Cuông",
+  "Lâm Giang",
+  "Mậu A",
+  "Xuân Ái",
+  "Mỏ Vàng",
+  "Tân Hợp",
+  "Phong Dụ Hạ",
+  "Phong Dụ Thượng",
+];
+---
+
+<section id="vung-que" aria-labelledby="vung-que-tieu-de" class="py-section">
+  <div class="mx-auto grid max-w-page items-center gap-10 px-gutter lg:grid-cols-2 lg:gap-16">
+    {/* Ảnh chờ: người dân bóc vỏ quế trên đồi (1200 × 900). */}
+    <ImagePlaceholder />
+    <div>
+      <SectionHeading
+        id="vung-que-tieu-de"
+        eyebrow="Vùng nguyên liệu"
+        title="Văn Yên – vùng quế của núi rừng Yên Bái"
+      />
+      <p class="mt-5">
+        Những đồi quế dọc hai bờ sông Hồng đã nuôi nhiều thế hệ người dân nơi đây. Gia đình chúng
+        tôi lớn lên cùng nghề quế và muốn đưa hương quế quê nhà đi xa hơn.
+      </p>
+      <p class="mt-3.5">
+        Nguyên liệu cho sản phẩm thành phẩm chỉ đến từ các đồi quế được ghi nhận rõ chủ, vị trí và
+        năm trồng.
+      </p>
+      <ul class="mt-6 flex flex-wrap gap-2" aria-label="Các xã vùng quế Văn Yên">
+        {
+          COMMUNES.map((name) => (
+            <li class="rounded-full border border-base-300 bg-surface px-3.5 py-1.5 text-sm">
+              {name}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-4 text-[0.8125rem] text-muted">
+        Từ 01/07/2025, huyện Văn Yên (tỉnh Yên Bái cũ) được sắp xếp thành 9 xã thuộc tỉnh Lào Cai.
+      </p>
+    </div>
+  </div>
+</section>

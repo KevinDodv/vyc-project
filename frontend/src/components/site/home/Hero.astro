@@ -1,0 +1,36 @@
+---
+import Icon from "../ui/Icon.astro";
+import ImagePlaceholder from "../ui/ImagePlaceholder.astro";
+import Kicker from "../ui/Kicker.astro";
+import Quills from "./Quills.astro";
+---
+
+<section aria-labelledby="hero-tieu-de" class="bg-neutral text-neutral-content">
+  <div
+    class="mx-auto grid max-w-page items-center gap-10 px-gutter pt-14 pb-18 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14 lg:pt-22 lg:pb-24"
+  >
+    <div>
+      <Kicker>Từ những đồi quế Văn Yên</Kicker>
+      <h1 id="hero-tieu-de" class="font-display text-hero font-medium text-white">
+        Hương quế của rừng núi, <em class="text-gold-light">gói trọn</em> trong từng món quà
+      </h1>
+      <p class="mt-6 max-w-[34em] text-lg text-on-dark">
+        Tinh dầu, túi thơm và quế nguyên vỏ từ vùng quế gia đình gìn giữ qua nhiều thế hệ. Mỗi chai,
+        mỗi túi đều có mã QR riêng để bạn biết quế đến từ đồi nào.
+      </p>
+      <div class="mt-9 flex flex-wrap gap-3.5">
+        <a href="#san-pham" class="btn btn-primary">
+          Khám phá sản phẩm <Icon name="arrow" class="size-4.5" />
+        </a>
+        <a href="#truy-xuat" class="btn btn-outline">
+          <Icon name="qr" class="size-4.5" /> Kiểm tra mã sản phẩm
+        </a>
+      </div>
+    </div>
+    <div class="relative aspect-5/4">
+      {/* Ảnh chờ: đồi quế Văn Yên lúc sương sớm (1600 × 1280). */}
+      <ImagePlaceholder class="absolute inset-y-0 right-0 left-[12%]" />
+      <Quills class="absolute -bottom-7 left-0 w-[62%] drop-shadow-quills" />
+    </div>
+  </div>
+</section>

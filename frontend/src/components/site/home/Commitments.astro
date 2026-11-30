@@ -1,0 +1,41 @@
+---
+import Icon from "../ui/Icon.astro";
+
+const ITEMS = [
+  {
+    icon: "qr",
+    title: "Truy xuất đến từng chai",
+    text: "Quét QR để xem vùng quế, ngày sản xuất, hạn dùng.",
+  },
+  {
+    icon: "leaf",
+    title: "Chỉ tinh dầu bản địa",
+    text: "Quế, sả và màng tang của núi rừng Yên Bái.",
+  },
+  {
+    icon: "hand",
+    title: "Phân loại thủ công",
+    text: "Vỏ quế được chọn và sàng lọc bằng tay qua hai lần.",
+  },
+] as const;
+---
+
+<section aria-labelledby="cam-ket-tieu-de" class="border-b border-base-300">
+  {/* Bản thiết kế không có tiêu đề cho khối này: h2 chỉ dành cho trình đọc màn hình. */}
+  <h2 id="cam-ket-tieu-de" class="sr-only">Ba cam kết</h2>
+  <div class="mx-auto max-w-page px-gutter">
+    <ul class="grid divide-y divide-base-300 md:grid-cols-3 md:divide-x md:divide-y-0">
+      {
+        ITEMS.map((item) => (
+          <li class="flex items-start gap-4 py-7 md:px-6 md:first:ps-0 md:last:pe-0">
+            <Icon name={item.icon} class="mt-0.5 size-7 text-primary" />
+            <div>
+              <h3 class="font-semibold">{item.title}</h3>
+              <p class="text-[0.9375rem] text-muted">{item.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

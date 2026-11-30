@@ -1,0 +1,35 @@
+---
+// Kicker và h2 mở đầu mỗi khối. Có `description` thì thành đầu khối hai cột: tiêu đề trái, đoạn mô tả
+// phải, căn đáy. Trong dải tối (.bg-neutral) tự đổi màu.
+import Kicker from "../ui/Kicker.astro";
+
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+  description?: string;
+}
+const { id, eyebrow, title, description } = Astro.props;
+const heading = "font-display text-h2 font-medium [.bg-neutral_&]:text-white";
+---
+
+{
+  description ? (
+    <div class="mb-12 flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <Kicker>{eyebrow}</Kicker>
+        <h2 id={id} class:list={[heading, "max-w-[16em]"]}>
+          {title}
+        </h2>
+      </div>
+      <p class="max-w-[30em] text-muted [.bg-neutral_&]:text-on-dark-muted">{description}</p>
+    </div>
+  ) : (
+    <>
+      <Kicker>{eyebrow}</Kicker>
+      <h2 id={id} class={heading}>
+        {title}
+      </h2>
+    </>
+  )
+}

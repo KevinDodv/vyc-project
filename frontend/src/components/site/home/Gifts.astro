@@ -1,0 +1,42 @@
+---
+import { BUSINESS } from "../../../lib/business";
+import ImagePlaceholder from "../ui/ImagePlaceholder.astro";
+import SectionHeading from "./SectionHeading.astro";
+import { zaloHref } from "./zalo";
+
+const zalo = zaloHref(BUSINESS.phone);
+---
+
+<section id="qua-tang" aria-labelledby="qua-tang-tieu-de" class="bg-base-200 py-section">
+  <div class="mx-auto max-w-page px-gutter">
+    <div class="grid border border-accent lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      {/* Ảnh chờ: hộp quà gỗ với tinh dầu, túi thơm và ống quế. */}
+      <ImagePlaceholder class="min-h-90 border-0" />
+      <div class="flex flex-col justify-center bg-surface p-[clamp(32px,5vw,64px)]">
+        <SectionHeading
+          id="qua-tang-tieu-de"
+          eyebrow="Quà tặng doanh nghiệp"
+          title="Món quà mang câu chuyện của một vùng đất"
+        />
+        <ul class="mt-4.5 list-disc ps-5 text-muted">
+          <li>Hộp quà phối tinh dầu, túi thơm và ống quế theo ngân sách</li>
+          <li>In thiệp và logo doanh nghiệp theo yêu cầu</li>
+          <li>Mỗi món quà đều có mã QR truy xuất</li>
+        </ul>
+        {
+          zalo && (
+            <a
+              href={zalo}
+              class="btn btn-primary mt-4.5 self-start"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-channel="zalo"
+            >
+              Nhận báo giá qua Zalo
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>

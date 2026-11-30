@@ -1,0 +1,63 @@
+---
+import SectionHeading from "./SectionHeading.astro";
+
+const STEPS = [
+  {
+    title: "Đồi quế",
+    text: "Quế được trồng trên các đồi của gia đình và các hộ quen thuộc ở Văn Yên.",
+  },
+  {
+    title: "Thu mua và phân loại",
+    text: "Vỏ quế được cân và phân loại 1, 2, 3 ngay khi thu mua.",
+  },
+  {
+    title: "Sàng lọc và sản xuất",
+    text: "Chọn lại bằng tay lần thứ hai trước khi đưa vào chưng cất và đóng gói.",
+  },
+  {
+    title: "Mã QR riêng",
+    text: "Mỗi chai, mỗi túi mang một mã riêng, nối thẳng về lô sản xuất và vùng quế.",
+  },
+];
+
+// Đường nối sang bước bên phải: 1 cột không có; 2 cột chỉ bước cột trái; 4 cột trừ bước cuối.
+const LINES = ["hidden md:block", "hidden lg:block", "hidden md:block", "hidden"];
+---
+
+<section
+  id="hanh-trinh"
+  aria-labelledby="hanh-trinh-tieu-de"
+  class="bg-neutral py-section text-neutral-content"
+>
+  <div class="mx-auto max-w-page px-gutter">
+    <SectionHeading
+      id="hanh-trinh-tieu-de"
+      eyebrow="Hành trình của một chai tinh dầu"
+      title="Từ đồi quế đến tay bạn"
+      description="Mỗi bước đều được ghi lại, nên khi quét mã, bạn thấy đúng hành trình của sản phẩm mình đang cầm."
+    />
+    <ol class="grid gap-y-10 md:grid-cols-2 lg:grid-cols-4">
+      {
+        STEPS.map((step, i) => (
+          <li class="relative pe-7">
+            {/* Số chỉ để nhìn: <ol> đã đọc thứ tự. */}
+            <span
+              aria-hidden="true"
+              class="mb-5 block font-display text-[3.25rem] leading-none font-medium text-accent"
+            >
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <span
+              aria-hidden="true"
+              class:list={["absolute top-6.5 right-5 left-19 h-px bg-bark-line-2", LINES[i]]}
+            />
+            <h3 class="mb-2.5 font-display text-xl leading-display font-medium text-white">
+              {step.title}
+            </h3>
+            <p class="text-[0.9375rem] text-on-dark-muted">{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

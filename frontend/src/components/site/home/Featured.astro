@@ -1,0 +1,87 @@
+---
+import type { ComingSoonItem } from "../../../lib/products";
+import type { PublicProductOut } from "../../../lib/seo";
+import ProductCard from "../ProductCard.astro";
+import Icon from "../ui/Icon.astro";
+import ComingSoonCard from "./ComingSoonCard.astro";
+import SectionHeading from "./SectionHeading.astro";
+
+interface Props {
+  products: PublicProductOut[];
+  /** Thẻ «Sắp ra mắt» đặt sau sản phẩm thật, không tính vào dòng đếm. */
+  comingSoon?: ComingSoonItem[];
+}
+const { products, comingSoon = [] } = Astro.props;
+// Hai nút nằm đè mép dải; `hidden` tới khi script biết dải có cuộn được hay không.
+const arrow =
+  "absolute top-[32%] z-10 grid size-11 cursor-pointer place-items-center rounded-full border border-accent bg-base-100 text-base-content shadow-float transition hover:bg-neutral hover:text-neutral-content disabled:cursor-default disabled:opacity-35 disabled:hover:bg-base-100 disabled:hover:text-base-content md:top-[38%] md:size-13";
+---
+
+<section id="san-pham" aria-labelledby="san-pham-tieu-de" class="py-section">
+  <div class="mx-auto max-w-page px-gutter">
+    <SectionHeading
+      id="san-pham-tieu-de"
+      eyebrow="Bộ sưu tập"
+      title="Sản phẩm tiêu biểu"
+      description="Mỗi sản phẩm là một cách mang hương quế vào nhà, xe và những món quà bạn trao đi."
+    />
+    {
+      products.length > 0 ? (
+        <div class="relative" data-carousel>
+          <button
+            type="button"
+            class:list={[arrow, "-left-2 lg:-left-6.5"]}
+            aria-label="Sản phẩm trước"
+            data-prev
+            hidden
+          >
+            <Icon name="arrow" class="size-5 rotate-180" />
+          </button>
+          <div
+            class="snap-x snap-mandatory scroll-px-0.5 overflow-x-auto overscroll-x-contain scroll-smooth px-0.5 pt-2 pb-3 data-ready:[scrollbar-width:none]"
+            data-track
+            tabindex="0"
+            role="region"
+            aria-label="Danh sách sản phẩm tiêu biểu, cuộn ngang"
+          >
+            <ul class="grid auto-cols-[78%] grid-flow-col gap-4 md:auto-cols-[calc((100%-1.75rem)/2.2)] md:gap-7 lg:auto-cols-[calc((100%-5.25rem)/4)]">
+              {products.map((p) => (
+                <li class="min-w-0 snap-start">
+                  <ProductCard product={p} />
+                </li>
+              ))}
+              {comingSoon.map((item) => (
+                <li class="min-w-0 snap-start">
+                  <ComingSoonCard item={item} />
+                </li>
+              ))}
+            </ul>
+          </div>
+          <button
+            type="button"
+            class:list={[arrow, "-right-2 lg:-right-6.5"]}
+            aria-label="Sản phẩm tiếp theo"
+            data-next
+            hidden
+          >
+            <Icon name="arrow" class="size-5" />
+          </button>
+        </div>
+      ) : (
+        <p>Sản phẩm đang được cập nhật.</p>
+      )
+    }
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+      {products.length > 0 && <p class="text-sm text-muted">{products.length} sản phẩm tiêu biểu</p>}
+      <a href="/san-pham" class="btn btn-outline">
+        Xem tất cả sản phẩm <Icon name="arrow" class="size-4.5" />
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initCarousels } from "../../../lib/carousel";
+
+  initCarousels();
+</script>

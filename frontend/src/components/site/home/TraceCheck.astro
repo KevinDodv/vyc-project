@@ -1,0 +1,53 @@
+---
+import SectionHeading from "./SectionHeading.astro";
+
+interface Props {
+  /** Tra cứu có đang mở không: cùng cờ `demoEnabled()` mà /truy-xuat đọc. Tắt thì /truy-xuat bỏ qua
+   *  ?ma=, nên ở đây không dựng form. */
+  open: boolean;
+}
+const { open } = Astro.props;
+---
+
+<section
+  id="truy-xuat"
+  aria-labelledby="truy-xuat-tieu-de"
+  class="bg-neutral py-section text-neutral-content"
+>
+  <div class="mx-auto grid max-w-page items-center gap-12 px-gutter lg:grid-cols-2">
+    <div>
+      <SectionHeading
+        id="truy-xuat-tieu-de"
+        eyebrow="Kiểm tra sản phẩm"
+        title="Sản phẩm của bạn đến từ đồi quế nào?"
+      />
+    </div>
+    {
+      open ? (
+        // Cùng thuộc tính ô nhập với form ở /truy-xuat (E10).
+        <form method="get" action="/truy-xuat" class="flex flex-wrap gap-3">
+          <label for="ma" class="w-full text-[0.9375rem] text-on-dark-muted">
+            Nhập mã 10 ký tự in dưới QR trên tem, hoặc quét QR bằng camera điện thoại.
+          </label>
+          <input
+            id="ma"
+            name="ma"
+            type="text"
+            required
+            maxlength="40"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            placeholder="VD: K7Q2-MX9P-AT"
+            class="min-h-13 min-w-0 flex-[1_1_15rem] rounded-field border border-accent bg-bark-2 px-4.5 text-lg font-medium tracking-[0.12em] text-white uppercase placeholder:tracking-[0.08em] placeholder:text-on-dark-faint"
+          />
+          <button type="submit" class="btn btn-primary h-auto min-h-13">
+            Kiểm tra
+          </button>
+        </form>
+      ) : (
+        <p class="text-lg text-on-dark-muted">Tra cứu sắp mở.</p>
+      )
+    }
+  </div>
+</section>
