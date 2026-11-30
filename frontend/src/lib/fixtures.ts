@@ -8,6 +8,7 @@ export function product(over: Partial<PublicProductOut> = {}): PublicProductOut 
     name: "Tinh dầu quế 10 ml",
     spec: "10 ml",
     unit: "chai",
+    goods_type_name: null,
     retail_price: 120000,
     availability: "in_stock",
     short_description: "Tinh dầu quế nguyên chất.",

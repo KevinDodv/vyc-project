@@ -35,6 +35,7 @@ class PublicProductOut(Schema):
     name: str
     spec: str  # = product.size_label ("10 ml")
     unit: str
+    goods_type_name: str | None  # tên loại hàng trong danh mục, dùng làm nhãn thẻ sản phẩm
     retail_price: int | None
     availability: Literal["in_stock", "out_of_stock"]
     short_description: str | None

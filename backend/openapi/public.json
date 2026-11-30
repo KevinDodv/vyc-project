@@ -270,6 +270,17 @@
             "title": "Unit",
             "type": "string"
           },
+          "goods_type_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goods Type Name"
+          },
           "retail_price": {
             "anyOf": [
               {
@@ -391,6 +402,7 @@
           "name",
           "spec",
           "unit",
+          "goods_type_name",
           "retail_price",
           "availability",
           "short_description",

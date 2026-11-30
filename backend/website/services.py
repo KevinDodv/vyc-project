@@ -121,6 +121,7 @@ def build_public_product(product: Product) -> dict[str, Any]:
         "name": product.name,
         "spec": product.size_label,
         "unit": product.unit,
+        "goods_type_name": product.goods_type.name.strip() or None,
         "retail_price": product.retail_price,
         "availability": _availability(product),
         "short_description": product.short_desc,
@@ -137,7 +138,7 @@ def build_public_product(product: Product) -> dict[str, Any]:
 
 
 def _published() -> QuerySet[Product]:
-    return Product.objects.filter(status=ProductStatus.PUBLISHED)
+    return Product.objects.filter(status=ProductStatus.PUBLISHED).select_related("goods_type")
 
 
 def list_public_products(
@@ -176,7 +177,9 @@ def get_public_product(slug: str) -> dict[str, Any] | None:
         return None
     product = _published().filter(slug=slug).first()
     if product is None:
-        redirect = SlugRedirect.objects.filter(old_slug=slug).select_related("product").first()
+        redirect = (
+            SlugRedirect.objects.filter(old_slug=slug).select_related("product__goods_type").first()
+        )
         if redirect is not None and redirect.product.status == ProductStatus.PUBLISHED:
             product = redirect.product
     return build_public_product(product) if product is not None else None

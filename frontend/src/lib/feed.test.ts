@@ -24,6 +24,7 @@ function product(over: Partial<PublicProductOut> = {}): PublicProductOut {
     name: "Quế ống",
     spec: "Gói 500 g",
     unit: "gói",
+    goods_type_name: null,
     retail_price: 120000,
     availability: "in_stock",
     short_description: "Quế ống Văn Yên.",

@@ -20,6 +20,7 @@ ALLOWED_KEYS = {
     "name",
     "spec",
     "unit",
+    "goods_type_name",
     "retail_price",
     "availability",
     "short_description",

@@ -121,6 +121,8 @@ export interface components {
             spec: string;
             /** Unit */
             unit: string;
+            /** Goods Type Name */
+            goods_type_name: string | null;
             /** Retail Price */
             retail_price: number | null;
             /**
