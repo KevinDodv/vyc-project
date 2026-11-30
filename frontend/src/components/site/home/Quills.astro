@@ -1,0 +1,22 @@
+---
+// Minh họa bó ống quế ở hero, chép từ docs/thiet-ke-web/html/index.html. Chỉ để trang trí.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 320 170" aria-hidden="true" focusable="false">
+  <g fill="#8a4325" stroke="#5e2a14" stroke-width="1.5">
+    <rect x="14" y="98" width="290" height="34" rx="17" transform="rotate(-8 160 115)"></rect>
+    <rect x="20" y="62" width="280" height="34" rx="17" transform="rotate(-3 160 79)" fill="#9c5230"></rect>
+    <rect x="30" y="28" width="262" height="32" rx="16" transform="rotate(4 160 44)" fill="#a95c37"></rect>
+  </g>
+  <g fill="none" stroke="#e8c79a" stroke-width="1.6" stroke-linecap="round">
+    <path d="M298 96c-8-2-13-8-11-14s8-8 13-5" transform="rotate(-8 160 115)"></path>
+    <path d="M292 64c-8-1-12-7-10-13s8-7 12-4" transform="rotate(-3 160 79)"></path>
+    <path d="M286 30c-7-1-11-6-9-12s7-6 11-4" transform="rotate(4 160 44)"></path>
+  </g>
+  <path d="M150 20 C150 80 158 120 152 150" stroke="#b8925a" stroke-width="3" fill="none"></path>
+  <path d="M140 92 q12 10 26 0" stroke="#b8925a" stroke-width="3" fill="none"></path>
+</svg>

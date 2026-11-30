@@ -1,0 +1,24 @@
+---
+// Thẻ tĩnh «Sắp ra mắt» (E1): chưa có trang để mở nên không link, không hiệu ứng hover.
+import type { ComingSoonItem } from "../../../lib/products";
+import ImagePlaceholder from "../ui/ImagePlaceholder.astro";
+
+interface Props {
+  item: ComingSoonItem;
+}
+const { item } = Astro.props;
+---
+
+<article class="flex h-full flex-col border border-base-300 bg-surface">
+  <ImagePlaceholder class="aspect-4/5 border-0 border-b" />
+  <div class="flex flex-1 flex-col gap-2 p-[1.375rem] pb-6">
+    <p class="text-[0.8125rem] text-primary">{item.typeName}</p>
+    <h3 class="font-display text-h3 font-medium">{item.name}</h3>
+    <p class="text-[0.9375rem] text-muted">
+      Đang hoàn thiện hồ sơ an toàn thực phẩm trước khi mở bán.
+    </p>
+    <div class="mt-auto border-t border-base-300 pt-3.5">
+      <span class="text-lg font-medium text-muted">Sắp ra mắt</span>
+    </div>
+  </div>
+</article>
