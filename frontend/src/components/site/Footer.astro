@@ -1,31 +1,157 @@
 ---
-import { BUSINESS } from "../../lib/business";
-import { FOOTER_ABOUT_LINKS, FOOTER_POLICY_LINKS } from "../../lib/pages";
+// Chân trang theo bộ HTML của sếp (docs/thiet-ke-web/dac-ta-giao-dien.md mục d, E4). Dữ liệu doanh
+// nghiệp lấy từ lib/business.ts.
+import { BRAND, BUSINESS, TAGLINE } from "../../lib/business";
+import { withUtm } from "../../lib/buy";
+import { listHref } from "../../lib/catalog-list";
+import { FOOTER_POLICY_LINKS } from "../../lib/pages";
+import { salesChannels } from "../home/home";
+import BrandMark from "./ui/BrandMark.astro";
+
+const productLinks = [
+  { href: listHref({ goodsType: null, page: 1 }), label: "Tất cả sản phẩm" },
+  { href: listHref({ goodsType: "TINH_DAU", page: 1 }), label: "Tinh dầu quế" },
+  { href: listHref({ goodsType: "TUI_THOM", page: 1 }), label: "Túi thơm vụn quế" },
+  { href: listHref({ goodsType: "ONG_QUE", page: 1 }), label: "Ống quế nhỏ" },
+  { href: "/#qua-tang", label: "Quà tặng doanh nghiệp" },
+];
+
+// Trang Facebook thật trong sameAs; chữ giữ chỗ và trang gốc facebook.com không tính.
+const facebook = BUSINESS.sameAs.find((raw) => {
+  const url = URL.parse(raw);
+  return url && /^https?:$/.test(url.protocol) && url.pathname !== "/"
+    ? /(^|\.)(facebook\.com|fb\.com)$/.test(url.hostname)
+    : false;
+});
+const channels = [
+  ...salesChannels(BUSINESS.sameAs),
+  ...(facebook ? [{ href: withUtm(facebook), label: "Facebook", channel: undefined }] : []),
+];
+
+// Còn chữ giữ chỗ thì chỉ in chữ, không tạo link tel:/mailto: hỏng.
+const digits = BUSINESS.phone.replace(/[^\d+]/g, "");
+const phoneHref = digits.length >= 8 ? `tel:${digits}` : null;
+const emailHref = /^[^\s@[\]]+@[^\s@[\]]+$/.test(BUSINESS.email)
+  ? `mailto:${BUSINESS.email}`
+  : null;
+
+const year = new Date().getFullYear();
+
+// Mỗi dòng cao tối thiểu 44px để đủ vùng bấm, cỡ chữ giữ theo bản thiết kế.
+const ROW = "flex min-h-11 items-center";
+const LINK = `${ROW} text-on-dark underline-offset-[3px] hover:text-white hover:underline`;
+const HEADING = "mb-2 text-sm leading-tight font-semibold text-gold-light";
 ---
-<footer class="footer footer-vertical bg-neutral text-neutral-content p-8 sm:footer-horizontal">
-  <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 sm:flex-row sm:justify-between">
-    <address class="not-italic">
-      <p class="font-bold">{BUSINESS.name}</p>
-      <p>{BUSINESS.address}</p>
-      <p>SĐT: {BUSINESS.phone}</p>
-      <p>Email: {BUSINESS.email}</p>
-      <p>MST: {BUSINESS.taxId}</p>
-    </address>
-    <nav aria-label="Giới thiệu">
-      <ul class="flex flex-col gap-1">
-        {FOOTER_ABOUT_LINKS.map((l) => <li><a href={l.href} class="link link-hover">{l.label}</a></li>)}
-      </ul>
-    </nav>
-    <nav aria-label="Chính sách">
-      <ul class="flex flex-col gap-1">
-        {FOOTER_POLICY_LINKS.map((l) => <li><a href={l.href} class="link link-hover">{l.label}</a></li>)}
-        <li>
-          {/* JS tắt thì là link thường tới chính sách; có JS thì mở lại banner (mục 7.2). */}
-          <a href="/chinh-sach-bao-mat#rut-lai-dong-y" class="link link-hover" data-consent-open>
-            Cài đặt cookie
-          </a>
-        </li>
-      </ul>
-    </nav>
+
+<footer class="border-t border-bark-line bg-neutral pt-16 pb-8 text-[0.9375rem] text-on-dark-muted">
+  <div class="mx-auto w-full max-w-page px-gutter">
+    <div
+      class:list={[
+        "grid gap-10 md:grid-cols-2",
+        channels.length > 0
+          ? "lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]"
+          : "lg:grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,1fr))]",
+      ]}
+    >
+      <div>
+        <a href="/" class="flex min-h-11 w-fit items-center gap-3 text-white">
+          <BrandMark class="size-10 text-gold-light" />
+          <span class="flex flex-col">
+            <span class="font-display text-[1.375rem] leading-none font-medium">{BRAND}</span>
+            <span class="mt-1 text-xs leading-tight text-on-dark-faint">{TAGLINE}</span>
+          </span>
+        </a>
+        <address class="mt-4 max-w-[22em] break-words not-italic">
+          <p class="font-semibold">{BUSINESS.name}</p>
+          <p>{BUSINESS.address}</p>
+          <p>MST: {BUSINESS.taxId}</p>
+        </address>
+      </div>
+      <nav aria-labelledby="footer-san-pham">
+        <h2 id="footer-san-pham" class={HEADING}>Sản phẩm</h2>
+        <ul>
+          {
+            productLinks.map((l) => (
+              <li>
+                <a href={l.href} class={LINK}>
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      {
+        channels.length > 0 && (
+          <nav aria-labelledby="footer-mua">
+            <h2 id="footer-mua" class={HEADING}>
+              Mua ở đâu
+            </h2>
+            <ul>
+              {channels.map((c) => (
+                <li>
+                  <a href={c.href} class={LINK} rel="noopener noreferrer" data-channel={c.channel}>
+                    {c.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+      <div>
+        <h2 class={HEADING}>Liên hệ</h2>
+        <ul class="break-words">
+          <li class={ROW}>
+            {
+              phoneHref ? (
+                <a href={phoneHref} class={LINK}>
+                  {BUSINESS.phone}
+                </a>
+              ) : (
+                BUSINESS.phone
+              )
+            }
+          </li>
+          <li class={ROW}>
+            {
+              emailHref ? (
+                <a href={emailHref} class:list={[LINK, "min-w-0 break-all"]}>
+                  {BUSINESS.email}
+                </a>
+              ) : (
+                BUSINESS.email
+              )
+            }
+          </li>
+          <li><a href="/lien-he" class={LINK}>Trang liên hệ</a></li>
+          <li><a href="/truy-xuat" class={LINK}>Kiểm tra mã sản phẩm</a></li>
+        </ul>
+      </div>
+    </div>
+    <div
+      class="mt-12 flex flex-wrap items-center justify-between gap-x-4 border-t border-bark-line pt-3 text-[0.8125rem] text-on-dark-faint"
+    >
+      <p class={ROW}>© {year} {BUSINESS.name}</p>
+      <nav aria-label="Chính sách">
+        <ul class="flex flex-wrap gap-x-5">
+          {
+            FOOTER_POLICY_LINKS.map((l) => (
+              <li>
+                <a href={l.href} class={LINK}>
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            {/* JS tắt thì là link thường tới chính sách; có JS thì mở lại banner (mục 7.2). */}
+            <a href="/chinh-sach-bao-mat#rut-lai-dong-y" class={LINK} data-consent-open>
+              Cài đặt cookie
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
   </div>
 </footer>
