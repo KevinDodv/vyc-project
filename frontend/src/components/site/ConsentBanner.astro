@@ -1,20 +1,27 @@
 ---
 // Banner đồng ý cookie (frontend-seo.md 7.2). Render sẵn với `hidden`; lib/consent.ts bỏ `hidden`
 // khi khách chưa chọn hoặc bấm «Cài đặt cookie». Fixed ở đáy nên không đẩy nội dung (không CLS).
-const BUTTON = "btn btn-primary w-full";
+// Hai nút cùng kiểu: không ưu tiên «Đồng ý».
+const BUTTON = "btn btn-primary w-full px-3 whitespace-nowrap";
 ---
+
 <section
   id="consent-banner"
   aria-label="Cookie"
-  class="fixed inset-x-0 bottom-0 z-50 border-t border-base-300 bg-base-100 p-4 shadow-lg"
+  class="fixed inset-x-0 bottom-0 z-50 border-t border-accent bg-surface py-4 shadow-float"
   hidden
 >
-  <div class="mx-auto flex w-full max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <div
+    class="mx-auto flex w-full max-w-page flex-col gap-3 px-gutter md:flex-row md:items-center md:justify-between md:gap-6"
+  >
     <p class="text-sm">
       Website dùng cookie của Google để đo lượt xem và quảng cáo khi bạn đồng ý.{" "}
-      <a href="/chinh-sach-bao-mat" class="link">Chính sách bảo mật</a>
+      <a
+        href="/chinh-sach-bao-mat"
+        class="text-primary underline underline-offset-[3px] hover:text-secondary">Chính sách bảo mật</a
+      >
     </p>
-    <div class="grid shrink-0 grid-cols-2 gap-3 sm:w-80">
+    <div class="grid shrink-0 grid-cols-2 gap-3 md:w-88">
       <button type="button" class={BUTTON} data-consent-choice="all">Đồng ý</button>
       <button type="button" class={BUTTON} data-consent-choice="necessary">Chỉ cần thiết</button>
     </div>
