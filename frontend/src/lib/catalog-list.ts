@@ -61,18 +61,25 @@ export function listQuery({ goodsType, page }: ListParams) {
   };
 }
 
-/** Cắt kết quả của `listQuery`. null: trang vượt số lượng (404). Trang 1 rỗng vẫn hợp lệ. */
+/** Cắt kết quả của `listQuery`. null: trang vượt số lượng (404). Trang 1 rỗng vẫn hợp lệ.
+ *  API không trả tổng số, nên `total` chỉ có khi cả danh sách vừa một trang (E8). */
 export function slicePage(rows: PublicProductOut[], page: number) {
   if (page > 1 && rows.length === 0) return null;
   return {
     products: rows.slice(0, PAGE_SIZE),
     prev: page > 1 ? page - 1 : null,
     next: rows.length > PAGE_SIZE && page < MAX_PAGE ? page + 1 : null,
+    total: page === 1 && rows.length <= PAGE_SIZE ? rows.length : null,
   };
 }
 
 export function listHeading(goodsType: string | null): string {
   return GOODS_TYPES.find((t) => t.code === goodsType)?.name ?? "Sản phẩm";
+}
+
+/** h1 của trang danh sách. Thẻ <title> và mô tả meta vẫn dùng `listHeading`. */
+export function listTitle(goodsType: string | null): string {
+  return goodsType ? listHeading(goodsType) : "Tất cả sản phẩm từ quế Văn Yên";
 }
 
 /** Khối «sản phẩm khác» của trang chi tiết (TK 8.2): bỏ sản phẩm đang xem.

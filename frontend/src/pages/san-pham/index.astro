@@ -1,7 +1,7 @@
 ---
-import Breadcrumb from "../../components/site/Breadcrumb.astro";
 import ErrorState from "../../components/site/ErrorState.astro";
 import ProductCard from "../../components/site/ProductCard.astro";
+import PageHero from "../../components/site/ui/PageHero.astro";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { callApi, publicApi } from "../../lib/api/server";
 import { BRAND } from "../../lib/business";
@@ -13,6 +13,7 @@ import {
   listHref,
   listQuery,
   listSearch,
+  listTitle,
   parseListParams,
   slicePage,
 } from "../../lib/catalog-list";
@@ -56,56 +57,74 @@ const crumbs: Crumb[] = [
 ];
 const filters = [{ code: null, name: "Tất cả" }, ...GOODS_TYPES];
 ---
-<SiteLayout {...seo} jsonLd={[breadcrumbJsonLd(crumbs)]}>
+<SiteLayout {...seo} jsonLd={[breadcrumbJsonLd(crumbs)]} fullBleed={result !== null}>
   {
     result ? (
       <>
-        <Breadcrumb items={crumbs} />
-        <h1 class="text-3xl font-bold">{heading}</h1>
-        <nav class="my-4" aria-label="Lọc theo loại hàng">
-          <ul class="flex flex-wrap gap-2">
-            {filters.map((f) => (
-              <li>
-                <a
-                  href={listHref({ goodsType: f.code, page: 1 })}
-                  class={`btn btn-sm ${f.code === params.goodsType ? "btn-primary" : "btn-outline"}`}
-                  aria-current={f.code === params.goodsType ? "true" : undefined}
-                >
-                  {f.name}
+        <PageHero
+          crumbs={crumbs}
+          kicker="Bộ sưu tập"
+          title={listTitle(params.goodsType)}
+          description="Tinh dầu, túi thơm, quế nguyên vỏ và quà tặng. Mỗi sản phẩm đều có mã QR truy xuất đến vùng quế."
+        />
+        {/* Đích của nút «Mua ngay» trên đầu trang. */}
+        <section id="tat-ca" aria-labelledby="danh-sach" class="mx-auto w-full max-w-page px-gutter pb-24">
+          <div class="mb-9 flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-base-300 py-7">
+            <nav aria-label="Lọc theo loại hàng">
+              <ul class="flex flex-wrap gap-2.5">
+                {filters.map((f) => (
+                  <li>
+                    <a
+                      href={listHref({ goodsType: f.code, page: 1 })}
+                      class:list={[
+                        "inline-flex min-h-11 items-center rounded-full border px-5 text-[0.9375rem] font-medium",
+                        f.code === params.goodsType
+                          ? "border-neutral bg-neutral text-neutral-content"
+                          : "border-base-300 bg-surface hover:bg-base-200",
+                      ]}
+                      aria-current={f.code === params.goodsType ? "true" : undefined}
+                    >
+                      {f.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            {/* Danh sách rỗng đã có câu báo riêng, không đếm «0 sản phẩm». */}
+            {!!result.total && (
+              <p class="w-full text-sm text-muted md:ml-auto md:w-auto">{result.total} sản phẩm</p>
+            )}
+          </div>
+          <h2 id="danh-sach" class="sr-only">Danh sách sản phẩm</h2>
+          {result.products.length > 0 ? (
+            <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-7">
+              {result.products.map((p, i) => (
+                <li class="min-w-0">
+                  <ProductCard product={p} priority={i === 0} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="py-16 text-center">
+              {params.goodsType ? "Chưa có sản phẩm thuộc loại này." : "Sản phẩm đang được cập nhật."}
+            </p>
+          )}
+          {(result.prev || result.next) && (
+            <nav class="mt-12 flex flex-wrap items-center justify-center gap-4" aria-label="Phân trang">
+              {result.prev && (
+                <a href={listHref({ ...params, page: result.prev })} class="btn btn-outline" rel="prev">
+                  Trang trước
                 </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <h2 class="sr-only">Danh sách sản phẩm</h2>
-        {result.products.length > 0 ? (
-          <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {result.products.map((p, i) => (
-              <li>
-                <ProductCard product={p} priority={i === 0} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>
-            {params.goodsType ? "Chưa có sản phẩm thuộc loại này." : "Sản phẩm đang được cập nhật."}
-          </p>
-        )}
-        {(result.prev || result.next) && (
-          <nav class="mt-8 flex items-center justify-center gap-4" aria-label="Phân trang">
-            {result.prev && (
-              <a href={listHref({ ...params, page: result.prev })} class="btn btn-outline" rel="prev">
-                Trang trước
-              </a>
-            )}
-            <span>Trang {params.page}</span>
-            {result.next && (
-              <a href={listHref({ ...params, page: result.next })} class="btn btn-outline" rel="next">
-                Trang sau
-              </a>
-            )}
-          </nav>
-        )}
+              )}
+              <span>Trang {params.page}</span>
+              {result.next && (
+                <a href={listHref({ ...params, page: result.next })} class="btn btn-outline" rel="next">
+                  Trang sau
+                </a>
+              )}
+            </nav>
+          )}
+        </section>
       </>
     ) : (
       <ErrorState

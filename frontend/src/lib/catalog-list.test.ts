@@ -3,9 +3,11 @@ import { experimental_AstroContainer } from "astro/container";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createViteServer } from "vitest/node";
 import {
+  GOODS_TYPES,
   listHeading,
   listHref,
   listQuery,
+  listTitle,
   MAX_PAGE,
   otherProducts,
   PAGE_SIZE,
@@ -45,6 +47,12 @@ describe("tham số và canonical", () => {
     expect(listHeading("MA_LA")).toBe("Sản phẩm");
     expect(listHeading(null)).toBe("Sản phẩm");
   });
+
+  it("h1: không lọc thì «Tất cả sản phẩm…», có lọc thì tên loại", () => {
+    expect(listTitle(null)).toBe("Tất cả sản phẩm từ quế Văn Yên");
+    expect(listTitle("TUI_THOM")).toBe("Túi thơm");
+    expect(listTitle("MA_LA")).toBe("Sản phẩm");
+  });
 });
 
 describe("tính trang", () => {
@@ -80,6 +88,13 @@ describe("tính trang", () => {
   it("trang 1 rỗng hợp lệ, trang sau rỗng thì null", () => {
     expect(slicePage([], 1)?.products).toEqual([]);
     expect(slicePage([], 2)).toBeNull();
+  });
+
+  it("tổng số chỉ biết khi cả danh sách vừa một trang", () => {
+    expect(slicePage([], 1)?.total).toBe(0);
+    expect(slicePage(rows(PAGE_SIZE), 1)?.total).toBe(PAGE_SIZE);
+    expect(slicePage(rows(PAGE_SIZE + 1), 1)?.total).toBeNull();
+    expect(slicePage(rows(2), 2)?.total).toBeNull();
   });
 
   it("sản phẩm khác: bỏ sản phẩm đang xem, cắt còn 3", () => {
@@ -146,13 +161,26 @@ describe("trang san-pham/index.astro", () => {
     expect(html).toMatch(/<a href="\/san-pham\?loai=TINH_DAU"[^>]*rel="prev"/);
     expect(html).toMatch(/<a href="\/san-pham\?loai=TINH_DAU&amp;trang=3"[^>]*rel="next"/);
     expect(html).toContain("BreadcrumbList");
+    expect(html).not.toMatch(/\d+ sản phẩm</);
     expect(html).not.toContain('name="robots"');
   });
 
-  it("một trang: không có thanh phân trang", async () => {
+  it("một trang: có dòng đếm, không có thanh phân trang", async () => {
     const { html } = await render("", () => Response.json(rows(2)));
+    expect(html).toMatch(/<p[^>]*>2 sản phẩm<\/p>/);
     expect(html).toMatch(/rel="canonical" href="https?:\/\/[^"/]+\/san-pham"/);
     expect(html).not.toContain('aria-label="Phân trang"');
+  });
+
+  it("bộ lọc là link đủ loại hàng, đánh dấu loại đang chọn, có đích #tat-ca", async () => {
+    const { html } = await render("?loai=TUI_THOM", () => Response.json(rows(1)));
+    const nav = html.match(/<nav[^>]*aria-label="Lọc theo loại hàng"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    const hrefs = [...nav.matchAll(/<a[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+    expect(hrefs).toEqual(["/san-pham", ...GOODS_TYPES.map((t) => `/san-pham?loai=${t.code}`)]);
+    expect(nav.match(/aria-current="true"/g)).toHaveLength(1);
+    expect(nav).toMatch(/href="\/san-pham\?loai=TUI_THOM"[^>]*aria-current="true"/);
+    expect(html).toMatch(/<h1[^>]*>\s*Túi thơm\s*<\/h1>/);
+    expect(html).toMatch(/<section[^>]*id="tat-ca"/);
   });
 
   it("trang vượt số lượng: 404", async () => {
@@ -171,6 +199,7 @@ describe("trang san-pham/index.astro", () => {
     const { response, html } = await render("", () => Response.json([]));
     expect(response.status).toBe(200);
     expect(html).toContain("Sản phẩm đang được cập nhật.");
+    expect(html).not.toContain("0 sản phẩm");
     expect(html).not.toContain('name="robots"');
   });
 
