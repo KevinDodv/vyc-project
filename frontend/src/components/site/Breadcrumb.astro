@@ -1,19 +1,28 @@
 ---
+// Đường dẫn: dấu «/» vàng đồng, link cao tối thiểu 44px. Trong dải tối (.bg-neutral) tự đổi màu.
 import type { Crumb } from "../../lib/seo";
 
 interface Props {
   items: Crumb[];
 }
 const { items } = Astro.props;
+const linkClass = "inline-flex min-h-11 items-center underline-offset-3 hover:underline";
+const currentClass =
+  "inline-flex min-h-11 min-w-0 items-center wrap-anywhere [.bg-neutral_&]:text-white";
 ---
-<nav class="breadcrumbs text-sm" aria-label="Đường dẫn">
-  <ul>
+
+<nav class="text-sm text-muted [.bg-neutral_&]:text-on-dark-muted" aria-label="Đường dẫn">
+  <ol class="flex flex-wrap items-center gap-x-2">
     {
       items.map((item, i) => (
-        <li>
-          {i < items.length - 1 ? <a href={item.path}>{item.name}</a> : <span aria-current="page">{item.name}</span>}
+        <li class="flex min-w-0 items-center gap-2 not-first:before:text-accent not-first:before:content-['/']">
+          {i < items.length - 1 ? (
+            <a href={item.path} class={linkClass}>{item.name}</a>
+          ) : (
+            <span aria-current="page" class={currentClass}>{item.name}</span>
+          )}
         </li>
       ))
     }
-  </ul>
+  </ol>
 </nav>

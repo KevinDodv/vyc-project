@@ -55,7 +55,8 @@ frontend/
    │  └─ PrintLayout.astro    # phiếu A5/80 mm, tem 50×30 (CSS @page)
    ├─ components/
    │  ├─ site/                # SeoHead, JsonLd, Breadcrumb, Picture, Header, Footer,
-   │  │                       # ProductCard, BuyButtons, ConsentBanner, TagLoader, TraceResult
+   │  │                       # ProductCard, BuyButtons, ConsentBanner, TagLoader, TraceResult,
+   │  │                       # ui/ (Icon, BrandMark, Kicker, PageHero, ImagePlaceholder, CompactHeader)
    │  └─ admin/               # Sidebar, Topbar, ScanBox, WeightInput, DataTable, Toast, ...
    ├─ scripts/
    │  └─ admin/               # TypeScript thuần cho màn quản lý (mục 3)
@@ -173,7 +174,7 @@ Trang công khai **không gửi JS framework và không có island**. JS chỉ g
 
 Phần còn lại không cần JS:
 - Carousel ảnh sản phẩm dùng `scroll-snap` CSS và các nút là link neo `#anh-2`.
-- Menu di động dùng `<details>`.
+- Menu di động (dưới 961px) là một dải cuộn ngang ở hàng hai của đầu trang, mờ dần ở mép phải (E3), chỉ dùng CSS.
 - Ô tra mã là form GET.
 - Khối «Câu chuyện», «Cách dùng» dùng `<details>` (daisyUI `collapse`).
 
@@ -247,22 +248,31 @@ TK 7.1 yêu cầu bản đồ các đồi có tọa độ trên màn `/quan-ly/v
 @source "../layouts/SiteLayout.astro";
 @source "../layouts/TraceLayout.astro";
 @source "../components/site";
+@source "../content/chinh-sach";
 
 @plugin "daisyui" {
-  include: button, navbar, footer, breadcrumbs, card, badge, alert, collapse, link;
+  include: button, navbar, footer, card, badge, alert, collapse, link;
   themes: false;
   logs: false;
 }
 @plugin "daisyui/theme" {
   name: "vyc";
   default: true;
-  --color-primary: #0f6b3a;      /* nút chính xanh lá, theo quyết định mockup */
-  --color-secondary: #8a3b12;    /* nâu quế */
-  /* các biến còn lại chốt lúc dựng theo mockup */
+  --color-primary: #9a4e2c;      /* nâu quế: nút chính, liên kết */
+  --color-secondary: #7a3b1f;    /* nâu quế đậm: hover */
+  /* các biến còn lại: dac-ta-giao-dien.md mục (a) */
 }
 
 @font-face { /* xem 4.2 */ }
+@theme { /* màu phụ, cấp chữ, khung trang, breakpoint */ }
 ```
+
+**Màu và token** (sếp chốt, E6 của `docs/thiet-ke-web/dac-ta-giao-dien.md`):
+- Trang công khai dùng nâu quế theo bộ HTML của sếp. `/quan-ly` **giữ xanh lá `#0f6b3a`** nhờ theme riêng trong `components/admin/admin.css`.
+- Giá trị đầy đủ và nguồn ở mục (a) của đặc tả; mã thật ở `site.css`.
+- Khung trang: `mx-auto max-w-page px-gutter`, khối `py-section`. `md:` từ 721px, `lg:` từ 961px.
+- `<main>` mặc định có `max-w-6xl px-4 py-6`; trang tự chia khung bật `fullBleed` của `SiteLayout`. `/q` dùng `header="compact"`.
+- Viền focus `primary` trên nền sáng, `gold-light` trong phần tử `.bg-neutral` (dải tối). Nút phụ là `btn btn-outline`.
 
 `src/styles/admin.css` có cùng khung:
 - `@source` trỏ `../pages/quan-ly`, `../layouts/AdminLayout.astro`, `../layouts/PrintLayout.astro`, `../components/admin`.
@@ -278,12 +288,30 @@ Quy tắc:
 
 ### 4.2 Font
 
-- Trang công khai dùng **Be Vietnam Pro** tự host qua `@fontsource/be-vietnam-pro`. Gói này cung cấp file woff2 đã cắt theo `unicode-range` (`vietnamese`, `latin`, `latin-ext`).
-- Chỉ import 2 độ đậm, 400 và 700, mỗi độ đậm 2 subset: `vietnamese` và `latin`. Trình duyệt chỉ tải subset có ký tự xuất hiện trên trang.
+- Trang công khai tự host 2 họ font: **Be Vietnam Pro** cho chữ thân (`@fontsource/be-vietnam-pro`) và **Playfair Display** cho tiêu đề (`@fontsource/playfair-display`). Hai gói cung cấp file woff2 đã cắt theo `unicode-range` (`vietnamese`, `latin`, `latin-ext`).
+- 4 kiểu, mỗi kiểu 2 subset `vietnamese` và `latin`: BVP 400, BVP 600, Playfair 500, Playfair 500 nghiêng. Chữ 500 của thân hiện bằng file 400, chữ 700 bằng file 600. Trình duyệt chỉ tải kiểu và subset mà trang dùng tới.
 - `font-display: swap`.
 - Chỉ `preload` một file: 400 latin. File subset tiếng Việt tải theo `unicode-range`, không preload, để khỏi tranh băng thông với ảnh LCP.
 - Font dự phòng khai báo `size-adjust`, `ascent-override` theo Arial để chữ không nhảy khi đổi font (CLS).
-- Ngân sách font: ≤ 50 KB mỗi trang.
+- Ngân sách font nới từ 50 KB (E5, sếp chốt): thiết kế cần thêm font tiêu đề, và riêng BVP 2 độ đậm đã 67 KB.
+
+Số đo (byte file woff2, bản build ngày 29/11/2026; woff2 đã nén sẵn):
+
+| Kiểu | latin | vietnamese | Cộng |
+| --- | --- | --- | --- |
+| BVP 400 | 21 168 | 11 532 | 32 700 |
+| BVP 600 | 22 032 | 12 176 | 34 208 |
+| Playfair 500 | 23 048 | 5 708 | 28 756 |
+| Playfair 500 nghiêng | 23 076 | 5 948 | 29 024 |
+| **Cả 8 file** | | | **124 688** |
+
+| Trang dùng | Byte file (kèm header HTTP) | Ngưỡng |
+| --- | --- | --- |
+| Chỉ chữ thân | 66 908 (68 108) | |
+| Thân + tiêu đề đứng (sản phẩm, trang tĩnh) | 95 664 (97 464) | `resource-summary:font:size` ≤ 100 KB trên trang chi tiết |
+| Đủ 4 kiểu (trang có chữ nghiêng) | 124 688 (127 088) | job `budget`: tổng woff2 của CSS công khai ≤ 128 KB |
+
+Ngân sách tổng trang giữ nguyên (mục 8.1), nên phần còn lại cho ảnh hẹp hơn trước.
 
 ### 4.3 Ảnh
 
@@ -580,7 +608,7 @@ export type Crumb = { name: string; path: string };
 
 ### 6.3 Breadcrumb hiển thị
 
-`components/site/Breadcrumb.astro` dùng daisyUI `breadcrumbs`, nhận `items: Crumb[]`:
+`components/site/Breadcrumb.astro` nhận `items: Crumb[]`, ngăn bằng dấu `/` vàng đồng, link cao tối thiểu 44px, tự đổi màu trong dải tối:
 - Trang sản phẩm: Trang chủ › Sản phẩm › <tên>.
 - Trang tĩnh, trang chính sách: Trang chủ › <tiêu đề>.
 - Trang chủ và /q/ không có breadcrumb.
@@ -789,7 +817,7 @@ Ngưỡng ở đây là bản chốt cho bảng van-hanh.md 9.1 (Lan3 nhờ đ�
 | Accessibility, Best practices | ≥ 95 | `categories:*` ≥ 0.95 | Có |
 | CSS trang công khai | < 15 KB nén | Budget `stylesheet` ≤ 15 (KB truyền, qua Caddy có nén) | Có |
 | JS trang công khai | không có framework | Budget `script` ≤ 3 KB (chỉ còn script inline), `third-party` = 0 | Có |
-| Trang sản phẩm, lần tải đầu | < 200 KB | Budget `total` ≤ 200 cho `/san-pham/<seed>`. Kèm `font` ≤ 50, `image` ≤ 120, `document` ≤ 30 | Có |
+| Trang sản phẩm, lần tải đầu | < 200 KB | Budget `total` ≤ 200 cho `/san-pham/<seed>`. Kèm `font` ≤ 100 (mục 4.2), `image` ≤ 120, `document` ≤ 30 | Có |
 | Trang /q/, lần tải đầu | < 300 KB | Budget `total` ≤ 300 cho `/q/<seed>` | Có |
 | Trang chủ | ≤ 250 KB | Budget `total` ≤ 250 (đội tự đặt) | Có |
 | Một `h1`, có canonical, có JSON-LD hợp lệ | | Test vitest trên HTML render (8.3). Thủ công: Rich Results Test trước khi go-live | Có (vitest) |
@@ -842,7 +870,7 @@ module.exports = {
         }},
         { matchingUrlPattern: ".*/san-pham/[^/]+$", assertions: {
           "resource-summary:total:size": err({ maxNumericValue: 204800 }),
-          "resource-summary:font:size": err({ maxNumericValue: 51200 }),
+          "resource-summary:font:size": err({ maxNumericValue: 102400 }),
           "resource-summary:image:size": err({ maxNumericValue: 122880 }),
           "resource-summary:document:size": err({ maxNumericValue: 30720 }),
         }},
@@ -871,7 +899,7 @@ Cái giá: job `lighthouse` cần Docker, chạy lâu khoảng 3–5 phút. Vì 
 **Job `budget` của van-hanh.md 9.1** (`scripts/check-budget.mjs` đọc `dist/`) vẫn giữ, vì nó nhanh và chạy được ở mọi PR, nhưng chỉ kiểm những gì đọc tĩnh được:
 1. `dist/client/_astro/` không có runtime framework: không file nào khớp `preact|react|vue|svelte|solid`, và không có `astro-island` trong HTML prerender.
 2. Không chuỗi `fonts.googleapis.com` hay `fonts.gstatic.com` trong `dist/`.
-3. Tổng file `.woff2` mà `site.css` tham chiếu ≤ 50 KB.
+3. Tổng file `.woff2` mà `site.css` tham chiếu ≤ 128 KB (mục 4.2).
 
 CSS < 15 KB **không** đo ở job `budget` (lý do ở trên), chỉ đo ở `lighthouse`.
 

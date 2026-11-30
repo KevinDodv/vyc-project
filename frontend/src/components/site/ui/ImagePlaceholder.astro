@@ -1,0 +1,9 @@
+---
+// Ảnh chờ khi chưa có ảnh thật: không chữ, trình đọc màn hình bỏ qua. Tỉ lệ khung đặt qua class.
+interface Props {
+  class?: string;
+}
+const { class: className = "aspect-4/3" } = Astro.props;
+---
+
+<div class:list={["ph", className]} aria-hidden="true"></div>

@@ -1,0 +1,23 @@
+---
+// Đầu trang rút gọn cho trang mở từ mã QR (đặc tả E4): thương hiệu nhỏ bên trái, slot bên phải.
+import { BRAND } from "../../../lib/business";
+import BrandMark from "./BrandMark.astro";
+---
+
+<header>
+  <a
+    href="#main"
+    class="btn btn-primary sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-30"
+  >
+    Bỏ qua, đến nội dung chính
+  </a>
+  <div
+    class="mx-auto flex min-h-14 w-full max-w-[32.5rem] flex-wrap items-center justify-between gap-x-4 px-5 pt-2"
+  >
+    <a href="/" class="flex min-h-11 items-center gap-3">
+      <BrandMark class="size-8 text-primary" />
+      <span class="font-display text-[1.1875rem] leading-none font-medium">{BRAND}</span>
+    </a>
+    <div class="min-w-0 text-[0.8125rem] break-words text-muted"><slot /></div>
+  </div>
+</header>

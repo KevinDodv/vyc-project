@@ -43,7 +43,8 @@ module.exports = {
           matchingUrlPattern: ".*/san-pham/[^/]+$",
           assertions: {
             "resource-summary:total:size": err({ maxNumericValue: 204800 }),
-            "resource-summary:font:size": err({ maxNumericValue: 51200 }),
+            // BVP 400, 600 + Playfair 500 đứng: đo 97 464 B (frontend-seo.md 4.2).
+            "resource-summary:font:size": err({ maxNumericValue: 102400 }),
             "resource-summary:image:size": err({ maxNumericValue: 122880 }),
             "resource-summary:document:size": err({ maxNumericValue: 30720 }),
           },

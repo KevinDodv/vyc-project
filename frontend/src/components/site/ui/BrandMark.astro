@@ -1,0 +1,25 @@
+---
+// Vòng xoáy quế. Màu theo chữ của phần tử cha hoặc class truyền vào (text-primary, text-gold-light).
+interface Props {
+  /** Cỡ và màu; mặc định 40px (trang /q dùng size-8). */
+  class?: string;
+}
+const { class: className = "size-10" } = Astro.props;
+---
+
+<svg
+  class:list={["shrink-0", className]}
+  viewBox="0 0 40 40"
+  width="40"
+  height="40"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.4"
+  aria-hidden="true"
+  focusable="false"
+>
+  <circle cx="20" cy="20" r="18.5"></circle>
+  <path
+    d="M20 9c6 0 10 4.5 10 10.5S25.5 30 20 30s-8.5-4-8.5-9.5S15 12.5 20 12.5s7 3.2 7 7.2-2.8 6.8-6.6 6.8-5.6-2.6-5.6-5.4 2-4.6 4.6-4.6 4 1.8 4 3.8"
+  ></path>
+</svg>

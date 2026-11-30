@@ -1,0 +1,58 @@
+---
+// Icon nét của bộ thiết kế (docs/thiet-ke-web/html). Chỉ để trang trí: chữ cạnh nó mới mang nghĩa.
+interface Props {
+  name: "qr" | "leaf" | "hand" | "arrow" | "check";
+  /** Cỡ và màu; mặc định 24px, màu theo chữ. */
+  class?: string;
+}
+const { name, class: className = "size-6" } = Astro.props;
+const isCheck = name === "check";
+---
+
+<svg
+  class:list={["shrink-0", className]}
+  viewBox={isCheck ? "0 0 36 36" : "0 0 24 24"}
+  width="24"
+  height="24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={isCheck ? "2" : "1.5"}
+  aria-hidden="true"
+  focusable="false"
+>
+  {
+    name === "qr" && (
+      <>
+        <rect x="3" y="3" width="7" height="7" />
+        <rect x="14" y="3" width="7" height="7" />
+        <rect x="3" y="14" width="7" height="7" />
+        <path d="M14 14h3v3M21 14v7h-4M14 18v3" />
+      </>
+    )
+  }
+  {
+    name === "leaf" && (
+      <>
+        <path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15" />
+        <path d="M5 19 13 11" />
+      </>
+    )
+  }
+  {
+    name === "hand" && (
+      <>
+        <path d="M4 12h3l3-3h4a2 2 0 0 1 0 4h-3" />
+        <path d="M4 18h9l7-6a2 2 0 0 0-3-3l-4 3" />
+      </>
+    )
+  }
+  {name === "arrow" && <path d="M5 12h14M13 6l6 6-6 6" />}
+  {
+    isCheck && (
+      <>
+        <circle cx="18" cy="18" r="16" />
+        <path d="m11 18.5 5 5 9-10" />
+      </>
+    )
+  }
+</svg>

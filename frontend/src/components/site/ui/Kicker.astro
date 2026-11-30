@@ -1,0 +1,17 @@
+---
+// Nhãn nhỏ trên tiêu đề: gạch vàng 32×1px, viết thường. Trong dải tối (.bg-neutral) tự đổi màu.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<p
+  class:list={[
+    "mb-4 flex items-center gap-3 text-sm text-primary [.bg-neutral_&]:text-gold-light",
+    "before:h-px before:w-8 before:shrink-0 before:bg-accent before:content-['']",
+    className,
+  ]}
+>
+  <slot />
+</p>
