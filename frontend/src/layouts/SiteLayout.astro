@@ -6,11 +6,17 @@ import Footer from "../components/site/Footer.astro";
 import Header from "../components/site/Header.astro";
 import SeoHead from "../components/site/SeoHead.astro";
 import TagLoader from "../components/site/TagLoader.astro";
+import CompactHeader from "../components/site/ui/CompactHeader.astro";
 import type { SeoProps } from "../lib/seo";
 
-type Props = SeoProps;
+type Props = SeoProps & {
+  /** Trang tự chia khung (dải tối tràn ngang): <main> bỏ `max-w-6xl px-4 py-6`. */
+  fullBleed?: boolean;
+  /** «compact»: đầu trang rút gọn cho trang mở từ mã QR; chữ bên phải đặt ở slot `header-end`. */
+  header?: "full" | "compact";
+};
 
-const seo = Astro.props;
+const { fullBleed = false, header = "full", ...seo } = Astro.props;
 ---
 <!doctype html>
 <html lang="vi" data-theme="vyc">
@@ -23,8 +29,20 @@ const seo = Astro.props;
     <SeoHead {...seo} />
   </head>
   <body class="flex min-h-screen flex-col">
-    <Header />
-    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+    {
+      header === "compact" ? (
+        <CompactHeader>
+          <slot name="header-end" />
+        </CompactHeader>
+      ) : (
+        <Header />
+      )
+    }
+    <main
+      id="main"
+      tabindex="-1"
+      class:list={["w-full flex-1", !fullBleed && "mx-auto max-w-6xl px-4 py-6"]}
+    >
       <slot />
     </main>
     <Footer />
