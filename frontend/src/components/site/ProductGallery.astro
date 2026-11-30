@@ -1,0 +1,72 @@
+---
+// Ảnh trang chi tiết: ảnh chính 4:5 cuộn scroll-snap, ảnh nhỏ là link #anh-N nên không cần JS.
+// Từ 721px ảnh nhỏ thành cột 84px bên trái, dưới đó thành hàng 4 ô dưới ảnh; từ 961px dính khi cuộn.
+import type { ImageRef } from "../../lib/image";
+import Picture from "./Picture.astro";
+import ImagePlaceholder from "./ui/ImagePlaceholder.astro";
+
+interface Props {
+  images: ImageRef[];
+  /** `sizes` của ảnh chính; trang truyền cùng giá trị cho preload ảnh LCP. */
+  sizes: string;
+}
+const { images, sizes } = Astro.props;
+const many = images.length > 1;
+---
+<div
+  class:list={[
+    "grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3.5 self-start lg:sticky lg:top-24",
+    many && "md:grid-cols-[84px_minmax(0,1fr)]",
+  ]}
+>
+  {
+    images.length === 0 ? (
+      <ImagePlaceholder class="aspect-4/5" />
+    ) : (
+      <div
+        class:list={["gallery self-start", many && "md:col-start-2 md:row-start-1"]}
+        role={many ? "region" : undefined}
+        aria-label={many ? "Ảnh sản phẩm" : undefined}
+        tabindex={many ? "0" : undefined}
+      >
+        {images.map((image, i) => (
+          <Picture
+            id={`anh-${i + 1}`}
+            image={image}
+            sizes={sizes}
+            priority={i === 0}
+            class="aspect-4/5 w-full bg-base-200 object-cover"
+          />
+        ))}
+      </div>
+    )
+  }
+  {
+    many && (
+      <ul
+        class="grid grid-cols-4 content-start gap-3 md:col-start-1 md:row-start-1 md:grid-cols-1"
+        aria-label="Chọn ảnh"
+      >
+        {images.map((image, i) => (
+          <li>
+            {/* Tên đọc được nằm ở link, ảnh nhỏ để alt rỗng. */}
+            <a
+              href={`#anh-${i + 1}`}
+              class:list={[
+                "block border",
+                i === 0 ? "border-primary" : "border-base-300 hover:border-accent",
+              ]}
+              aria-label={`Xem ảnh ${i + 1}`}
+            >
+              <Picture
+                image={{ ...image, alt: "" }}
+                sizes="84px"
+                class="aspect-square w-full bg-base-200 object-cover"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</div>

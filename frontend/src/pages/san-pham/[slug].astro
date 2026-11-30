@@ -2,8 +2,9 @@
 import Breadcrumb from "../../components/site/Breadcrumb.astro";
 import BuyButtons from "../../components/site/BuyButtons.astro";
 import ErrorState from "../../components/site/ErrorState.astro";
-import Picture from "../../components/site/Picture.astro";
 import ProductCard from "../../components/site/ProductCard.astro";
+import ProductGallery from "../../components/site/ProductGallery.astro";
+import Kicker from "../../components/site/ui/Kicker.astro";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { callApi, publicApi } from "../../lib/api/server";
 import { CACHE_PRIVATE, CACHE_PUBLIC } from "../../lib/cache";
@@ -69,6 +70,20 @@ const crumbs: Crumb[] = product
   : [];
 const offer = product ? offerOf(product) : null;
 const first = product?.images[0];
+// Bề rộng ảnh chính, dùng chung cho <picture> và preload ảnh LCP.
+const IMAGE_SIZES = "(min-width: 961px) 430px, (min-width: 721px) 80vw, 90vw";
+const meta = product ? [product.spec, `Mã SP: ${product.sku}`].filter(Boolean).join(" · ") : "";
+// Mục gập: thiếu nội dung thì ẩn, mục đầu còn lại mở sẵn. Lưu ý an toàn sếp ghi trong «Cách dùng».
+const sections = [
+  { title: "Câu chuyện sản phẩm", html: product?.story_html },
+  { title: "Cách dùng", html: product?.usage_html },
+].flatMap(({ title, html }) => (html ? [{ title, html }] : []));
+const facts = [
+  { label: "Quy cách", value: product?.spec },
+  { label: "Đơn vị tính", value: product?.unit },
+].filter((fact) => fact.value);
+const summaryClass =
+  "flex cursor-pointer list-none justify-between gap-4 py-5 font-display text-[1.1875rem] leading-display font-medium after:font-sans after:text-primary after:content-['+'] group-open:after:content-['–'] [&::-webkit-details-marker]:hidden";
 
 // Khối «sản phẩm khác» là phần phụ: API lỗi hay không còn sản phẩm nào thì ẩn, trang vẫn 200.
 const listing = product
@@ -89,78 +104,73 @@ const others = product && listing?.kind === "ok" ? otherProducts(listing.data, p
       type="product"
       ogImage={product.og_image ?? first?.url ?? null}
       preloadImage={first}
+      preloadSizes={IMAGE_SIZES}
       jsonLd={[productJsonLd(product, absoluteUrl(path)), breadcrumbJsonLd(crumbs)]}
+      fullBleed
     >
-      <Breadcrumb items={crumbs} />
-      <div id="view-item" hidden data-sku={product.sku} data-price={offer?.price} />
-      <article class="grid gap-8 md:grid-cols-2">
-        <div>
-          {product.images.length > 0 && (
-            <>
-              <div class="gallery rounded-box">
-                {product.images.map((img, i) => (
-                  <Picture
-                    id={`anh-${i + 1}`}
-                    image={img}
-                    sizes="(min-width: 768px) 50vw, 100vw"
-                    priority={i === 0}
-                    class="w-full"
-                  />
-                ))}
-              </div>
-              {product.images.length > 1 && (
-                <nav class="mt-2 flex gap-2" aria-label="Ảnh sản phẩm">
-                  {product.images.map((_, i) => (
-                    <a href={`#anh-${i + 1}`} class="btn btn-sm btn-ghost">
-                      Ảnh {i + 1}
-                    </a>
-                  ))}
-                </nav>
-              )}
-            </>
-          )}
+      <div class="mx-auto max-w-page px-gutter">
+        <div class="py-2">
+          <Breadcrumb items={crumbs} />
         </div>
-        <div class="flex flex-col gap-4">
-          <h1 class="text-3xl font-bold">{product.name}</h1>
-          <p class="opacity-70">{product.spec}</p>
-          <p class="text-2xl font-bold text-primary">
-            {offer ? formatVnd(offer.price) : "Liên hệ"}
-          </p>
-          {offer && (
-            <p>
-              <span class={`badge ${offer.availability === "in_stock" ? "badge-success" : "badge-warning"}`}>
-                {offer.availability === "in_stock" ? "Còn hàng" : "Hết hàng"}
-              </span>
+        <div id="view-item" hidden data-sku={product.sku} data-price={offer?.price} />
+        <article class="grid grid-cols-[minmax(0,1fr)] gap-10 pb-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+          <ProductGallery images={product.images} sizes={IMAGE_SIZES} />
+          <div class="min-w-0 break-words">
+            {product.goods_type_name && <Kicker>{product.goods_type_name}</Kicker>}
+            <h1 class="font-display text-title font-medium">{product.name}</h1>
+            <p class="mt-2.5 text-muted">{meta}</p>
+            <p class="mt-6 text-[1.75rem] leading-none font-medium">
+              {offer ? formatVnd(offer.price) : "Liên hệ"}
             </p>
-          )}
-          {product.short_description && <p>{product.short_description}</p>}
-          <BuyButtons links={product.buy_links} sku={product.sku} />
-          {product.story_html && (
-            <details class="collapse collapse-arrow border border-base-300">
-              <summary class="collapse-title font-bold">Câu chuyện</summary>
-              <div class="collapse-content prose-vyc" set:html={product.story_html} />
-            </details>
-          )}
-          {product.usage_html && (
-            <details class="collapse collapse-arrow border border-base-300">
-              <summary class="collapse-title font-bold">Cách dùng</summary>
-              <div class="collapse-content prose-vyc" set:html={product.usage_html} />
-            </details>
-          )}
-        </div>
-      </article>
-      {others.length > 0 && (
-        <section class="mt-12" aria-labelledby="san-pham-khac">
-          <h2 id="san-pham-khac" class="mb-4 text-2xl font-bold">Sản phẩm khác</h2>
-          <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {others.map((p) => (
-              <li>
-                <ProductCard product={p} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+            {offer && (
+              <p class="mt-3">
+                <span class={`badge ${offer.availability === "in_stock" ? "badge-success" : "badge-warning"}`}>
+                  {offer.availability === "in_stock" ? "Còn hàng" : "Hết hàng"}
+                </span>
+              </p>
+            )}
+            <BuyButtons links={product.buy_links} sku={product.sku} class="mt-7" />
+            {product.short_description && <p class="mt-7">{product.short_description}</p>}
+            {(sections.length > 0 || facts.length > 0) && (
+              <div class="mt-9 border-t border-base-300">
+                {sections.map((section, i) => (
+                  <details class="group border-b border-base-300" open={i === 0}>
+                    <summary class={summaryClass}>{section.title}</summary>
+                    <div class="prose-vyc pb-5 text-muted" set:html={section.html} />
+                  </details>
+                ))}
+                {facts.length > 0 && (
+                  <details class="group border-b border-base-300" open={sections.length === 0}>
+                    <summary class={summaryClass}>Quy cách</summary>
+                    <dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-5 gap-y-2 pb-5 text-[0.9375rem]">
+                      {facts.map((fact) => (
+                        <>
+                          <dt class="text-muted">{fact.label}</dt>
+                          <dd>{fact.value}</dd>
+                        </>
+                      ))}
+                    </dl>
+                  </details>
+                )}
+              </div>
+            )}
+          </div>
+        </article>
+        {others.length > 0 && (
+          <section class="pb-24" aria-labelledby="san-pham-khac">
+            <h2 id="san-pham-khac" class="mb-12 font-display text-h2 font-medium">
+              Có thể bạn cũng thích
+            </h2>
+            <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-7">
+              {others.map((p) => (
+                <li class="min-w-0">
+                  <ProductCard product={p} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     </SiteLayout>
   ) : outcome.kind === "unavailable" ? (
     <SiteLayout
@@ -168,6 +178,7 @@ const others = product && listing?.kind === "ok" ? otherProducts(listing.data, p
       description="Hệ thống đang bận, vui lòng thử lại sau ít phút."
       path={path}
       noindex
+      fullBleed
     >
       <ErrorState
         heading="Tạm thời chưa xem được trang này"
@@ -180,6 +191,7 @@ const others = product && listing?.kind === "ok" ? otherProducts(listing.data, p
       description="Sản phẩm này không còn hoặc đường dẫn chưa đúng."
       path={path}
       noindex
+      fullBleed
     >
       <ErrorState
         heading="Không tìm thấy sản phẩm"
