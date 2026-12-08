@@ -46,7 +46,7 @@ services:
       start_period: 300s
 
   frontend:
-    image: node:24-alpine
+    image: node:26-alpine
     working_dir: /app
     # Chờ backend sẵn sàng rồi mới bật, để proxy /api không báo lỗi lúc khởi động.
     depends_on:
